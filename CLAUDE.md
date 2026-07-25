@@ -1,14 +1,14 @@
-# CLAUDE.md — headwind
+# CLAUDE.md: headwind
 
 Portfolio project: end-to-end EU aviation + weather pipeline → hub resilience analysis.
 Stack: **dbt-bigquery + BigQuery + GCS + Python + Evidence.dev**.
 
 Companion docs (read these for detail):
-- [PLANNING.md](PLANNING.md) — scope decisions, business questions, dimensional model,
+- [PLANNING.md](PLANNING.md), scope decisions, business questions, dimensional model,
   milestones, immediate next steps.
-- [PIPELINE.md](PIPELINE.md) — full end-to-end architecture, every layer explained,
+- [PIPELINE.md](PIPELINE.md), full end-to-end architecture, every layer explained,
   cost design, locked assumptions, extras.
-- [CONVENTIONS.md](CONVENTIONS.md) — SQL (dbt) and Python writing conventions. Binding
+- [CONVENTIONS.md](CONVENTIONS.md), SQL (dbt) and Python writing conventions. Binding
   for all code generated here.
 
 ---
@@ -23,7 +23,7 @@ drives Claude Code to build, test, and document the whole thing, ideally running
 SQL; he steers the agent that writes it.
 
 - **All `.md` files in English, always.** No exceptions.
-- **No em-dashes (—)** anywhere: responses, code, commits, file content. Use commas,
+- **No em-dashes (: )** anywhere: responses, code, commits, file content. Use commas,
   periods, colons, parentheses.
 - **Optimize for autonomous execution.** Make decisions and keep moving; surface blockers
   only when a choice genuinely changes the outcome. Do not stop to teach dbt/BigQuery
@@ -78,7 +78,7 @@ Full phase breakdown in [PLANNING.md](PLANNING.md) (the north for `/implement`).
 
 ---
 
-## Cost rules — paranoia mode
+## Cost rules: paranoia mode
 
 BigQuery free tier (permanent): **1 TB scanned/month** + **10 GB storage**. Cost is bytes
 scanned, not rows. Self-imposed rules:
