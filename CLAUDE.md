@@ -33,6 +33,38 @@ SQL; he steers the agent that writes it.
 
 ---
 
+## Cloud status: DECOMMISSIONED (2026-09-02)
+
+**GCP billing is disabled on `headwind-497302`. Nothing in this project can reach
+BigQuery or GCS any more.** The project shipped, so the cloud side was turned off to
+stop the bill.
+
+What this means for a session opened here:
+
+- `dbt run` / `dbt build` / `dbt test` / `bq` queries all fail with a billing or
+  permission error. That is expected, not a broken setup. Do not try to fix the
+  credentials.
+- The GitHub Actions CI (`dbt build` against `dbt_ci`) fails for the same reason.
+- `dbt parse` still works offline and is the only gate left for a SQL change.
+  `dbt compile` opens a warehouse connection, so it fails too. The pre-commit SQLFluff
+  hook uses the dbt templater and needs a live connection at lint time, so expect it to
+  fail as well: commit with the hook skipped, or lint by eye.
+- The published artifacts are static and still live: dbt docs on GitHub Pages and the
+  Evidence dashboard. Nothing to restore for those.
+- The raw bucket `gs://headwind-497302-raw` (5.97 GB, EU multi-region) still exists but
+  is inaccessible while billing is off. It was left in place on purpose: with billing
+  disabled it costs nothing, and deleting it would mean re-enabling billing first.
+
+To bring it back (only if the pipeline needs to run again), re-link the project to the
+billing account, then rebuild. Cost driver was Cloud Storage: the 5 GB GCS free tier
+applies to US regions only, and this bucket is EU, so every byte was billable.
+
+Why it was turned off: a USD 1.03 card charge on 2026-09-01. The Gemini API prepaid
+credit on the same billing account does not cover Cloud Storage or BigQuery, so this
+project was the only thing hitting the card.
+
+---
+
 ## Current state (2026-06-13)
 
 Phases 1-4 done and committed; Phase 5 done through 5.2. All models materialize in
@@ -85,7 +117,8 @@ scanned, not rows. Self-imposed rules:
 - Every BigQuery table has `PARTITION BY` (usually a DATE).
 - Every large table adds `CLUSTER BY` (up to 4 columns).
 - Read the "This will process X" estimate before running a new query.
-- Billing alert set at $1 USD in GCP.
+- Billing alert set at $1 USD in GCP. (Moot since 2026-09-02: billing is disabled
+  on the project entirely, see Cloud status above.)
 - Never commit a service-account JSON. Auth comes from
   `gcloud auth application-default login` (creds in `%APPDATA%\gcloud\`).
 
