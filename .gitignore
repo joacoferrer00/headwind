@@ -28,3 +28,5 @@ data/staging/
 
 # Playwright MCP cache
 .playwright-mcp/
+
+CLAUDE.md

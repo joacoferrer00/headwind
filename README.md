@@ -22,10 +22,9 @@ headline question:
 
 Across the 20 hubs, the correlation between **weather resilience** (how little flight
 duration degrades under snow, wind, fog, and storms) and **shock resilience** (how close
-2022 traffic returned to the 2019 baseline) is **about 0.30**. That is weak: operational
-robustness to daily weather and structural recovery from a demand collapse are largely
-**independent**. Knowing a hub handles weather well tells you little about how it weathered
-the shock. Explore it on the [cross-stress page](https://joacoferrer00.github.io/headwind/cross-stress/).
+2022 traffic returned to the 2019 baseline) is **about 0.30**. With 20 points that is
+inconclusive: it is compatible with no relationship and with a moderate one. Read it as
+exploratory. Explore it on the [cross-stress page](https://joacoferrer00.github.io/headwind/cross-stress/).
 
 The COVID-19 collapse and recovery is the visible payoff: a system-wide trough in Q2 2020
 and an uneven climb back through 2022.
@@ -62,9 +61,24 @@ flowchart LR
 ```
 
 Python ingestion lands raw Parquet in GCS and loads it to BigQuery. dbt transforms raw to
-tested marts. GitHub Actions rebuilds and tests the whole pipeline on every PR, and
-publishes the docs and dashboard to GitHub Pages. Auth to BigQuery is Workload Identity
+tested marts. While the project was active, GitHub Actions rebuilt and tested the pipeline on
+every PR and published the docs and dashboard to GitHub Pages. Auth to BigQuery is Workload Identity
 Federation (no long-lived service-account key).
+
+## Status
+
+Finished in June 2026. The Google Cloud project is switched off to avoid cost, so `dbt build`, CI and
+the Pages build no longer run. The published dashboard and dbt docs are static and stay online, and
+`dbt parse` works offline.
+
+## Known limitations
+
+- **Weather impact uses average flight duration.** The mix of routes changes with season and weather,
+  so averages compare different flights. A fairer test compares the same route in the same month.
+- **`mart_route_risk`** splits days by hourly weather event before averaging, so short bad-weather
+  spells look like lost flights. Its ranking needs a rebuild.
+- **`mart_airline_performance`**: the hub concentration ratio is always 1, because its input is already
+  filtered to hub flights. Ignore that column.
 
 ## The dbt project
 
@@ -99,7 +113,7 @@ side are dropped. Airline is derived from the callsign prefix, and about 60% of 
 prefixes do not resolve to a known carrier. These are surfaced as warn-level tests, not
 hidden.
 
-## CI/CD
+## CI/CD (while the cloud project was active)
 
 - **`ci.yml`** (on PR + dispatch): sqlfluff, `dbt deps`, `dbt build` + `dbt test` against a
   dedicated `dbt_ci` dataset, authenticated via Workload Identity Federation.
