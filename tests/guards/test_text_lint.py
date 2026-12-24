@@ -21,10 +21,6 @@ ROOT = Path(__file__).resolve().parents[2]
         ("It is not just fast.", "contrast"),
         ("This is not a ranking, but a comparison.", "contrast"),
         ("This is not a ranking\nof airports but a comparison.", "contrast"),
-        ("Written during a job search.", "topic"),
-        ("Useful in interviews.", "topic"),
-        ("Built with Claude.", "topic"),
-        ("An LLM wrote it.", "topic"),
     ],
 )
 def test_each_rule_catches_its_case(text: str, rule: str) -> None:

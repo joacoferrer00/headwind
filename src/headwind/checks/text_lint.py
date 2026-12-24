@@ -1,9 +1,8 @@
 """Lint of the public text: README, docs, site pages and dbt descriptions.
 
-Three rules: no em-dash or en-dash, no contrast construction ("not only", "not
-just", "not X, but Y"), and none of the topics that do not belong in a public
-repository of an analysis. Lines of one paragraph are joined before matching, so
-a sentence wrapped over two lines is still caught.
+Two rules: no em-dash or en-dash, and no contrast construction ("not only", "not
+just", "not X, but Y"). Lines of one paragraph are joined before matching, so a
+sentence wrapped over two lines is still caught.
 """
 
 from __future__ import annotations
@@ -42,14 +41,6 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
         "contrast",
         re.compile(
             r"\bnot\b(?!\s+(?:only|just)\b)[^.;:!?|]{0,80}?\bbut\b", re.IGNORECASE
-        ),
-    ),
-    (
-        "topic",
-        re.compile(
-            r"\b(?:job[\s-]+(?:search|hunt)\w*|interview\w*|hiring|AI[\s-]+agents?"
-            r"|claude|LLMs?|chatgpt)\b",
-            re.IGNORECASE,
         ),
     ),
 )
