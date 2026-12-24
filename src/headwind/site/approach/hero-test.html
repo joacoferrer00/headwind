@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero test</title>
+<link rel="icon" href="data:,">
+<!-- Test page for js/hero.js, left out of the published site. It loads no approach.css on
+     purpose: the landing page has its own styles. ?fallback skips the scene. -->
+<style>
+  body { margin: 0; padding: 16px; font: 14px/1.4 system-ui, sans-serif; background: #fff; color: #1b1a17; }
+  .slot { overflow: hidden; border: 1px solid #1b1a17; }
+  .slot svg { display: block; width: 100%; height: 100%; }
+  .wide { max-width: 1200px; aspect-ratio: 16 / 9; }
+  .tall { width: 390px; max-width: 100%; aspect-ratio: 4 / 5; }
+</style>
+</head>
+<body>
+<div class="slot wide" id="wide"><svg viewBox="0 0 16 9" role="img" aria-label="Static picture"><rect width="16" height="9" fill="#ecdcb4"/></svg></div>
+<p>16:9, now showing: <b data-for="wide">static picture</b> <button type="button">Dispose both</button></p>
+<div class="slot tall" id="tall"><svg viewBox="0 0 4 5" role="img" aria-label="Static picture"><rect width="4" height="5" fill="#ecdcb4"/></svg></div>
+<p>4:5, now showing: <b data-for="tall">static picture</b></p>
+<script type="module">
+  import { mountHero } from './js/hero.js';
+
+  const data = await (await fetch('./data.json')).json();
+  document.addEventListener('headwind:reading', (event) => {
+    document.querySelector(`[data-for="${event.target.id}"]`).textContent = event.detail.label;
+  });
+  if (!/[?&]fallback\b/.test(location.search)) {
+    window.heroes = ['wide', 'tall'].map((id) => mountHero(document.getElementById(id), data));
+    document.querySelector('button').addEventListener('click', () => window.heroes.forEach((dispose) => dispose()));
+  }
+</script>
+</body>
+</html>
