@@ -16,6 +16,7 @@
 
     function show(icao) {
       var entry = data.airports[icao] || data.all;
+      document.documentElement.classList.toggle('picked', Boolean(data.airports[icao]));
       text.textContent = entry.text;
       marks.forEach(function (mark) {
         mark.classList.toggle('on', mark.getAttribute('data-hub') === icao);
@@ -24,12 +25,23 @@
 
     select.closest('[hidden]').hidden = false;
     document.documentElement.classList.add('js');
-    select.addEventListener('change', function () { show(select.value); });
+    /* The choice stays in the address, so a link opens the page with it. */
+    function choose(icao) {
+      select.value = icao;
+      show(icao);
+      var url = new URL(location.href);
+      if (icao) url.searchParams.set('airport', icao);
+      else url.searchParams.delete('airport');
+      history.replaceState(null, '', url);
+    }
+
+    var asked = new URLSearchParams(location.search).get('airport');
+    if (Object.prototype.hasOwnProperty.call(data.airports, asked)) select.value = asked;
+    select.addEventListener('change', function () { choose(select.value); });
     marks.forEach(function (mark) {
       mark.addEventListener('click', function () {
         var icao = mark.getAttribute('data-hub');
-        select.value = select.value === icao ? '' : icao;
-        show(select.value);
+        choose(select.value === icao ? '' : icao);
       });
     });
     select.form.addEventListener('submit', function (event) { event.preventDefault(); });

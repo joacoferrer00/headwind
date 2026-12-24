@@ -36,6 +36,13 @@ CLASS_PROSE: Final = {
     "low_visibility": "low visibility",
     "strong_wind": "strong wind",
 }
+# What each kind means at the airport, for the opening block.
+CLASS_MEANING: Final = {
+    "thunderstorm": "a thunderstorm at the airport",
+    "snow_ice": "snow or ice",
+    "low_visibility": "visibility under {visibility} metres",
+    "strong_wind": "strong wind",
+}
 STEP_LABELS: Final = {
     "scoped_arrivals": "Arrivals at the airport",
     "not_self_loop": "Origin differs from destination",
@@ -48,6 +55,13 @@ BAND_LABELS: Final = {
     "high": "busy",
     "mid": "in between",
     "low": "quiet",
+    "difference": "busy minus quiet",
+}
+# The same bands inside the description of a chart.
+LEVEL_WORDS: Final = {
+    "busy": "busy months",
+    "between": "months in between",
+    "quiet": "quiet months",
     "difference": "busy minus quiet",
 }
 VERDICT_LABELS: Final = {
@@ -94,6 +108,16 @@ VERSION_LABELS: Final = {
     "top25": "With the reserve airports ({n_all} in all)",
 }
 
+# A row over all airports that has no figure in one column of the ledger.
+NO_FIGURE: Final = "not computed"
+# A check passed by less than this many minutes is commented on the page. It
+# changes the wording and no verdict.
+NARROW_MARGIN: Final = 0.1
+
+# The checks print two decimals: one would show the same figure on both sides of
+# their threshold.
+CHECK_PLACES: Final = 2
+
 # Key of ``view`` -> result files (without .json) it is computed from. ``plan``
 # is analysis/prereg.toml. The receipts are ``run`` and ``mutations``.
 SOURCES: Final[dict[str, tuple[str, ...]]] = {
@@ -102,40 +126,46 @@ SOURCES: Final[dict[str, tuple[str, ...]]] = {
     "load": ("plan",),
     "n_alternatives": ("plan",),
     "power_airports": ("plan",),
+    "scope": ("plan",),
+    "calendar": ("recovery", "hubs"),
     "headline_lead": ("meta",),
     "headline_rest": ("meta",),
     "base": ("penalty", "meta"),
+    "scale": ("penalty", "meta", "plan"),
     "hero": ("penalty", "meta"),
-    "hero_basis": ("penalty", "meta"),
     "chart1": ("penalty",),
     "gap": ("penalty", "meta", "sensitivity", "plan"),
     "shift": ("penalty", "meta", "sensitivity", "plan"),
     "chart2": ("hubs", "ground", "sensitivity", "recovery"),
     "ground": ("ground",),
+    "ground_quiet": ("ground",),
     "air_day": ("sensitivity",),
+    "air_day_kinds": ("penalty",),
     "spread": ("hubs", "plan"),
     "chart6": ("hubs", "plan"),
     "chart3": ("recovery", "capture"),
+    "monthly_csv": ("recovery", "capture"),
     "recovery": ("recovery", "hubs"),
     "chart4": ("original_question", "hubs", "plan"),
     "question": ("original_question", "plan"),
     "chart5": ("sensitivity", "penalty", "meta", "plan"),
+    "narrow_pass": ("penalty", "meta", "plan"),
     "picker": ("recovery", "hubs", "ground", "sensitivity", "plan"),
     "eligibility": ("penalty", "validation"),
     "day_delay": ("validation",),
     "selection": ("selection", "plan"),
     "coverage": ("validation", "hubs"),
-    "funnel": ("funnel",),
+    "funnel": ("funnel", "hubs", "plan"),
     "receipt": ("run", "mutations", "meta"),
     "verdicts": ("meta", "original_question"),
-    "limits": ("plan",),
+    "limits": ("plan", "recovery", "hubs"),
     "by_design": ("plan",),
 }
 
 
-def measured(value: float | None) -> str:
+def measured(value: float | None, places: int = 1) -> str:
     """An estimate in a table. A null one was measured on too few flights."""
-    return TOO_FEW if value is None else minutes(value)
+    return TOO_FEW if value is None else minutes(value, places=places)
 
 
 def decimals(value: float | None, places: int) -> str:
@@ -312,8 +342,11 @@ def build(data: Data, plan: Data) -> Data:
         "headline_lead": set_headline(lead, strong=True),
         "headline_rest": set_headline(rest),
         "base": _shown(results.gap("pooled", "high")),
+        "scale": _scale(results),
         "verdicts": _verdicts(data),
-        "limits": _limits(plan),
+        "scope": _scope(plan),
+        "calendar": _calendar(results),
+        "limits": _limits(results),
     }
     view |= _gaps(results)
     view |= _ledger(results)
@@ -337,7 +370,80 @@ def _verdicts(data: Data) -> Data:
     return labels
 
 
-def _limits(plan: Data) -> list[str]:
+def _scale(results: Results) -> Data | None:
+    """The gap of the headline as aircraft-hours, in the units of the plan."""
+    row = results.gap("pooled", "high")
+    if results.data["meta"]["verdicts"]["p"] != "yes" or row is None or not known(row):
+        return None
+    arrivals = results.plan["operations"]["arr_ref"]
+    return {
+        "gap": minutes(row["estimate"], False),
+        "arrivals": count(arrivals),
+        "hours": f"{row['estimate'] * arrivals / 60:.0f}",
+        # Three significant figures are more than the interval supports.
+        "total": count(int(round(row["estimate"] * row["n_treated"] / 60, -1))),
+    }
+
+
+def _scope(plan: Data) -> str:
+    names = [name.removesuffix("-27") for name in plan["selection"]["scope"]]
+    return "the " + join_words(["the UK" if name == "UK" else name for name in names])
+
+
+def _calendar(results: Results) -> Data:
+    """When the study airports were quiet and busy, from their monthly bands.
+
+    A month belongs to a band when more than half of the airports are in it.
+    """
+    study = {hub["icao"] for hub in results.study}
+    bands: dict[str, Counter[str]] = defaultdict(Counter)
+    for row in results.data["recovery"]["monthly"]:
+        if row["icao"] in study:
+            bands[row["month"]][row["load_band"]] += 1
+    months = sorted(bands)
+
+    def spells(band: str) -> str:
+        found: list[list[str]] = []
+        open_spell = False
+        for month in months:
+            inside = bands[month][band] * 2 > len(study)
+            if inside and not open_spell:
+                found.append([month, month])
+            elif inside:
+                found[-1][1] = month
+            open_spell = inside
+        return join_words(
+            [
+                month_name(a) if a == b else f"{month_name(a)} to {month_name(b)}"
+                for a, b in found
+            ]
+        )
+
+    busy, quiet = spells("high"), spells("low")
+    both = sum(bool(bands[m]["high"] and bands[m]["low"]) for m in months)
+    parts = []
+    if busy and quiet:
+        parts.append(f"busy months are mostly {busy}, and quiet ones {quiet}.")
+        parts.append(
+            f"Only {both} of {len(months)} months hold a busy and a quiet airport."
+            if both
+            else "No month holds a busy and a quiet airport."
+        )
+        parts.append(
+            "So anything else that changed with the pandemic, fleet and carrier mix "
+            "included, moves with traffic."
+        )
+    else:
+        parts.append(
+            "busy and quiet months fall in different years, so they also differ in "
+            "fleet and carrier mix."
+        )
+    return {"busy": busy, "quiet": quiet, "limit": " ".join(parts)}
+
+
+def _limits(results: Results) -> list[str]:
+    plan = results.plan
+    apart = _calendar(results)["limit"]
     return [
         "Cancelled, diverted and ground-held flights are invisible in tracked time, "
         "so the gap leaves out part of what bad weather costs.",
@@ -346,9 +452,7 @@ def _limits(plan: Data) -> list[str]:
         "Weather at the origin and upper winds are only partly controlled.",
         "A low cloud base with good visibility counts as clear weather, because "
         "clear hours are defined by visibility, weather codes and wind.",
-        "The quiet months hold one winter and two springs. They also differ from "
-        "busy months in fleet and carrier mix, so the comparison between them is "
-        "an association.",
+        f"{apart[0].upper()}{apart[1:]} The comparison between them is an association.",
         "Airports in one country shared travel rules, so the airports are fewer "
         "independent points than their count suggests.",
         f"Traffic levels compare each month with the same month of {plan['baseline']['year']}, "
@@ -375,15 +479,9 @@ def _gaps(results: Results) -> Data:
             f"weather in busy months and for {quiet} of {len(kinds)} in quiet months."
         )
     desc = "; ".join(
-        f"{row.label}, {band} months: "
-        + (
-            f"{minutes(reading['estimate'])} minutes, {results.level}% interval "
-            f"{interval(reading)}"
-            if reading is not None and known(reading)
-            else charts.TOO_FEW
-        )
+        _in_words(f"{row.label}, {LEVEL_WORDS[band]}", reading, results.level)
         for row in rows
-        for band, reading, _ in row.bands()
+        for band, reading, _ in row.levels()
     )
     title = "Extra minutes in the air by kind of bad weather, busy and quiet months"
 
@@ -394,7 +492,7 @@ def _gaps(results: Results) -> Data:
             cells.append((names[scope], band, results.gap(scope, band)))
     cells.append(
         (
-            f"Placebo: weather {results.plan['placebo']['lag_days']} days later",
+            f"Placebo check: weather of {results.plan['placebo']['lag_days']} days later",
             "high",
             results.gap("pooled", "high", "placebo"),
         )
@@ -428,7 +526,7 @@ def _gaps(results: Results) -> Data:
             "several": len(inside) > 1,
             "parts": join_words(
                 [
-                    f"{minutes(row['estimate'])} in {CLASS_PROSE[scope]}"
+                    f"{_with_interval(row)} in {CLASS_PROSE[scope]}"
                     for scope in results.classes()
                     if results.eligible(scope)
                     and (row := results.gap(scope, "high")) is not None
@@ -438,33 +536,121 @@ def _gaps(results: Results) -> Data:
             "reading": _pooled_reading(results),
             **(_shown(pooled) or {}),
         }
+    gap["means"] = _meaning(results) if gap["pooled"] else None
     gap["eligible"] = join_words(inside)
     gap["descriptive"] = join_words(outside)
     gap["apart"] = _apart(results) if inside else None
-    opening, difference = _opening_rows(results, rows)
     return {
-        "hero": Markup(charts.hero(opening, title, desc, difference)),
-        "hero_basis": {"same_routes": difference is not None},
+        "hero": _hero(results),
         "chart1": Markup(charts.gap_chart(rows, title, desc)),
         "gap": gap,
         "shift": _shift(results),
     }
 
 
-def _opening_rows(
-    results: Results, rows: list[charts.GapRow]
-) -> tuple[list[charts.GapRow], str | None]:
-    """The rows of the opening chart, on the basis of the headline beside it.
+def _meaning(results: Results) -> str:
+    """The pooled kinds of weather, defined."""
+    limit = count(results.plan["weather"]["primary"]["low_visibility_below_m"])
+    kinds = [k for k in CLASS_MEANING if results.eligible(k)]
+    return " or ".join(CLASS_MEANING[k].format(visibility=limit) for k in kinds)
 
-    The second sentence of the headline compares busy and quiet months on routes
-    flown in both, so the pooled row uses the same rows of penalty.json.
+
+def _with_interval(row: Row, places: int = 1) -> str:
+    return f"{minutes(row['estimate'], places=places)} ({interval(row, places=places)})"
+
+
+def _in_words(name: str, reading: Row | None, level: int, places: int = 1) -> str:
+    """One mark of a chart as text, for its description."""
+    if reading is None or not known(reading):
+        return f"{name}: {TOO_FEW}"
+    return (
+        f"{name}: {minutes(reading['estimate'], places=places)} minutes, "
+        f"{level}% interval {interval(reading, places=places)}, "
+        f"{count(reading['n_treated'])} flights"
+    )
+
+
+def _hero(results: Results) -> Data:
+    """The opening chart with its description and table, all from one list of rows."""
+    rows = _hero_rows(results)
+    places = charts.HERO_PLACES
+    apart = [
+        CLASS_PROSE[k]
+        for k in results.classes()
+        if CLASS_LABELS[k] not in {row.group for row in rows}
+    ]
+    desc = "; ".join(
+        _in_words(
+            f"{row.group}, {LEVEL_WORDS[row.band]}", row.reading, results.level, places
+        )
+        for row in rows
+    )
+    detail = table(
+        ["Weather", "Months", "Gap, min", "Interval", "Flights", "Weeks", "Compared"],
+        [
+            [
+                row.group,
+                BAND_LABELS["difference"] if row.band == "difference" else row.band,
+                measured(row.reading["estimate"], places),
+                interval(row.reading, places=places),
+                count(row.reading["n_treated"]),
+                count(row.reading["treated_weeks"]),
+                count(row.reading["n_control"]),
+            ]
+            for row in rows
+            if row.reading is not None
+        ],
+        "The rows of this chart. Flights and weeks: arrivals in bad weather. "
+        "Compared: arrivals in clear weather on the same routes.",
+    )
+    title = "Extra minutes in the air in bad weather, busy and quiet months"
+    return {
+        "svg": Markup(charts.hero(rows, title, desc)),
+        "table": detail,
+        "same_routes": any(row.band == "difference" for row in rows),
+        "descriptive": any(row.descriptive for row in rows),
+        "apart": join_words(apart),
+    }
+
+
+def _hero_rows(results: Results) -> list[charts.HeroRow]:
+    """The estimates of the headline first, then the kinds of weather they pool.
+
+    The first sentence counts every route. The second compares busy and quiet
+    months on the routes flown in both, a separate pair of rows of penalty.json.
+    Without a pooled estimate every kind is drawn, as descriptive.
     """
-    same = results.same_routes()
-    if same is None or not rows or not rows[0].pooled:
-        return rows, None
-    high, low, difference = same
-    pooled = charts.GapRow("Pooled, same routes", True, False, high, low, None)
-    return [pooled, *rows[1:]], minutes(difference["estimate"])
+    rows = []
+    busy, quiet = results.gap("pooled", "high"), results.gap("pooled", "low")
+    has_pooled = known(busy)
+    if has_pooled:
+        rows.append(charts.HeroRow("Pooled, every route", "busy", busy, pooled=True))
+        same = results.same_routes()
+        if same is None:
+            quiet_row = charts.HeroRow(
+                "Pooled, every route", "quiet", quiet, pooled=True
+            )
+            rows.append(quiet_row)
+        else:
+            rows += [
+                charts.HeroRow("Pooled, same routes", band, reading, pooled=True)
+                for band, reading in zip(
+                    ("busy", "quiet", "difference"), same, strict=True
+                )
+            ]
+    for scope in results.classes():
+        if has_pooled and not results.eligible(scope):
+            continue
+        rows += [
+            charts.HeroRow(
+                CLASS_LABELS[scope],
+                band,
+                results.gap(scope, key),
+                descriptive=not results.eligible(scope),
+            )
+            for band, key in (("busy", "high"), ("quiet", "low"))
+        ]
+    return rows
 
 
 def _apart(results: Results) -> str | None:
@@ -475,7 +661,11 @@ def _apart(results: Results) -> str | None:
         if row is None or results.eligible(scope):
             continue
         label = CLASS_PROSE[scope]
-        named.append(f"{label} ({minutes(row['estimate'])})" if known(row) else label)
+        named.append(
+            f"{label} ({minutes(row['estimate'])}, interval {interval(row)})"
+            if known(row)
+            else label
+        )
         flags = row.get("eligibility") or {}
         departure = results.gap(scope, "high", "departure")
         if scope in results.plan["weather"]["descriptive_classes"]:
@@ -486,7 +676,7 @@ def _apart(results: Results) -> str | None:
         elif flags.get("wind") is False and departure and known(departure):
             reasons.append(
                 f"{label.capitalize()} failed a check: departing flights, which "
-                f"should show almost no gap, show {minutes(departure['estimate'])}."
+                f"should show almost no gap, show {_with_interval(departure)}."
             )
         elif flags.get("lift") is False:
             reasons.append(
@@ -567,11 +757,13 @@ def _shift(results: Results) -> Data | None:
     mid = results.gap("l_standardised", "mid")
     return {
         "difference": _shown(difference),
-        "high": minutes(high["estimate"]),
-        "low": minutes(low["estimate"]),
+        "high": _shown(high),
+        "low": _shown(low),
+        "plainly": _plainly(results, high, difference),
+        "checks": _shift_checks(results),
         "every_route": _every_route(results, low),
         "against": _against(results),
-        "mid": minutes(mid["estimate"]) if mid is not None and known(mid) else None,
+        "mid": _with_interval(mid) if mid is not None and known(mid) else None,
         "reading": _shift_reading(results, difference),
         "table": table(
             ["Weather", "Busy minus quiet, min", "Interval", "Weight"],
@@ -582,13 +774,56 @@ def _shift(results: Results) -> Data | None:
     }
 
 
+def _plainly(results: Results, high: Row, difference: Row) -> str | None:
+    """The second test in one plain sentence, when it came out as a yes."""
+    if results.data["meta"]["verdicts"]["l"] != "yes" or high["estimate"] <= 0:
+        return None
+    limit = percent(results.plan["load"]["low"])
+    return (
+        f"Read plainly: with traffic under {limit}, the extra time in the air was "
+        f"{percent(difference['estimate'] / high['estimate'])} smaller. Queueing near full capacity would leave this pattern. The data do "
+        "not show the mechanism, and other changes of those years would fit it too."
+    )
+
+
+def _shift_checks(results: Results) -> str | None:
+    """The rerun with later weather in quiet months, where the export has it."""
+    low = results.gap("pooled", "low", "placebo")
+    if low is None or not known(low):
+        return None
+    rule = results.plan["placebo"]
+    bound = rule["bound"]
+    inside = -bound <= low["ci_lo"] and low["ci_hi"] <= bound
+    text = (
+        f"The comparison rerun with the weather of {rule['lag_days']} days later "
+        f"should read zero. In quiet months it reads {_with_interval(low, CHECK_PLACES)}"
+    )
+    text += (
+        "."
+        if inside
+        else ", outside the bound set for busy months, so the quiet-month figure "
+        "carries some variation unrelated to the weather of the hour."
+    )
+    middle = results.gap("pooled", "mid", "placebo")
+    if middle is not None and known(middle):
+        text += (
+            " In the months in between it reads "
+            f"{_with_interval(middle, CHECK_PLACES)}."
+        )
+    change = results.gap("pooled", "difference", "placebo")
+    if change is not None and known(change):
+        text += f" Busy minus quiet, it reads {_with_interval(change, CHECK_PLACES)}."
+    return text
+
+
 def _every_route(results: Results, low: Row) -> str | None:
     """The quiet figure of chart 1, when it prints another value than this test."""
     row = results.gap("pooled", "low")
     if row is None or not known(row):
         return None
-    text = minutes(row["estimate"])
-    return None if text == minutes(low["estimate"]) else text
+    if minutes(row["estimate"]) == minutes(low["estimate"]):
+        return None
+    return _with_interval(row)
 
 
 def _against(results: Results) -> str | None:
@@ -601,10 +836,10 @@ def _against(results: Results) -> str | None:
         assert high is not None and low is not None
         if low["estimate"] > high["estimate"]:
             found.append(
-                f"{CLASS_PROSE[scope]} ({minutes(high['estimate'])} minutes in busy "
-                f"months, {minutes(low['estimate'])} in quiet ones)"
+                f"{CLASS_PROSE[scope]}: {_with_interval(high)} in busy months, "
+                f"{_with_interval(low)} in quiet ones"
             )
-    return join_words(found) or None
+    return "; ".join(found) or None
 
 
 def _share_held(held: int, total: int) -> str:
@@ -658,7 +893,14 @@ def _ledger(results: Results) -> Data:
     ordered = sorted(results.study, key=order)
     pooled_air = results.variant("day_exposure", "P")
     pooled_ground = results.ground.get(("pooled", "high"))
-    rows = [charts.LedgerRow(None, "All together", pooled_air, pooled_ground)] + [
+    kinds = [CLASS_PROSE[k] for k in results.classes() if results.eligible(k)]
+    # Ground delay counts days of every kind of weather, over all airports as at
+    # each one. The only all-airport figure for the air counts the pooled kinds, so
+    # the two never share a row.
+    rows = [
+        charts.LedgerRow(None, "All, pooled kinds", pooled_air, None, NO_FIGURE),
+        charts.LedgerRow(None, "All, four kinds", None, pooled_ground, NO_FIGURE),
+    ] + [
         charts.LedgerRow(
             hub["icao"],
             name_of(hub),
@@ -668,17 +910,36 @@ def _ledger(results: Results) -> Data:
         for hub in ordered
     ]
     total = len(ordered)
-    air_up = sum(clears_zero(row.air) for row in rows[1:])
-    ground_up = sum(clears_zero(row.ground) for row in rows[1:])
+    single = [row for row in rows if row.icao is not None]
+    air_up = sum(clears_zero(row.air) for row in single)
+    ground_up = sum(clears_zero(row.ground) for row in single)
     title = "Extra minutes per arrival by whole day of bad weather, in the air and on the ground, by airport"
+
+    def cell(row: charts.LedgerRow, reading: Row | None) -> str:
+        if reading is None or not known(reading):
+            return row.absent
+        return minutes(reading["estimate"])
+
     desc = "; ".join(
-        f"{row.label}: air {measured((row.air or {}).get('estimate'))}, "
-        f"ground {measured((row.ground or {}).get('estimate'))}"
+        f"{row.label}: air {cell(row, row.air)}, ground {cell(row, row.ground)}"
         for row in rows
     )
-    thin = sum(not known(row.air) for row in rows[1:])
+    thin = sum(not known(row.air) for row in single)
     noted = any(hub["reason"] for hub in results.hubs)
-    body = []
+    body = [
+        [
+            row.label,
+            cell(row, row.air),
+            interval(row.air) if row.air is not None else "n/a",
+            cell(row, row.ground),
+            interval(row.ground) if row.ground is not None else "n/a",
+            decimals((row.ground or {}).get("delay_per_arrival_all_days"), 2),
+            percent((row.ground or {}).get("share_days_with_delay")),
+            *(["n/a"] * (3 if noted else 2)),
+        ]
+        for row in rows
+        if row.icao is None
+    ]
     for hub in [*ordered, *(h for h in results.hubs if h["role"] != "study")]:
         ground = results.ground.get((hub["icao"], "high")) or {
             "estimate": None,
@@ -780,16 +1041,22 @@ def _ledger(results: Results) -> Data:
                 ],
                 body,
                 "Busy months. By whole day: bad-weather days against clear days of the "
-                "same month. Shrunk: pulled toward the mean of the study airports.",
+                "same month, with days of all four kinds of weather unless the row says "
+                "otherwise. Shrunk: pulled toward the mean of the study airports.",
             ),
         },
         "chart6": {
             "svg": Markup(charts.spread_chart(spread, spread_title, spread_desc)),
             "caption": f"By hour of weather, the interval lies above zero at {above} of "
             f"{total} airports.",
+            "order": "Sorted by the shrunk value."
+            if separable
+            else f"Sorted by {results.plan['selection']['year']} traffic.",
         },
         "ground": _shown(pooled_ground),
+        "ground_quiet": _shown(results.ground.get(("pooled", "low"))),
         "air_day": _shown(pooled_air),
+        "air_day_kinds": join_words(kinds).replace(" and ", " or "),
         "spread": {
             "separable": separable,
             "table": spread_table,
@@ -828,6 +1095,7 @@ def _reason(text: str | None) -> str:
 
 
 def _sentence(air: Row | None, ground: Row | None) -> str:
+    """The whole-day half of the picker sentence for one airport."""
     parts = []
     if air is not None and known(air):
         parts.append(f"{minutes(air['estimate'])} minutes in the air")
@@ -837,12 +1105,29 @@ def _sentence(air: Row | None, ground: Row | None) -> str:
         )
     if not parts:
         return "Too few flights to compare bad-weather days with clear days."
-    text = f"Bad weather by whole day: {' and '.join(parts)}."
+    text = f"Busy months, bad weather of any kind, by whole day: {' and '.join(parts)}."
     if air is None or not known(air):
         text += " Too few flights to measure the time in the air."
     if ground is None or not known(ground):
         text += " Too few days to measure the ground delay."
     return text
+
+
+def _together(air: Row | None, ground: Row | None) -> str:
+    """The same for all airports, where each figure counts its own kinds of day."""
+    text = ""
+    if ground is not None and known(ground):
+        text += (
+            " Busy months, bad weather of any kind, by whole day: "
+            f"{minutes(ground['estimate'])} "
+            "minutes of ground delay per arrival."
+        )
+    if air is not None and known(air):
+        text += (
+            f" Time in the air: {minutes(air['estimate'])} minutes, on busy-month days of the "
+            "pooled kinds only, so it is no average of the airports below."
+        )
+    return text or " Too few flights to compare bad-weather days with clear days."
 
 
 def _levels(name: str, official: str, raw: str, year: int, baseline: int) -> str:
@@ -891,7 +1176,7 @@ def _picker(results: Results, air: Row | None, ground: Row | None) -> Data:
             year,
             baseline,
         )
-        + f" {_sentence(air, ground)}",
+        + _together(air, ground),
     }
     return {"all": every, "airports": airports}
 
@@ -974,24 +1259,17 @@ def _recovery(results: Results) -> Data:
         "Flights against the baseline year. Back: first month in which the trailing "
         "quarter stands at that level.",
     )
-    monthly = table(
-        ["Month", *(hub["iata"] for hub in study)],
-        [
-            [
-                month,
-                *(
-                    f"{percent(official[hub['icao']].get(month))} "
-                    f"/ {percent(raw[hub['icao']].get(month))}"
-                    for hub in study
-                ),
-            ]
-            for month in months
-        ],
-        "Monthly level, official counts / raw tracks.",
-    )
+    # Twenty columns do not read as a table, so the months are a file.
+    lines = ["month,airport,official_share_of_baseline,raw_tracks_share_of_baseline"]
+    for month in months:
+        for hub in study:
+            pair = (official[hub["icao"]].get(month), raw[hub["icao"]].get(month))
+            cells = ["" if value is None else f"{value:.4f}" for value in pair]
+            lines.append(",".join([month, hub["iata"], *cells]))
     ranked = [hub for hub in study if level_of(hub) is not None]
     return {
-        "chart3": {"panels": drawn, "caption": caption, "tables": [summary, monthly]},
+        "chart3": {"panels": drawn, "caption": caption, "tables": [summary]},
+        "monthly_csv": "\n".join(lines) + "\n",
         "recovery": {
             "year": year,
             "over": len(over),
@@ -1067,7 +1345,7 @@ def _question(results: Results) -> Data:
             same = sum(_same_reading(row, main) for row in others)
             caption += f" {same} of {len(others)} other versions read the same."
     labels = {
-        "unshrunk": "As registered",
+        "unshrunk": "As in the analysis plan",
         "shrunk": "Gaps shrunk toward the mean",
         "top25": "With the reserve airports",
         "base_2018": "Recovery against the year before the baseline",
@@ -1104,7 +1382,9 @@ def _question(results: Results) -> Data:
             ]
             for row in source["stats"]
         ],
-        "The correlation under every registered version.",
+        "r: the correlation, on gaps with the sign turned so that a higher value means "
+        "bad weather absorbed better. Rank correlation: the same on the order of the "
+        "airports.",
     )
     return {
         "chart4": {
@@ -1237,12 +1517,12 @@ def _forest(results: Results) -> Data:
             if row["test"] == test
         ]
 
-    def group(title: str, test: str, threshold: float) -> charts.ForestGroup:
+    def group(title: str, test: str, threshold: float, unit: str) -> charts.ForestGroup:
         """A test, or only its heading when no version of it could be estimated."""
         found = entries(test)
         if all(row.estimate is None for row in found):
             return charts.ForestGroup(f"{title}: no version could be estimated", [])
-        return charts.ForestGroup(title, found, threshold)
+        return charts.ForestGroup(title, found, threshold, unit=unit)
 
     checks = []
     placebo = results.gap("pooled", "high", "placebo")
@@ -1264,19 +1544,31 @@ def _forest(results: Results) -> Data:
             )
             checks.append(_check(label, candidate, departure, fails))
     groups = [
-        group("Busy months", "P", plan["p"]["min_estimate"]),
-        group("Busy months minus quiet months", "L", plan["l"]["min_estimate"]),
+        group(
+            "Busy months", "P", plan["p"]["min_estimate"], "extra minutes in the air"
+        ),
+        group(
+            "Busy months minus quiet months",
+            "L",
+            plan["l"]["min_estimate"],
+            "minutes of difference",
+        ),
         charts.ForestGroup(
             "Checks that should sit near zero",
             checks,
             plan["eligibility"]["wind_check"],
             both_sides=True,
+            places=CHECK_PLACES,
         ),
     ]
-    title = "Every registered version of the two tests, with the checks"
+    title = "Every version of the two tests, with the checks"
     desc = "; ".join(
         f"{part.title}, {row.label}: "
-        + ("not estimable" if row.estimate is None else minutes(row.estimate))
+        + (
+            "not estimable"
+            if row.estimate is None
+            else minutes(row.estimate, places=part.places)
+        )
         for part in groups
         for row in part.rows
     )
@@ -1298,7 +1590,8 @@ def _forest(results: Results) -> Data:
             ]
             for row in rows
         ],
-        "All registered versions.",
+        "Every version computed. In the rule: the analysis plan counts the version "
+        "toward the answer.",
     )
     return {
         "chart5": {
@@ -1308,8 +1601,61 @@ def _forest(results: Results) -> Data:
             "table": detail,
             "threshold": f"{plan['p']['min_estimate']:g}",
             "check_bound": f"{plan['eligibility']['wind_check']:g}",
-        }
+        },
+        "narrow_pass": _narrow_pass(results),
     }
+
+
+def _narrow_pass(results: Results) -> Data | None:
+    """A pooled kind that passed the departures check by a hair, and what is left
+    of both tests without it."""
+    limit = results.plan["eligibility"]["wind_check"]
+    inside = [k for k in results.classes() if results.eligible(k)]
+    close = [
+        (scope, row)
+        for scope in inside
+        if (row := results.gap(scope, "high", "departure")) is not None
+        and known(row)
+        and limit - NARROW_MARGIN < abs(row["estimate"]) < limit
+    ]
+    if len(close) != 1:
+        return None
+    scope, row = close[0]
+    text = (
+        f"{CLASS_LABELS[scope]} passes narrowly: departing flights show "
+        f"{minutes(row['estimate'], places=CHECK_PLACES)}, just under the limit of "
+        f"{limit:g}"
+    )
+    crosses = row["ci_lo"] < -limit or row["ci_hi"] > limit
+    text += ", and the interval crosses it." if crosses else "."
+    others = [k for k in inside if k != scope]
+    rest = results.gap(others[0], "high") if len(others) == 1 else None
+    if rest is not None and known(rest):
+        floor = results.plan["p"]["min_estimate"]
+        text += (
+            f" Without it the busy-month figure would hold {CLASS_PROSE[others[0]]} "
+            f"alone: {minutes(rest['estimate'])} minutes ({results.level}% interval "
+            f"{interval(rest)})"
+        )
+        text += (
+            f", still above the {floor:g} set as the smallest gap of interest."
+            if rest["ci_lo"] > floor
+            else "."
+        )
+        change = results.gap(f"l_class:{others[0]}", "difference")
+        if results.same_routes() is not None and change is not None and known(change):
+            text += (
+                f" Its busy-minus-quiet difference is {minutes(change['estimate'])} "
+                f"({interval(change)}), and the analysis plan asks for at least "
+                f"{results.plan['l']['min_classes']} kinds before reading that test."
+            )
+    quiet = results.gap(scope, "low", "departure")
+    if quiet is not None and known(quiet):
+        text += (
+            f" In quiet months, where the check has no part in the rule, departures in "
+            f"{CLASS_PROSE[scope]} show {_with_interval(quiet, CHECK_PLACES)}."
+        )
+    return {"kind": CLASS_LABELS[scope], "text": text}
 
 
 def _forest_caption(results: Results) -> str:
@@ -1339,7 +1685,7 @@ def _placebo(results: Results) -> str | None:
     bound = rule["bound"]
     inside = -bound <= row["ci_lo"] and row["ci_hi"] <= bound
     return (
-        f"Rerun with the weather of {rule['lag_days']} days later, "
+        f"Placebo check: rerun with the weather of {rule['lag_days']} days later, "
         f"the gap is {minutes(row['estimate'])} minutes ({results.level}% interval "
         f"{interval(row)}). The interval "
         f"{'stays inside' if inside else 'leaves'} the {MINUS}{bound:g} to {bound:g} "
@@ -1350,6 +1696,8 @@ def _placebo(results: Results) -> str | None:
             if inside and results.data["meta"]["verdicts"]["p_reason"] == "placebo"
             else ""
         )
+        + " This would show a pattern that comes back at the same hour a week later. It "
+        "cannot show anything that travels with the weather, such as upper winds."
     )
 
 
@@ -1478,18 +1826,77 @@ def _funnel(results: Results) -> Data:
         key=lambda step: abs(share(step, "adverse") - share(step, "benign")),
     )
     points = (share(widest, "adverse") - share(widest, "benign")) * 100
+    single, single_table = _funnel_by_year(results, limit)
+    main = table(
+        ["Step", *(f"Arrivals, {name}" for name in groups.values())],
+        rows,
+        "Arrivals left after each filter, all study airports and years.",
+    )
     return {
-        "table": table(
-            ["Step", *(f"Arrivals, {name}" for name in groups.values())],
-            rows,
-            "Arrivals left after each filter, all study airports and years.",
-        ),
+        "tables": [main, *([single_table] if single_table else [])],
+        "single": single,
         "points": f"{abs(points):.1f}",
         "step": STEP_LABELS[widest].lower(),
         "direction": "fewer" if points < 0 else "more",
         "stated": abs(points) > limit,
         "limit": limit,
     }
+
+
+def _funnel_by_year(results: Results, limit: float) -> tuple[str | None, Data | None]:
+    """Airports and years where bad-weather arrivals are kept at another rate."""
+    kept: dict[tuple[str, int], dict[tuple[str, str], int]] = defaultdict(
+        lambda: defaultdict(int)
+    )
+    study = {hub["icao"]: hub for hub in results.study}
+    for row in results.data["funnel"]:
+        if row["icao"] in study:
+            kept[row["icao"], row["year"]][row["step"], row["group"]] += row["n"]
+    first = next(iter(STEP_LABELS))
+    found = []
+    for (icao, year), n in sorted(kept.items()):
+        if not (n[first, "adverse"] and n[first, "benign"]):
+            continue
+        gaps = {
+            step: 100
+            * (
+                n[step, "adverse"] / n[first, "adverse"]
+                - n[step, "benign"] / n[first, "benign"]
+            )
+            for step in STEP_LABELS
+        }
+        step = max(gaps, key=lambda s: abs(gaps[s]))
+        if abs(gaps[step]) > limit:
+            found.append((gaps[step], name_of(study[icao]), year, step, n))
+    if not found:
+        return None, None
+    found.sort(key=lambda entry: -abs(entry[0]))
+    points, name, year, _, _ = found[0]
+    fewer = sum(entry[0] < 0 for entry in found)
+    text = (
+        f"One airport and year at a time, {len(found)} of {len(kept)} differ by more "
+        f"than {limit:g} points at some step. Bad-weather arrivals are kept less often "
+        f"in {fewer} of them and more often in {len(found) - fewer}. The widest is "
+        f"{name} in {year}: {abs(points):.1f} points {'fewer' if points < 0 else 'more'}."
+    )
+    rows = [
+        [
+            name,
+            str(year),
+            minutes(points),
+            STEP_LABELS[step],
+            count(n[first, "adverse"]),
+            count(n[first, "benign"]),
+        ]
+        for points, name, year, step, n in found
+    ]
+    head = ["Airport", "Year", "Points", "Widest after the step"]
+    return text, table(
+        [*head, "Arrivals, bad weather", "Arrivals, clear weather"],
+        rows,
+        f"Airports and years where the share of arrivals kept differs by more than "
+        f"{limit:g} points. Points: bad weather minus clear weather.",
+    )
 
 
 def _receipt(data: Data) -> Data:
@@ -1595,7 +2002,7 @@ def approach_data(data: Data, plan: Data) -> Data:
     baseline = plan["baseline"]["year"]
     n_study = data["meta"]["counts"]["n_study"]
     airports = (
-        f"Europe's {n_study} busiest airports"
+        f"the {n_study} busiest airports in {_scope(plan)}"
         if data["meta"]["data_kind"] == "full"
         else f"{n_study} invented airports"
     )
@@ -1626,8 +2033,10 @@ def approach_data(data: Data, plan: Data) -> Data:
                 "label": "Quiet months",
                 "definition": "when the airport handled under "
                 f"{percent(plan['load']['low'])} of its {baseline} traffic",
-                "limit": "The quiet months hold one winter and two springs, and they "
-                "also differ in fleet and carrier mix.",
+                "limit": f"Quiet months are mostly {quiet}, so they also differ in "
+                "fleet and carrier mix."
+                if (quiet := _calendar(results)["quiet"])
+                else "The quiet months also differ in fleet and carrier mix.",
             },
         },
         "classes": [

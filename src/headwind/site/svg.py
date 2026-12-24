@@ -252,6 +252,12 @@ class Canvas:
         kind = "f" if filled else "h"
         self.raw(f'<circle class="{kind}" cx="{num(x)}" cy="{num(y)}" r="{num(r)}"/>')
 
+    def diamond(self, x: float, y: float, *, r: float = 6) -> None:
+        """The mark of a difference between two dots."""
+        corners = ((x, y - r), (x + r, y), (x, y + r), (x - r, y))
+        path = "L".join(f"{num(a)} {num(b)}" for a, b in corners)
+        self.raw(f'<path class="d" d="M{path}Z"/>')
+
     def dot_and_whisker(
         self,
         scale: Linear,

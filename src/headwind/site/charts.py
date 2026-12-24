@@ -12,9 +12,11 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 from html import escape
+from itertools import groupby
 from typing import Any, Final
 
 from headwind.site.svg import (
+    MIN_FONT,
     MINUS,
     Box,
     Canvas,
@@ -39,20 +41,20 @@ AIR_AXIS: Final = "extra minutes in the air, against clear weather"
 Row = dict[str, Any]
 
 
-def minutes(value: float | None, signed: bool = True) -> str:
+def minutes(value: float | None, signed: bool = True, places: int = 1) -> str:
     if value is None:
         return "n/a"
-    text = f"{abs(value):.1f}"
-    if text == "0.0":
+    text = f"{abs(value):.{places}f}"
+    if float(text) == 0:
         return text
     return (MINUS if value < 0 else "+" if signed else "") + text
 
 
-def interval(row: Row, prefix: str = "") -> str:
+def interval(row: Row, prefix: str = "", places: int = 1) -> str:
     lo, hi = row[f"{prefix}ci_lo"], row[f"{prefix}ci_hi"]
     if lo is None or hi is None:
         return "n/a"
-    return f"{minutes(lo, False)} to {minutes(hi, False)}"
+    return f"{minutes(lo, False, places)} to {minutes(hi, False, places)}"
 
 
 def percent(value: float | None) -> str:
@@ -86,9 +88,6 @@ class GapRow:
     quiet: Row | None
     mid: Row | None
 
-    def bands(self) -> list[tuple[str, Row | None, bool]]:
-        return [("busy", self.busy, True), ("quiet", self.quiet, False)]
-
     def levels(self) -> list[tuple[str, Row | None, float]]:
         """The three traffic levels with the size of their mark."""
         size = 6.5 if self.pooled else 5.0
@@ -119,84 +118,116 @@ def _both(wide: Canvas, narrow: Canvas, name: str, title: str, desc: str) -> str
 # --- opening block -----------------------------------------------------------
 
 
-def hero(
-    rows: Sequence[GapRow], title: str, desc: str, difference: str | None = None
-) -> str:
-    """Compact form of chart 1: value labels in place of counts.
+@dataclass(frozen=True)
+class HeroRow:
+    """One line of the opening chart. The chart, its description and its table are
+    all written from the same list of these rows."""
 
-    ``difference`` is busy minus quiet of the pooled row, printed beside its name.
-    """
+    group: str
+    band: str  # "busy", "quiet" or "difference"
+    reading: Row | None
+    pooled: bool = False
+    descriptive: bool = False
+
+
+# The opening chart prints two decimals, so its difference can be checked by
+# subtraction. The headline beside it rounds the same values to one.
+HERO_PLACES: Final = 2
+
+
+def hero(rows: Sequence[HeroRow], title: str, desc: str) -> str:
+    """Compact form of chart 1, with the pooled rows the headline is made of."""
+    groups = [(name, list(found)) for name, found in groupby(rows, lambda r: r.group)]
     drawings = []
     for (width, height), narrow in ((HERO_WIDE, False), (HERO_NARROW, True)):
         c = Canvas(width, height)
-        size = 12.0 if narrow else 15.0
-        left = 40.0 if narrow else 192.0
-        top, bottom = 8.0 if narrow else 14.0, height - (36.0 if narrow else 44.0)
-        value_room = 44.0 if narrow else 66.0
-        x = _gap_scale(rows, left + 6, width - value_room)
-        pitch = (bottom - top) / max(len(rows), 1)
+        size = 12.0 if narrow else 14.0
+        left, right = (70.0, 222.0) if narrow else (212.0, 478.0)
+        value_at, flights_at = (276.0, width) if narrow else (534.0, width)
+        top, bottom = 18.0, height - (34.0 if narrow else 44.0)
         ticks = 4 if narrow else 6
+        labels = [wrap(name, width if narrow else 124, 15, True) for name, _ in groups]
+        # A label stands above its rows on a phone and beside them elsewhere, where
+        # a single row is still as high as its label.
+        above = 17.0 if narrow else 0.0
+        gap = 4.0 if narrow else 14.0
+        weights = [
+            max(float(len(found)), 1.0 if narrow else 0.65 * len(label))
+            for (_, found), label in zip(groups, labels, strict=True)
+        ]
+        free = bottom - top - (above + gap) * len(groups)
+        pitch = free / max(sum(weights), 1)
+        values = [
+            float(row.reading[key])
+            for row in rows
+            if row.reading is not None and known(row.reading)
+            for key in ("ci_lo", "ci_hi")
+        ]
+        x = linear(values, left, right)
+        c.text(value_at, 12, "minutes", anchor="end", soft=True)
+        c.text(flights_at, 12, "flights", anchor="end", soft=True)
         if narrow:
-            c.tick_labels(x, bottom + 16, ticks)
+            c.tick_labels(x, bottom + 14, ticks)
         else:
             c.axis_x(x, top, bottom, count=ticks)
-        c.text(width, height - 3, AIR_AXIS, anchor="end", soft=True, size=min(size, 13))
-        for i, row in enumerate(rows):
-            y = top + i * pitch
-            c.open(f'class="{"grey" if row.descriptive else "air"}"')
+        c.text(right, height - 3, "extra minutes in the air", anchor="end", soft=True)
+        y = top + gap / 2
+        for (_, found), label, weight in zip(groups, labels, weights, strict=True):
+            block = above + pitch * weight
+            first = y + above + pitch * (weight - len(found) + 1) / 2
             if narrow:
-                # The grid is drawn per row so that it never crosses the row's name.
+                c.text(0, y + 12, label[0], size=13, bold=True)
+                # The grid is drawn per block so that it never crosses the label.
                 for tick in x.ticks(ticks):
                     kind = "z" if tick == 0 else "g"
-                    c.line(x(tick), y + 16, x(tick), y + 49, kind)
-                c.text(0, y + 11, row.label, bold=True)
-                if row.pooled and difference:
-                    c.text(width, y + 11, f"difference {difference}", anchor="end")
-                centres = (y + 24, y + 41)
+                    c.line(x(tick), y + above, x(tick), y + block, kind)
             else:
-                lines = wrap(row.label, left - 62, 16, True)
-                for k, line in enumerate(lines[:2]):
-                    c.text(0, y + 31 + k * 19, line, size=16, bold=True)
-                if row.pooled and difference:
-                    below = y + 31 + min(len(lines), 2) * 19
-                    c.text(0, below, f"difference {difference}", size=14)
-                centres = (y + 26, y + 54)
-            for (band, reading, filled), centre in zip(
-                row.bands(), centres, strict=True
-            ):
-                c.text(
-                    left - 8,
-                    centre + 4,
-                    band,
-                    anchor="end",
-                    soft=True,
-                    size=12 if narrow else 14,
-                )
-                if reading is None or not known(reading):
-                    _too_few(c, x, centre + 4, width)
-                    continue
-                estimate = float(reading["estimate"])
-                radius = (5 if narrow else 8) + (1 if row.pooled else 0)
-                c.dot_and_whisker(
-                    x,
-                    centre,
-                    estimate,
-                    reading["ci_lo"],
-                    reading["ci_hi"],
-                    filled=filled,
-                    r=radius,
-                )
-                c.text(
-                    width,
-                    centre + size * 0.33,
-                    minutes(estimate),
-                    anchor="end",
-                    size=size + (3 if row.pooled else 0),
-                    bold=filled,
-                )
-            c.close()
+                at = first + 5 if len(found) > 1 else first + 5 - 9 * (len(label) - 1)
+                for k, line in enumerate(label):
+                    c.text(0, at + 18 * k, line, size=15, bold=True)
+            for i, row in enumerate(found):
+                _hero_line(c, row, x, first + i * pitch, value_at, flights_at, size)
+            y += block + gap
         drawings.append(c)
     return _both(drawings[0], drawings[1], "hero", title, desc)
+
+
+def _hero_line(
+    c: Canvas,
+    row: HeroRow,
+    x: Linear,
+    y: float,
+    value_at: float,
+    flights_at: float,
+    size: float,
+) -> None:
+    difference = row.band == "difference"
+    tone = "grey" if row.descriptive else "ink-mark" if difference else "air"
+    c.open(f'class="{tone}"')
+    c.text(x.r0 - 8, y + 4, row.band, anchor="end", soft=True, size=size)
+    reading = row.reading
+    if reading is None or not known(reading):
+        _too_few(c, x, y + 4, value_at)
+    else:
+        estimate = float(reading["estimate"])
+        if difference:
+            c.line(x(reading["ci_lo"]), y, x(reading["ci_hi"]), y, "w")
+            c.diamond(x(estimate), y, r=size / 2)
+        else:
+            c.dot_and_whisker(
+                x,
+                y,
+                estimate,
+                reading["ci_lo"],
+                reading["ci_hi"],
+                filled=row.band == "busy",
+                r=size / 2 - (1 if not row.pooled else 0),
+            )
+        value = minutes(estimate, places=HERO_PLACES)
+        c.text(value_at, y + 4, value, anchor="end", size=size, bold=row.pooled)
+        flights = count(reading["n_treated"])
+        c.text(flights_at, y + 4, flights, anchor="end", soft=True, size=size)
+    c.close()
 
 
 # --- chart 1 -----------------------------------------------------------------
@@ -291,12 +322,17 @@ def _gap_mark(
 
 @dataclass(frozen=True)
 class LedgerRow:
-    """One airport: extra minutes in the air and on the ground on adverse days."""
+    """Extra minutes in the air and on the ground on adverse days.
+
+    One airport, or without ``icao`` a row over all airports. ``absent`` says why
+    such a row has a mark in one column only.
+    """
 
     icao: str | None
     label: str
     air: Row | None
     ground: Row | None
+    absent: str = TOO_FEW
 
 
 def ledger(rows: Sequence[LedgerRow], title: str, desc: str) -> str:
@@ -309,8 +345,12 @@ def ledger(rows: Sequence[LedgerRow], title: str, desc: str) -> str:
         ]
         return linear(values, r0, r1)
 
+    # The rows over all airports stand apart from the airports, behind a rule.
+    apart = sum(row.icao is None for row in rows)
+    rule = 14.0 if apart else 0.0
+
     head, pitch = 32.0, 26.0
-    foot = head + pitch * len(rows)
+    foot = head + pitch * len(rows) + rule
     wide = Canvas(WIDE, foot + 24)
     columns = (
         ("air", scale("air", 160, 396), 444.0),
@@ -321,7 +361,10 @@ def ledger(rows: Sequence[LedgerRow], title: str, desc: str) -> str:
     for _, x, _ in columns:
         wide.axis_x(x, head - 6, foot, count=5)
     for i, row in enumerate(rows):
-        y = head + i * pitch + pitch / 2
+        y = head + i * pitch + pitch / 2 + (rule if i >= apart else 0)
+        if apart and i == apart:
+            at = y - pitch / 2 - rule / 2
+            wide.line(0, at, WIDE, at, "z")
         _open_hub(wide, row.icao, 0, y - pitch / 2, WIDE, pitch)
         label = fit(row.label, 150, 13, row.icao is None)
         wide.text(0, y + 4, label, size=13, bold=row.icao is None)
@@ -330,7 +373,7 @@ def ledger(rows: Sequence[LedgerRow], title: str, desc: str) -> str:
         wide.close()
 
     head, pitch = 30.0, 44.0
-    foot = head + pitch * len(rows)
+    foot = head + pitch * len(rows) + rule
     narrow = Canvas(NARROW, foot + 24)
     columns = (
         ("air", scale("air", 4, 120), 160.0),
@@ -339,7 +382,9 @@ def ledger(rows: Sequence[LedgerRow], title: str, desc: str) -> str:
     narrow.text(0, 14, "minutes in the air", bold=True)
     narrow.text(182, 14, "minutes on the ground", bold=True)
     for i, row in enumerate(rows):
-        y = head + i * pitch
+        y = head + i * pitch + (rule if i >= apart else 0)
+        if apart and i == apart:
+            narrow.line(0, y - rule / 2, NARROW, y - rule / 2, "z")
         _open_hub(narrow, row.icao, 0, y, NARROW, pitch)
         label = fit(row.label, NARROW, 13, True)
         narrow.text(0, y + 13, label, size=13, bold=row.icao is None)
@@ -369,7 +414,7 @@ def _ledger_mark(
 ) -> None:
     reading: Row | None = getattr(row, side)
     if reading is None or not known(reading):
-        c.text(right, y + 4, TOO_FEW, anchor="end", soft=True)
+        c.text(right, y + 4, row.absent, anchor="end", soft=True)
         return
     c.open(f'class="{side}"')
     c.dot_and_whisker(
@@ -404,10 +449,12 @@ def spread_chart(rows: Sequence[SpreadRow], title: str, desc: str) -> str:
     for narrow in (False, True):
         width = NARROW if narrow else WIDE
         head, pitch = (30.0, 42.0) if narrow else (32.0, 24.0)
-        x = linear(values, 4, 248) if narrow else linear(values, 160, 610)
+        x = linear(values, 4, 252) if narrow else linear(values, 160, 610)
         columns = (298.0, width) if narrow else (676.0, width)
         foot = head + pitch * len(rows)
-        c = Canvas(width, foot + 24)
+        c = Canvas(width, foot + 42)
+        middle = width / 2 if narrow else (x.r0 + x.r1) / 2
+        c.text(middle, foot + 36, AIR_AXIS, anchor="middle", soft=True)
         for right, name in zip(columns, ("measured", "shrunk"), strict=True):
             c.text(right, 14, name, anchor="end", soft=True)
         if not narrow:
@@ -622,6 +669,8 @@ class ForestGroup:
     rows: list[ForestRow]
     threshold: float | None = None
     both_sides: bool = False
+    unit: str = "extra minutes in the air"
+    places: int = 1
 
     def rules(self) -> list[float]:
         """The dashed rules: a floor for a test, or both ends of a check's bound."""
@@ -642,8 +691,8 @@ def forest(groups: Sequence[ForestGroup], title: str, desc: str) -> str:
     # estimate is below zero.
     values += [rule for group in groups for rule in group.rules()]
     return _both(
-        _forest(groups, values, WIDE, 268.0, 590.0, False),
-        _forest(groups, values, NARROW, 4.0, 210.0, True),
+        _forest(groups, values, WIDE, 268.0, 572.0, False),
+        _forest(groups, values, NARROW, 4.0, 334.0, True),
         "c5",
         title,
         desc,
@@ -658,7 +707,6 @@ def _forest(
     r1: float,
     narrow: bool,
 ) -> Canvas:
-    label_width = width if narrow else r0 - 16
     x = linear(values, r0, r1)
     layout = []
     y = 0.0
@@ -667,15 +715,24 @@ def _forest(
         rows = []
         cursor = y + 20 * len(heading) + 8
         for row in group.rows:
-            lines = wrap(row.label, label_width)
-            if len(lines) > 3:
-                raise LayoutError(f"{row.label!r} needs more than three lines")
+            # On a phone the plot takes the full width under the label, and the
+            # value ends the first line of the label.
+            room = r0 - 16
+            if narrow:
+                room = (
+                    width
+                    - 10
+                    - text_width(_forest_value(row, group.places), 12, row.fails)
+                )
+            lines = wrap(row.label, room, MIN_FONT, row.decides)
+            if len(lines) > 5:
+                raise LayoutError(f"{row.label!r} needs more than five lines")
             text_height = 15 * len(lines)
             height = text_height + (28 if narrow else 11)
             rows.append((row, lines, cursor, height))
             cursor += height
         layout.append((group, heading, y, rows, cursor))
-        y = cursor + (38 if rows else 6)
+        y = cursor + (58 if rows else 6)
     c = Canvas(width, y)
     for group, heading, top, rows, foot in layout:
         for k, line in enumerate(heading):
@@ -685,6 +742,7 @@ def _forest(
         start = rows[0][2]
         if not narrow:
             c.axis_x(x, start - 2, foot, count=8)
+            c.text((r0 + r1) / 2, foot + 32, group.unit, anchor="middle", soft=True)
             for at in map(x, group.rules()):
                 c.line(at, start - 2, at, foot, "ref")
         for row, lines, row_top, height in rows:
@@ -693,26 +751,34 @@ def _forest(
             for k, line in enumerate(lines):
                 c.text(0, first + 15 * k, line, bold=row.decides)
             if narrow:
-                for tick in x.ticks(4):
+                for tick in x.ticks(6):
                     kind = "z" if tick == 0 else "g"
                     c.line(x(tick), centre - 8, x(tick), centre + 8, kind)
                 for at in map(x, group.rules()):
                     c.line(at, centre - 8, at, centre + 8, "ref")
             c.open(f'class="{"air" if row.decides else "grey"}"')
-            if row.lo is None or row.hi is None or row.estimate is None:
-                c.text(width, centre + 4, "not estimable", anchor="end", soft=True)
-            elif row.is_range:
-                c.line(x(row.lo), centre, x(row.hi), centre, "t")
-                span = f"{minutes(row.lo, False)} to {minutes(row.hi, False)}"
-                c.text(width, centre + 4, f"range {span}", anchor="end")
-            else:
-                c.dot_and_whisker(x, centre, row.estimate, row.lo, row.hi, r=4.5)
-                span = f"{minutes(row.lo, False)} to {minutes(row.hi, False)}"
-                label = f"{minutes(row.estimate)} ({span})"
-                if row.fails:
-                    label = f"fails: {label}"
-                c.text(width, centre + 4, label, anchor="end", bold=row.fails)
+            if row.lo is not None and row.hi is not None and row.estimate is not None:
+                if row.is_range:
+                    c.line(x(row.lo), centre, x(row.hi), centre, "t")
+                else:
+                    ends = (row.estimate, row.lo, row.hi)
+                    c.dot_and_whisker(x, centre, *ends, r=4.5)
+            value = _forest_value(row, group.places)
+            soft = row.estimate is None
+            base = row_top + 13 if narrow else centre + 4
+            c.text(width, base, value, anchor="end", bold=row.fails, soft=soft)
             c.close()
         if narrow:
-            c.axis_x(x, foot - 2, foot - 2, count=4)
+            c.axis_x(x, foot - 2, foot - 2, count=6)
+            c.text(r1, foot + 30, group.unit, anchor="end", soft=True)
     return c
+
+
+def _forest_value(row: ForestRow, places: int) -> str:
+    if row.lo is None or row.hi is None or row.estimate is None:
+        return "not estimable"
+    span = f"{minutes(row.lo, False, places)} to {minutes(row.hi, False, places)}"
+    if row.is_range:
+        return f"range {span}"
+    value = f"{minutes(row.estimate, places=places)} ({span})"
+    return f"fails: {value}" if row.fails else value

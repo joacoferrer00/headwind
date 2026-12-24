@@ -24,6 +24,8 @@
 .chart .air { color: var(--blue); }
 .chart .ground { color: var(--ochre); }
 .chart .grey { color: var(--grey); }
+.chart .ink-mark { color: var(--ink); }
+.chart .d { fill: currentColor; stroke: var(--paper); stroke-width: 1.5; }
 .chart .f { fill: currentColor; stroke: var(--paper); stroke-width: 1.5; }
 .chart .h { fill: var(--paper); stroke: currentColor; stroke-width: 2.25; }
 .chart .w { stroke: currentColor; stroke-width: 1.75; }

@@ -97,11 +97,18 @@ caption { padding-bottom: 0.5rem; text-align: left; color: var(--ink-soft); }
 caption span { position: sticky; left: 0; display: inline-block; max-width: min(40rem, 100vw - 60px); }
 td, tbody th, #events thead th { white-space: nowrap; }
 #sample td:last-child, #run td, #run tbody th, #sensitivity td:nth-child(2) { white-space: normal; }
+#sample details:first-of-type td:last-child { min-width: 16rem; }
 #run .scroll { max-width: 46rem; }
 th, td { padding: 0.3125rem 0 0.3125rem 1rem; border-bottom: 1px solid var(--rule); text-align: right; vertical-align: top; }
 th:first-child { padding-left: 0; text-align: left; font-weight: 400; }
 thead th, thead th:first-child { font-weight: 600; vertical-align: bottom; border-bottom-color: var(--ink); }
 #sample td, #run td, #sample thead th, #run thead th, #sensitivity td:nth-child(2), #sensitivity thead th:nth-child(2) { text-align: left; }
+
+/* On a phone the first column stays while the rest scrolls, and a line says so. */
+.js .scroll[tabindex] caption span::after { content: " Scroll sideways for more columns."; color: var(--ink); font-weight: 600; }
+.scroll[tabindex] tbody th, .scroll[tabindex] thead th:first-child { position: sticky; left: 0; z-index: 1; background: var(--paper); }
+.stage .scroll[tabindex] tbody th, .stage .scroll[tabindex] thead th:first-child { background: var(--desk); }
+.scroll[tabindex] tbody th, .scroll[tabindex] thead th:first-child { box-shadow: 1px 0 0 var(--rule); padding-right: 0.5rem; }
 
 /* ---- picker ---- */
 .picker { margin: 3rem calc(50% - 50vw) 0; padding: 1.5rem calc(50vw - 50%); background: var(--desk); }
@@ -114,11 +121,21 @@ thead th, thead th:first-child { font-weight: 600; vertical-align: bottom; borde
 .chart .on .hit { fill: var(--focus); }
 .chart .on text { font-weight: 700; fill: var(--ink); }
 .chart .on .f { stroke: var(--ink); stroke-width: 2.5; }
+.picked .fade [data-hub]:not(.on) :is(path, circle) { opacity: 0.35; }
 .panels .on { background: var(--focus); box-shadow: 0 0 0 5px var(--focus); }
 
+/* ---- contents of a band ---- */
+.jump { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: 0.75rem; font-size: 0.9375rem; }
+.jump a { padding: 0.5rem 0; }
+
+.foot p + p { margin-top: 0.5rem; }
 .foot { padding: 1.25rem var(--edge) 2rem; border-top: 1px solid var(--ink); font-size: 0.9375rem; }
 
 .moved { max-width: 40rem; padding: 3rem 20px; }
+
+@media (max-width: 779px) {
+  .scroll tbody th { white-space: normal; min-width: 7rem; max-width: 9rem; }
+}
 
 @media (min-width: 780px) {
   .wide { display: block; }
@@ -132,6 +149,14 @@ thead th, thead th:first-child { font-weight: 600; vertical-align: bottom; borde
   .stage h1 { font-size: 2.25rem; line-height: 1.14; }
   .rest { font-size: 1.3125rem; }
   .picker select { width: auto; min-width: 18rem; }
+}
+
+/* Between a phone and two full columns, the caption stands beside the chart. */
+@media (min-width: 940px) and (max-width: 1199px) {
+  .stage-figure { display: grid; grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 0 2rem; max-width: none; }
+  .stage-figure .slot { grid-row: 1 / span 3; }
+  .stage-figure figcaption { margin-top: 0; }
+  .stage-data { grid-column: 1 / -1; }
 }
 
 @media (min-width: 1120px) {

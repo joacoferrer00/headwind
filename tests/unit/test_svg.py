@@ -141,11 +141,25 @@ def test_charts_never_collide(seed: int) -> None:
         charts.GapRow(name, i == 0, i == 4, maybe(), maybe(), maybe())
         for i, name in enumerate(names)
     ]
+    pair = [
+        charts.HeroRow("Pooled, same routes", band, maybe(), pooled=True)
+        for band in ("busy", "quiet", "difference")
+    ]
+    kinds = [
+        charts.HeroRow(name, band, maybe(), descriptive=i == 4)
+        for i, name in enumerate(names)
+        for band in ("busy", "quiet")
+        if i
+    ]
+    single = charts.HeroRow("Pooled, every route", "busy", maybe(), pooled=True)
     spread = []
     for i, (city, iata) in enumerate(CITIES):
         gap = maybe() or {"estimate": None, "ci_lo": None, "ci_hi": None}
         spread.append(charts.SpreadRow(f"H{i}", f"{city} {iata}", gap, gap["estimate"]))
-    ledger = [charts.LedgerRow(None, "All together", maybe(), maybe())] + [
+    ledger = [
+        charts.LedgerRow(None, "All, pooled kinds", maybe(), None, "not computed"),
+        charts.LedgerRow(None, "All, four kinds", None, maybe(), "not computed"),
+    ] + [
         charts.LedgerRow(f"H{i}", f"{city} {iata}", maybe(), maybe())
         for i, (city, iata) in enumerate(CITIES)
     ]
@@ -171,10 +185,15 @@ def test_charts_never_collide(seed: int) -> None:
         )
         for i, row in enumerate(maybe() for _ in range(10))
     ]
-    groups = [charts.ForestGroup("Busy months minus quiet months", versions, 0.5)] * 3
+    groups = [
+        charts.ForestGroup(
+            "Busy months minus quiet months", versions, 0.5, places=places
+        )
+        for places in (1, 1, 2)
+    ]
     drawn = [
-        charts.hero(gaps, "t", "d"),
-        charts.hero(gaps, "t", "d", "+1.5"),
+        charts.hero(kinds, "t", "d"),
+        charts.hero([single, *pair, *kinds[:6]], "t", "d"),
         charts.spread_chart(spread, "t", "d"),
         charts.gap_chart(gaps, "t", "d"),
         charts.ledger(ledger, "t", "d"),
@@ -212,6 +231,8 @@ def test_minutes_have_a_real_minus_and_no_signed_zero() -> None:
     assert charts.minutes(1.25) == "+1.2"
     assert charts.minutes(-0.3) == "\u22120.3"
     assert charts.minutes(-0.04) == "0.0"
+    assert charts.minutes(-0.004, places=2) == "0.00"
+    assert charts.minutes(0.4651, places=2) == "+0.47"
     assert charts.minutes(None) == "n/a"
 
 
@@ -224,7 +245,16 @@ def test_a_row_without_a_mark_says_so_on_the_side_with_room() -> None:
         charts.GapRow("Low visibility", False, False, below, thin, None),
         charts.GapRow("Snow and ice", False, True, thin, None, None),
     ]
-    charts.hero(rows, "title", "desc")
+    opening = charts.hero(
+        [
+            charts.HeroRow("Low visibility", "busy", below),
+            charts.HeroRow("Low visibility", "quiet", thin),
+        ],
+        "title",
+        "desc",
+    )
+    assert opening.count(f">{charts.TOO_FEW}</text>") == 2
+    assert ">19</text>" not in opening
     drawn = charts.gap_chart(rows, "title", "desc")
     assert drawn.count(f">{charts.TOO_FEW}</text>") == 10  # three levels, two widths
     assert ">19</text>" in drawn  # the count that explains the missing mark
@@ -261,5 +291,29 @@ def test_forest_keeps_its_threshold_inside_and_drops_an_empty_group() -> None:
     )
     rules = re.findall(r'class="ref" d="M([\d.]+) ', drawn)
     assert len(rules) == 2
-    assert float(rules[0]) <= 590 and float(rules[1]) <= 210
+    assert float(rules[0]) <= 572 and float(rules[1]) <= 334
     assert drawn.count(">Quiet</text>") == 2
+
+
+def test_a_difference_has_its_own_mark_and_interval() -> None:
+    row = {"estimate": 1.53, "ci_lo": 0.91, "ci_hi": 2.12, "n_treated": 47941}
+    drawn = charts.hero(
+        [charts.HeroRow("Pooled", "difference", row, pooled=True)], "t", "d"
+    )
+    assert drawn.count('class="d"') == drawn.count('class="w"') == 2
+    assert "<circle" not in drawn
+
+
+def test_rows_over_all_airports_stand_apart_from_the_airports() -> None:
+    row = {"estimate": 1.2, "ci_lo": 0.9, "ci_hi": 1.5}
+    drawn = charts.ledger(
+        [
+            charts.LedgerRow(None, "All", row, None, "not computed"),
+            charts.LedgerRow("H0", "Oslo OSL", row, row),
+        ],
+        "t",
+        "d",
+    )
+    assert len(re.findall(r'class="z" d="M0 [\d.]+L(?:740|342) ', drawn)) == 2
+    assert drawn.count(">not computed</text>") == 2
+    assert charts.TOO_FEW not in drawn

@@ -91,14 +91,23 @@ def standalone_svg(markup: str, css: str) -> str:
     The chart rules of ``tokens.css`` are copied into the file and their variables
     replaced by values, because an image outside the page sees no style sheet.
     """
-    svg = markup[: markup.index("</svg>") + len("</svg>")]
+    text = str(markup)  # plain text: the page marks it as safe HTML
+    svg = text[: text.index("</svg>") + len("</svg>")]
     tokens = dict(re.findall(r"(--[\w-]+):\s*([^;]+);", css))
     rules = css.split("/* charts:start */")[1].split("/* charts:end */")[0]
     rules = re.sub(r"var\((--[\w-]+)\)", lambda m: tokens[m.group(1)], rules)
     rules = re.sub(r"\s+", " ", rules).strip().replace("<", "")
     end = svg.index(">") + 1
-    paper = f'<rect width="100%" height="100%" fill="{tokens["--paper"]}"/>'
-    return f"{svg[:end]}<style>{rules}</style>{paper}{svg[end:]}\n"
+    # The drawing runs to its edges, so the file gets a margin of paper around it.
+    box = re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', svg[:end])
+    assert box
+    width, height = float(box[1]) + 32, float(box[2]) + 24
+    head = svg[:end].replace(box[0], f'viewBox="-16 -12 {width:g} {height:g}"')
+    paper = (
+        f'<rect x="-16" y="-12" width="{width:g}" height="{height:g}" '
+        f'fill="{tokens["--paper"]}"/>'
+    )
+    return f"{head}<style>{rules}</style>{paper}{svg[end:]}\n"
 
 
 def _approach(out: Path, payload: dict[str, Any]) -> None:
@@ -160,7 +169,8 @@ def run(tier: str) -> int:
     for name in ("tokens.css", "page.css", "app.js"):
         _write(out / name, (HERE / "static" / name).read_text(encoding="utf-8"))
     css = (HERE / "static" / "tokens.css").read_text(encoding="utf-8")
-    _write(out / "finding.svg", standalone_svg(page["chart1"], css))
+    _write(out / "finding.svg", standalone_svg(page["hero"]["svg"], css))
+    _write(out / "monthly-levels.csv", page["monthly_csv"])
     stub = environment.get_template("stub.html.j2")
     for folder, anchor in STUBS.items():
         _write(out / folder / "index.html", stub.render(anchor=anchor))

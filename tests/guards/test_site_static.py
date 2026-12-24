@@ -14,6 +14,7 @@ from collections.abc import Callable, Iterator
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
+from xml.etree import ElementTree
 
 import pytest
 
@@ -305,6 +306,8 @@ def test_links_resolve(page: Node, site: Path) -> None:
             assert address[1:] in ids, address
         elif address.startswith("https://") or address == "dbt-docs/":
             continue  # the data-model docs join the site at deploy time
+        elif address.endswith(".csv"):
+            assert (site / address).is_file(), address
         else:
             assert not address.startswith("/"), address
             assert (site / address / "index.html").is_file(), address
@@ -387,21 +390,110 @@ def test_headline_is_on_the_page(page: Node, html: str) -> None:
     assert title == description
 
 
-def test_opening_chart_uses_the_figures_of_the_headline(page: Node) -> None:
-    """Busy, quiet and difference of the pooled row are those of the sentence."""
+def opening_table(page: Node) -> list[list[str]]:
+    box = next(n for n in page.all("details") if "stage-data" in n.classes())
+    return [
+        [cell.text().strip() for cell in row.children]
+        for row in box.all("tbody")[0].all("tr")
+    ]
+
+
+def headline_pair(page: Node) -> re.Match[str] | None:
     sentence = " ".join(n.text() for n in page.all("p") if "data-headline" in n.attrs)
-    said = re.search(
-        r"was ([\d.]+) minutes in busy months and ([\d.]+) .*difference ([\d.]+),",
+    return re.search(
+        r"was ([\d.]+) minutes in busy months and ([\d.]+) .*"
+        r"difference ([\d.]+), 95% CI ([\d.]+) to ([\d.]+)",
         sentence,
     )
-    if said is None:
-        pytest.skip("this headline states no pair of figures")
+
+
+def assert_opening_agrees(page: Node) -> list[list[str]]:
+    """The drawings, their descriptions and the table hold the same rows."""
+    rows = opening_table(page)
+    assert rows
     slot = next(n for n in page.walk() if "data-approach-hero" in n.attrs)
     for svg in slot.all("svg"):
-        drawn = [node.text() for node in svg.all("text")]
-        at = next(i for i, text in enumerate(drawn) if text.startswith("Pooled"))
-        row = [t for t in drawn[at : at + 8] if re.search(r"\d", t)]
-        assert row[:3] == [f"difference +{said[3]}", f"+{said[1]}", f"+{said[2]}"]
+        words = {"quiet": "quiet months", "busy": "busy months"}
+        told = []
+        for group, months, value, between, flights, *_ in rows:
+            name = f"{group}, {words.get(months, months)}: "
+            told.append(
+                name + value
+                if value == "too few flights"
+                else f"{name}{value} minutes, 95% interval {between}, {flights} flights"
+            )
+        assert svg.all("desc")[0].text() == "; ".join(told)
+        lines = [
+            [text.text() for text in mark.all("text")]
+            for mark in svg.all("g")
+            if {"air", "grey", "ink-mark"} & set(mark.classes())
+        ]
+        expected = []
+        for _, months, value, _, flights, *_ in rows:
+            band = "difference" if months == "busy minus quiet" else months
+            drawn = [band, value]
+            expected.append(drawn if value == "too few flights" else [*drawn, flights])
+        assert lines == expected
+        labels = " ".join(text.text() for text in svg.all("text"))
+        assert all(row[0] in labels for row in rows)
+        # One interval is drawn for every estimate.
+        marks = [n for n in svg.all("path") if "w" in n.classes()]
+        assert len(marks) == sum(row[2] != "too few flights" for row in rows)
+    return rows
+
+
+def test_opening_chart_text_and_table_are_one_list(page: Node) -> None:
+    assert_opening_agrees(page)
+
+
+def test_opening_rows_carry_the_figures_of_the_headline(page: Node, html: str) -> None:
+    """Every route first, then the pair and the difference of the second sentence."""
+    said = headline_pair(page)
+    if said is None:
+        pytest.skip("this headline states no pair of figures")
+    rows = opening_table(page)
+    assert [row[:2] for row in rows[:4]] == [
+        ["Pooled, every route", "busy"],
+        ["Pooled, same routes", "busy"],
+        ["Pooled, same routes", "quiet"],
+        ["Pooled, same routes", "busy minus quiet"],
+    ]
+    lead = " ".join(page.all("h1")[0].text().split())
+    first = re.search(r"spent ([\d.]+) more .*CI ([\d.]+) to ([\d.]+)", lead)
+    assert first
+
+    def rounds(shown: str, printed: str) -> bool:
+        return abs(float(shown) - float(printed)) < 0.0551
+
+    assert rounds(rows[0][2], first[1])
+    for shown, printed in zip(
+        rows[0][3].split(" to "), first.groups()[1:], strict=True
+    ):
+        assert rounds(shown, printed)
+    for row, printed in zip(rows[1:4], said.groups()[:3], strict=True):
+        assert rounds(row[2], printed)
+    for shown, printed in zip(rows[3][3].split(" to "), said.groups()[3:], strict=True):
+        assert rounds(shown, printed)
+    # The same readings, unrounded, drive the 3D scene.
+    block = re.search(r'id="approach-data">(.*?)</script>', html, flags=re.S)
+    assert block
+    pooled = json.loads(block[1])["pooled"]
+    for row, key in zip(rows[1:4], ("busy", "quiet", "difference"), strict=True):
+        assert row[2] == f"+{pooled[key]['estimate']:.2f}"
+
+
+def test_all_airport_rows_name_the_days_they_count(page: Node) -> None:
+    """The air and the ground figure over all airports count different days."""
+    ledger = next(n for n in page.all("article") if n.attrs.get("id") == "ground")
+    for svg in ledger.all("svg"):
+        top = [n for n in svg.all("g") if "all" in n.classes()]
+        assert [[t.text() for t in row.all("text")][0] for row in top] == [
+            "All, pooled kinds",
+            "All, four kinds",
+        ]
+        assert all("not computed" in row.text() for row in top)
+    names = [row.children[0].text() for row in ledger.all("tbody")[0].all("tr")]
+    assert names[:2] == ["All, pooled kinds", "All, four kinds"]
 
 
 def test_the_pandemic_is_named_before_the_evidence(page: Node) -> None:
@@ -474,7 +566,7 @@ def test_missing_receipt_drops_its_line(tmp_path: Path, name: str) -> None:
         (receipts / source.name).write_bytes(source.read_bytes())
     assert build_into(tmp_path / "out", FIXTURES / "site_data", receipts) == 0
     html = (tmp_path / "out/index.html").read_text("utf-8")
-    gone = {"run": "Run of ", "mutations": "planted defects caught"}
+    gone = {"run": "Run of ", "mutations": "planted defects, each paired"}
     assert gone[name] not in html
     assert gone[({"run", "mutations"} - {name}).pop()] in html
 
@@ -537,6 +629,7 @@ def page_of(files: Files, tmp_path: Path) -> str:
     page = Tree(html).root
     assert_reads_well(page)
     test_every_figure_is_complete(page)
+    assert_opening_agrees(page)
     test_every_finding_has_a_limit(page)
     return " ".join(re.sub(r"<[^>]+>", " ", html).split())
 
@@ -782,3 +875,118 @@ def test_airports_that_share_a_city_are_told_apart(tmp_path: Path) -> None:
         hub["city"] = "Aldermoor"
     text = page_of(files, tmp_path)
     assert re.search(r"The lowest level is \d+% \(Aldermoor Z\w\w\)", text)
+
+
+def test_a_narrow_pass_is_named_with_what_remains_without_it(tmp_path: Path) -> None:
+    files = fixture_files()
+    for row in files["penalty"]:
+        if row["scope"] == "snow_ice" and row["eligible"] is not None:
+            row["eligible"] = False
+        if (row["scope"], row["band"], row["role"]) == (
+            "thunderstorm",
+            "high",
+            "departure",
+        ):
+            reads(row, 0.47, 0.2, 0.7)
+    text = page_of(files, tmp_path)
+    assert (
+        "Thunderstorm passes narrowly: departing flights show +0.47, just under the "
+        "limit of 0.5, and the interval crosses it. Without it the busy-month figure "
+        "would hold low visibility alone: +2.6 minutes (95% interval 2.1 to 3.1), "
+        "still above the 0.5" in text
+    )
+    assert "+0.47 (0.20 to 0.70)" in text  # the check is legible in the chart
+
+
+def test_descriptions_state_the_figures_the_drawing_prints(page: Node) -> None:
+    """A signed figure in the text of a chart is printed by the chart too."""
+    signed = re.compile(rf"[+{view.MINUS}]\d+\.\d+")
+    checked = 0
+    for svg in page.all("svg"):
+        if svg.attrs["aria-labelledby"].split("-")[0] not in ("hero", "c2", "c5", "c6"):
+            continue
+        told = signed.findall(svg.all("desc")[0].text())
+        drawn = signed.findall(" ".join(node.text() for node in svg.all("text")))
+        if svg.attrs["aria-labelledby"].startswith("c5"):
+            # A range row prints its two ends, its description the middle.
+            assert len(set(told) - set(drawn)) <= 2, svg.attrs["aria-labelledby"]
+        else:
+            assert set(told) <= set(drawn), svg.attrs["aria-labelledby"]
+        checked += 1
+    assert checked >= 6
+
+
+def test_the_readme_picture_is_the_opening_chart(page: Node, site: Path) -> None:
+    picture = Tree((site / "finding.svg").read_text("utf-8")).root
+    ElementTree.parse(site / "finding.svg")  # an image file has to be valid XML
+    slot = next(n for n in page.walk() if "data-approach-hero" in n.attrs)
+    assert picture.all("desc")[0].text() == slot.all("desc")[0].text()
+
+
+def test_ground_figures_name_their_months(page: Node, html: str) -> None:
+    ground = next(n for n in page.all("article") if n.attrs.get("id") == "ground")
+    claim = next(n for n in ground.all("p") if "claim" in n.classes())
+    assert claim.text().strip().startswith("In busy months, on ")
+    block = re.search(r'id="picker-data">(.*?)</script>', html, flags=re.S)
+    assert block
+    picker = json.loads(block[1])
+    for entry in [picker["all"], *picker["airports"].values()]:
+        text = entry["text"]
+        assert "Busy months, bad weather of any kind" in text or "Too few" in text
+
+
+def test_an_uneven_airport_and_year_is_stated(tmp_path: Path) -> None:
+    files = fixture_files()
+    icao = next(h["icao"] for h in files["hubs"]["airports"] if h["role"] == "study")
+    for row in files["funnel"]:
+        kept = row["group"] == "benign" or row["step"] == "scoped_arrivals"
+        row["n"] = 1000 if kept else 990
+        if (row["icao"], row["year"], row["group"]) == (icao, 2021, "adverse"):
+            row["n"] = 1000 if kept else 800
+    text = page_of(files, tmp_path)
+    assert "differ by more than 5 points at some step" in text
+    assert "kept less often in 1 of them and more often in 0" in text
+    assert "in 2021: 20.0 points fewer." in text
+
+
+def test_the_calendar_of_the_traffic_levels_is_stated(tmp_path: Path) -> None:
+    files = fixture_files()
+    for row in files["recovery"]["monthly"]:
+        month = row["month"]
+        quiet = "2020-04" <= month <= "2021-06"
+        row["load_band"] = "low" if quiet else "high" if month < "2020-03" else "mid"
+    text = page_of(files, tmp_path)
+    assert "quiet ones Apr 2020 to Jun 2021. No month holds a busy and a quiet" in text
+    assert "mostly Apr 2020 to Jun 2021, in the pandemic." in text
+
+
+def test_the_later_weather_check_in_quiet_months_is_shown(tmp_path: Path) -> None:
+    """Printed when the export has it. The page needs no change on that day."""
+    files = fixture_files()
+    row = next(r for r in files["penalty"] if r["role"] == "placebo")
+    low = {**row, "band": "low"}
+    reads(low, -0.42, -0.85, -0.01)
+    files["penalty"].append(low)
+    text = page_of(files, tmp_path)
+    assert f"In quiet months it reads {view.MINUS}0.42" in text
+    assert "some variation unrelated to the weather of the hour" in text
+
+
+def test_a_version_added_after_the_plan_is_listed(tmp_path: Path) -> None:
+    """A reported row the page has no name for is shown under its own label."""
+    files = fixture_files()
+    source = next(r for r in files["sensitivity"] if r["test"] == "P")
+    extra = {"variant": "later_row", "role": "reported", "label": "A later version"}
+    files["sensitivity"].append({**source, **extra})
+    assert page_of(files, tmp_path).count("A later version") >= 3
+
+
+def test_a_clear_pass_gets_no_comment(tmp_path: Path) -> None:
+    assert "passes narrowly" not in page_of(fixture_files(), tmp_path)
+
+
+def test_every_month_is_in_the_file(site: Path) -> None:
+    lines = (site / "monthly-levels.csv").read_text("utf-8").splitlines()
+    assert lines[0].startswith("month,airport,")
+    airports = {line.split(",")[1] for line in lines[1:]}
+    assert len(lines) - 1 == 36 * len(airports)
