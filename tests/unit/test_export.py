@@ -56,7 +56,11 @@ def results(**changes: Any) -> dict[str, Any]:
             "low": block(-0.4, n_treated=900.0, n_control=5000.0),
             "difference": block(0.45),
         },
-        "placebo_benign_only": block(-0.05),
+        "placebo_benign_only": {"high": block(-0.05), "low": block(-0.35)},
+        "placebo_periods": {
+            "placebo_before_shock": block(-0.02),
+            "placebo_after_shock": block(0.07),
+        },
         "placebo_l": {
             "high": block(0.1),
             "mid": block(-0.4),
@@ -88,6 +92,13 @@ def results(**changes: Any) -> dict[str, Any]:
                 "penalty_shrunk": 2.7,
                 "penalty_standardised": block(2.2, min_class_treated=80.0),
                 "air_day": block(0.9),
+                "air_day_pooled": block(0.8),
+                "ground_day_pooled": {
+                    "estimate": 5.0,
+                    "ci_lo": 4.0,
+                    "ci_hi": 6.0,
+                    "n_adverse_days": 31,
+                },
             },
             {
                 "icao": "BBBB",
@@ -100,6 +111,8 @@ def results(**changes: Any) -> dict[str, Any]:
                     4.4, publishable=False, min_class_treated=7.0
                 ),
                 "air_day": block(None),
+                "air_day_pooled": block(None),
+                "ground_day_pooled": None,
             },
         ],
         "l": {
@@ -285,6 +298,9 @@ def test_penalty_rows() -> None:
         ("pooled", "placebo", "low"),
         ("pooled", "placebo", "difference"),
         ("pooled", "placebo_benign_only", "high"),
+        ("pooled", "placebo_benign_only", "low"),
+        ("pooled", "placebo_before_shock", "high"),
+        ("pooled", "placebo_after_shock", "high"),
         *(("l_standardised", "placebo", band) for band in export.L_BANDS),
     }
     assert (
@@ -370,6 +386,17 @@ def test_hub_rows() -> None:
     # for each of the two missing figures.
     assert second["penalty_estimate"] is None and second["penalty_shrunk"] is None
     assert second["air_day_estimate"] is None
+    # The same two measures on days of the pooled classes alone, marked as added.
+    assert (first["air_day_pooled_estimate"], first["n_pooled_days"]) == (0.8, 31)
+    assert [
+        first[f"ground_day_pooled_{key}"] for key in ("estimate", "ci_lo", "ci_hi")
+    ] == [5.0, 4.0, 6.0]
+    assert second["air_day_pooled_estimate"] is None
+    assert second["ground_day_pooled_estimate"] is None
+    assert found["pooled_days"] == {
+        "registered": False,
+        "classes": ["low_visibility"],
+    }
     assert first["penalty_standardised_estimate"] == 2.2
     assert (
         first["penalty_standardised_ci_lo"],

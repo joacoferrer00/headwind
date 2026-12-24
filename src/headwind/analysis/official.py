@@ -513,7 +513,9 @@ def _ground_row(
     }
 
 
-def ground(days: Days, prereg: Prereg) -> list[Row]:
+def ground(
+    days: Days, prereg: Prereg, classes: Sequence[str] | None = None
+) -> list[Row]:
     """G: all-cause delay per arrival, adverse against benign days.
 
     Rows: pooled over the study airports, then one airport at a time, each for
@@ -523,10 +525,19 @@ def ground(days: Days, prereg: Prereg) -> list[Row]:
     of the cells that hold both an adverse and a benign day. An estimate with fewer
     than two weeks holding an adverse day, or with fewer adverse-day arrivals
     than the registered minimum, is left empty.
+
+    ``classes`` narrows the adverse days to those classes; days of the others
+    are then on neither side. Without it an adverse day is any of the four,
+    which is G.
     """
     level = float(prereg["inference"]["level"])
     min_units = int(prereg["inference"]["min_flights_published"])
-    adverse = np.isin(days.day_class, _adverse_day_classes(prereg))
+    labels = (
+        _adverse_day_classes(prereg)
+        if classes is None
+        else [f"adverse_{name}" for name in classes]
+    )
+    adverse = np.isin(days.day_class, labels)
     benign = days.day_class == "benign"
     scopes: list[tuple[str, NDArray[np.bool_]]] = [(POOLED, days.study)]
     scopes += [(str(icao), days.icao == icao) for icao in np.unique(days.icao)]

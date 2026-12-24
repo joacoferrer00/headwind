@@ -20,7 +20,7 @@ import numpy as np
 import pytest
 
 from headwind import config
-from headwind.analysis import estimator, flights, inference
+from headwind.analysis import estimator, flights, inference, official
 
 PREREG = flights.load_prereg()
 CLASSES = tuple(PREREG["weather"]["adverse_classes"])
@@ -667,6 +667,18 @@ def test_placebo_is_reported_in_the_other_bands_without_a_verdict(
     assert low["n_treated"] == direct.n_treated
 
 
+def test_the_placebo_of_the_busy_months_is_split_at_the_shock(
+    results: dict[str, Any],
+) -> None:
+    parts = results["placebo_periods"]
+    assert set(parts) == {flights.PLACEBO_BEFORE, flights.PLACEBO_AFTER}
+    n_treated = sum(row["n_treated"] for row in parts.values())
+    assert n_treated == results["placebo"]["n_treated"]
+    assert abs(parts[flights.PLACEBO_BEFORE]["estimate"]) < 0.5
+    # The other control reading, in every band.
+    assert set(results["placebo_benign_only"]) == set(flights.BANDS)
+
+
 def test_l_is_the_weighted_sum_of_the_class_differences(
     world: duckdb.DuckDBPyConnection, results: dict[str, Any]
 ) -> None:
@@ -769,6 +781,10 @@ def test_every_registered_variant_has_its_rows(results: dict[str, Any]) -> None:
         (f"{flights.SAME_ERA}_low_visibility", "L"),
         (flights.NET_OF_PLACEBO, "L"),
         (flights.SAME_ERA_NET, "L"),
+        (f"{flights.NET_OF_PLACEBO}_thunderstorm", "L"),
+        (f"{flights.NET_OF_PLACEBO}_low_visibility", "L"),
+        (f"{flights.SAME_ERA_NET}_thunderstorm", "L"),
+        (f"{flights.SAME_ERA_NET}_low_visibility", "L"),
         (flights.COMMON_ROUTES, "L"),
         (flights.ALL_ROUTE_WEIGHTS, "L"),
     }
@@ -838,6 +854,9 @@ def test_weekly_scores_of_p_are_checked_for_serial_correlation(
     assert (found["week_lag1_r"], found["week_lag1_pairs"]) == (pytest.approx(r), pairs)
     assert pairs == len(direct.weeks) - 1  # every week of the busy period is present
     assert abs(r) < 0.5  # the flights of this world are independent draws
+    # The same check on D, whose scores run over the weeks of both bands.
+    assert found["difference_week_lag1_pairs"] > pairs
+    assert abs(found["difference_week_lag1_r"]) < 0.5
 
 
 def test_the_high_band_is_split_at_the_end_of_the_pre_shock_window(
@@ -905,6 +924,7 @@ def test_the_placebo_difference_is_built_as_l_is_and_taken_off_d(
     # benign, marginal, strong wind and snow or ice, never the other pooled class.
     clear = "exposure_primary = 'benign' and hub_day_adverse_hours = 0"
     expected = 0.0
+    by_kind: dict[str, float] = {}
     for kind, weight in results["l"]["weights"].items():
         other = next(name for name in results["l"]["weights"] if name != kind)
         for sign, band in ((1.0, "high"), (-1.0, "low")):
@@ -925,6 +945,7 @@ def test_the_placebo_difference_is_built_as_l_is_and_taken_off_d(
             direct = estimator.within_cell(*zip(*rows, strict=True))
             assert direct is not None
             expected += sign * weight * direct.beta
+            by_kind[kind] = by_kind.get(kind, 0.0) + sign * direct.beta
     placebo = results["placebo_l"]["difference"]
     assert placebo["estimate"] == pytest.approx(expected, abs=1e-9)
     net = variant(results, flights.NET_OF_PLACEBO, "L")
@@ -932,6 +953,20 @@ def test_the_placebo_difference_is_built_as_l_is_and_taken_off_d(
         results["l"]["difference"]["estimate"] - expected, abs=1e-9
     )
     assert net["se"] > 0
+    # Per class: the class difference minus its own placebo difference, and the
+    # weighted sum of the two is the row above.
+    alone = {
+        kind: variant(results, f"{flights.NET_OF_PLACEBO}_{kind}", "L")["estimate"]
+        for kind in by_kind
+    }
+    for row in results["l"]["class_rows"]:
+        if row["class"] in alone:
+            assert alone[row["class"]] == pytest.approx(
+                row["difference"]["estimate"] - by_kind[row["class"]], abs=1e-9
+            )
+    assert net["estimate"] == pytest.approx(
+        sum(results["l"]["weights"][kind] * value for kind, value in alone.items())
+    )
 
 
 def test_the_other_readings_of_l_and_more_draws(results: dict[str, Any]) -> None:
@@ -1035,6 +1070,46 @@ def test_airports_and_shrinkage(
     assert rows["BBBB"]["penalty_shrunk"] == pytest.approx(float(shrunk.shrunk[1]))
     assert results["h"]["n_airports"] == 2
     assert rows["AAAA"]["air_day"]["estimable"]
+
+
+def test_the_day_gaps_of_an_airport_on_the_pooled_classes_alone(
+    world: duckdb.DuckDBPyConnection, results: dict[str, Any]
+) -> None:
+    """Days of snow or strong wind are on neither side, in the air and on the ground."""
+    rows = {row["icao"]: row for row in results["airports"]}
+    days = "('adverse_thunderstorm', 'adverse_low_visibility')"
+    flown = world.execute(
+        f"""
+        select
+            tracked_minutes_wins,
+            day_class in {days},
+            route_key || '|' || year_month || '|' || block_6h,
+            iso_year_week
+        from mart_flights_at_hub
+        where hub_role = 'arrival' and hub_icao = 'AAAA' and load_band = 'high'
+            and (day_class = 'benign' or day_class in {days})
+        order by 3, 4, 1
+        """
+    ).fetchall()
+    direct = estimator.within_cell(*zip(*flown, strict=True))
+    assert direct is not None
+    pooled = rows["AAAA"]["air_day_pooled"]
+    assert pooled["estimate"] == pytest.approx(direct.beta, abs=1e-9)
+    assert (
+        pooled["n_treated"] == direct.n_treated < rows["AAAA"]["air_day"]["n_treated"]
+    )
+
+    loaded = official.load_days(world)
+    every = official.ground(loaded, PREREG)
+    alone = official.ground(loaded, PREREG, ["thunderstorm", "low_visibility"])
+    classes = PREREG["weather"]["adverse_classes"]
+    assert official.ground(loaded, PREREG, classes) == every
+    where = {"scope": "AAAA", "band": "high"}
+    (wide,) = [r for r in every if where.items() <= r.items()]
+    (narrow,) = [r for r in alone if where.items() <= r.items()]
+    assert narrow["n_adverse_days"] < wide["n_adverse_days"]
+    on_ground = rows["AAAA"]["ground_day_pooled"]
+    assert on_ground["n_adverse_days"] == narrow["n_adverse_days"]
 
 
 def test_airport_gaps_standardised_by_weather_class(

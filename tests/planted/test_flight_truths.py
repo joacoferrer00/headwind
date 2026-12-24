@@ -308,6 +308,40 @@ def test_same_era_and_net_contrasts_recover_the_planted_difference(
     assert by_month["treated_weeks"] < same_era["treated_weeks"]
 
 
+def test_net_of_placebo_per_class_recovers_each_planted_difference(
+    results: dict[str, Any],
+) -> None:
+    for name in POOLED:
+        row = variant(results, f"{flights.NET_OF_PLACEBO}_{name}", "L")
+        assert row["estimate"] == pytest.approx(
+            planted_difference(name), abs=TOLERANCE_MINUTES
+        ), name
+
+
+def test_minutes_are_clipped_to_the_percentiles_of_the_route(
+    demo: duckdb.DuckDBPyConnection, prereg: dict[str, Any]
+) -> None:
+    """The outcome of every estimate, recomputed with numpy from the raw minutes."""
+    rows = demo.execute(
+        """
+        select route_key, flight_id, tracked_minutes, tracked_minutes_wins
+        from main.mart_flights_at_hub
+        qualify row_number() over (partition by flight_id order by hub_role) = 1
+        """
+    ).fetchnumpy()
+    raw, clipped = rows["tracked_minutes"], rows["tracked_minutes_wins"]
+    _, route = np.unique(rows["route_key"].astype(str), return_inverse=True)
+    order = np.argsort(route, kind="stable")
+    expected = np.empty(len(raw))
+    percentiles = [
+        prereg["design"][f"winsor_{end}_percentile"] for end in ("lower", "upper")
+    ]
+    for flown in np.split(order, np.flatnonzero(np.diff(route[order])) + 1):
+        expected[flown] = np.clip(raw[flown], *np.percentile(raw[flown], percentiles))
+    np.testing.assert_allclose(clipped, expected, atol=1e-6)
+    assert (np.abs(clipped - raw) > 1e-6).any()  # the rule moves some flights
+
+
 def test_airport_gaps_standardised_by_class_recover_the_planted_gap(
     results: dict[str, Any],
 ) -> None:

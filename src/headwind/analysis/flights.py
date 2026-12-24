@@ -516,6 +516,15 @@ def block(
     return row
 
 
+def week_lag1(
+    terms: Sequence[Term | None], coefficients: Sequence[float]
+) -> tuple[float, int]:
+    """Lag-1 correlation of the combined week scores of ``sum_j(a_j * beta_j)``."""
+    fits = [_require(item).fit for item in terms]
+    combined = inference.combine(fits, coefficients)
+    return inference.lag1_correlation(week_number(combined.weeks), combined.scores)
+
+
 def as_estimate(row: dict[str, Any]) -> verdicts.Estimate | None:
     """A result row as the (estimate, lo, hi) the decision rules read."""
     if not row["estimable"]:
@@ -939,12 +948,15 @@ PERIOD_BEFORE: Final = "high_band_before_shock"
 PERIOD_AFTER: Final = "high_band_after_shock"
 PERIOD_DIFFERENCE: Final = "high_band_before_minus_after"
 BEFORE_LOW: Final = "high_before_shock_minus_low"
-# Busy and quiet months of the same years: the contrast that leaves out the
-# busy months from before the shock.
+# The contrast that leaves out the busy months from before the shock. What is
+# left on the busy side comes one to two years after the quiet months.
 SAME_ERA: Final = "high_after_shock_minus_low"
 SAME_ERA_MONTH: Final = "high_after_shock_minus_low_cluster_month"
 NET_OF_PLACEBO: Final = "difference_net_of_placebo"
 SAME_ERA_NET: Final = "high_after_shock_minus_low_net_of_placebo"
+# The placebo of the busy months, on each side of the shock (roles).
+PLACEBO_BEFORE: Final = "placebo_before_shock"
+PLACEBO_AFTER: Final = "placebo_after_shock"
 MORE_DRAWS: Final = "more_bootstrap_draws"
 DRAWS_FACTOR: Final = 10
 COMMON_ROUTES: Final = "routes_common_to_classes"
@@ -1088,10 +1100,12 @@ def contrast_rows(
     """D read in other ways, with the classes and weights of L.
 
     - The busy months of each side of the shock against the quiet months. The
-      later ones share their years with the quiet months, so that row holds the
-      era fixed; it is also given with month clusters and per class.
-    - D, and the same-era contrast, minus the same contrast of the placebo
-      flights (``shifted``), with one variance from the combined week scores.
+      row of the later ones leaves out the pre-shock months and still compares
+      different calendar months, at the airports whose traffic came back. It is
+      also given with month clusters and per class.
+    - D, and the contrast with the later busy months, minus the same contrast
+      of the placebo flights (``shifted``), with one variance from the combined
+      week scores, for the weighted sum and per class.
     - The two sample choices the plan leaves open: routes common to every
       class, and weights counted on all routes.
     - P and D with ``DRAWS_FACTOR`` times the registered bootstrap draws.
@@ -1127,9 +1141,9 @@ def contrast_rows(
     ) -> tuple[list[Term | None], list[float]]:
         return l_contrast(of, bands, of.study if rows is None else rows, mix, codes)
 
-    def net(of: Panel, minus: Panel) -> dict[str, Any]:
-        terms, shares = contrast(of)
-        null_terms, null_shares = contrast(minus)
+    def net(of: Panel, minus: Panel, mix: dict[str, float] = weights) -> dict[str, Any]:
+        terms, shares = contrast(of, mix)
+        null_terms, null_shares = contrast(minus, mix)
         return block(
             [*terms, *null_terms], [*shares, *(-value for value in null_shares)], rules
         )
@@ -1155,16 +1169,22 @@ def contrast_rows(
             f"{same_era}, {CLASS_WORDS.get(name, name)} alone",
             block(*contrast(later, {name: 1.0}), rules),
         )
-    add(
-        NET_OF_PLACEBO,
-        "the difference minus the same difference of the placebo",
-        net(panel, placebo),
-    )
-    add(
-        SAME_ERA_NET,
-        f"{same_era}, minus the same difference of the placebo",
-        net(later, high_band_only(placebo, prereg, after=True)),
-    )
+    later_placebo = high_band_only(placebo, prereg, after=True)
+    of_placebo = "minus the same difference of the placebo"
+    add(NET_OF_PLACEBO, f"the difference {of_placebo}", net(panel, placebo))
+    add(SAME_ERA_NET, f"{same_era}, {of_placebo}", net(later, later_placebo))
+    for name in weights:
+        alone = f"{CLASS_WORDS.get(name, name)} alone"
+        add(
+            f"{NET_OF_PLACEBO}_{name}",
+            f"the difference {of_placebo}, {alone}",
+            net(panel, placebo, {name: 1.0}),
+        )
+        add(
+            f"{SAME_ERA_NET}_{name}",
+            f"{same_era}, {of_placebo}, {alone}",
+            net(later, later_placebo, {name: 1.0}),
+        )
     routes = [l_routes(panel, codes[name], bands, panel.study) for name in weights]
     common = routes[0]
     for found in routes[1:]:
@@ -1338,11 +1358,7 @@ def analyse(
     # The variance treats ISO weeks as independent. The correlation between
     # the scores of adjacent weeks is reported beside P as the check on that.
     lag1_r, lag1_pairs = (
-        (float("nan"), 0)
-        if p_term is None
-        else inference.lag1_correlation(
-            week_number(p_term.fit.weeks), p_term.fit.scores
-        )
+        (float("nan"), 0) if p_term is None else week_lag1([p_term], [1.0])
     )
     clustering = {
         "cluster": str(prereg["inference"]["cluster"]),
@@ -1387,17 +1403,39 @@ def analyse(
     benign_only = panel_of(
         Sample(exposure=f"exposure_plus{lag}d", placebo=True, placebo_benign_only=True)
     )
-    placebo_benign = block(
-        [
-            term(
-                benign_only,
-                eligible_codes,
-                benign_only.study & by_ratio.rows(benign_only, p_band),
-            )
-        ],
-        [1.0],
-        rules,
-    )
+    placebo_benign = {
+        band: block(
+            [
+                term(
+                    benign_only,
+                    eligible_codes,
+                    benign_only.study & by_ratio.rows(benign_only, band),
+                )
+            ],
+            [1.0],
+            rules,
+        )
+        for band in BANDS
+    }
+    # The registered placebo on each side of the shock. Reported.
+    placebo_periods = {
+        role: block(
+            [
+                term(
+                    side,
+                    eligible_codes,
+                    side.study & by_ratio.rows(side, "high"),
+                    rest_is_control=True,
+                )
+            ],
+            [1.0],
+            rules,
+        )
+        for role, side in (
+            (PLACEBO_BEFORE, high_band_only(shifted, prereg, after=False)),
+            (PLACEBO_AFTER, high_band_only(shifted, prereg, after=True)),
+        )
+    }
     gaps = []
     scopes = [("pooled", eligible_codes), *((name, (codes[name],)) for name in classes)]
     for scope, scope_codes in scopes:
@@ -1417,6 +1455,16 @@ def analyse(
     # 4. L on the primary specification.
     l_out = l_primary(prereg, arrivals, eligible, codes, rules)
     placebo_l = l_placebo(shifted, eligible_codes, l_out, codes, rules)
+    # The check on independent weeks, for D.
+    lag1_r, lag1_pairs = float("nan"), 0
+    if l_out["assessable"]:
+        lag1_r, lag1_pairs = week_lag1(
+            *l_contrast(arrivals, by_ratio, arrivals.study, l_out["weights"], codes)
+        )
+    clustering |= {
+        "difference_week_lag1_r": lag1_r,
+        "difference_week_lag1_pairs": lag1_pairs,
+    }
     lap("l")
 
     # 5. Registered variants.
@@ -1539,6 +1587,14 @@ def analyse(
     # The ledger sets this gap beside the ground delay G, whose adverse days are
     # those of all four adverse classes: the same days are used here.
     ledger_codes = tuple(codes.values())
+    # The same two gaps on days of the pooled classes alone, the ones that passed
+    # the departure check: the air gap over all four classes can hold upper wind.
+    # A day of another adverse class is then on neither side.
+    ground_pooled = {
+        str(row["scope"]): row
+        for row in official.ground(official.load_days(connection), prereg, eligible)
+        if row["band"] == "high"
+    }
     first_month, last_month = prereg["crossq"]["window"]
     window = Bands({"high": (month_number(first_month), month_number(last_month))})
     # The pooled gap of an airport mixes its kinds of weather in the shares
@@ -1555,16 +1611,10 @@ def analyse(
             [1.0],
             rules,
         )
-        day_gap = block(
-            [
-                term(
-                    by_day,
-                    ledger_codes,
-                    (by_day.hub == hub) & by_ratio.rows(by_day, "high"),
-                )
-            ],
-            [1.0],
-            rules,
+        busy_days = (by_day.hub == hub) & by_ratio.rows(by_day, "high")
+        day_gap, day_gap_pooled = (
+            block([term(by_day, day_codes, busy_days)], [1.0], rules)
+            for day_codes in (ledger_codes, eligible_codes)
         )
         before = block(
             [term(arrivals, eligible_codes, here & window.rows(arrivals, "high"))],
@@ -1607,6 +1657,8 @@ def analyse(
                 "penalty_shrunk": None,
                 "penalty_standardised": gap_mix,
                 "air_day": day_gap,
+                "air_day_pooled": day_gap_pooled,
+                "ground_day_pooled": ground_pooled.get(icao),
             }
         )
     ranked = [
@@ -1677,6 +1729,7 @@ def analyse(
             "placebo": placebo,
             "placebo_bands": placebo_bands,
             "placebo_benign_only": placebo_benign,
+            "placebo_periods": placebo_periods,
             "placebo_l": placebo_l,
             "gaps": gaps,
             "l": l_out,

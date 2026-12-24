@@ -326,10 +326,11 @@ def penalty(results: Results, prereg: Prereg) -> list[Row]:
     band of P is P itself, with the interval that decides. The placebo is the
     pooled row with role ``placebo``: the registered one in the band of P,
     and the same contrast in the other bands and as high minus low (band
-    ``difference``), which enter no rule. ``placebo_benign_only`` is the
-    registered placebo with only later-benign flights as control, and the
-    placebo of scope ``l_standardised`` is built as L is. ``registered`` is
-    false on every row added after the first full run (``docs/deviations.md``).
+    ``difference``), which enter no rule. ``placebo_benign_only`` is the same
+    contrast with only later-benign flights as control, ``placebo_before_shock``
+    and ``placebo_after_shock`` are the registered placebo on each side of the
+    shock, and the placebo of scope ``l_standardised`` is built as L is.
+    ``registered`` is false on every row added after the first full run (``docs/deviations.md``).
     """
     minimum = int(prereg["inference"]["min_flights_published"])
     p_band = str(prereg["p"]["band"])
@@ -363,10 +364,10 @@ def penalty(results: Results, prereg: Prereg) -> list[Row]:
     rows.append(row("pooled", p_band, "placebo", results["placebo"]))
     for band, found in results["placebo_bands"].items():
         rows.append(row("pooled", band, "placebo", found, registered=False))
-    benign_only = results["placebo_benign_only"]
-    rows.append(
-        row("pooled", p_band, "placebo_benign_only", benign_only, registered=False)
-    )
+    for band, found in results["placebo_benign_only"].items():
+        rows.append(row("pooled", band, "placebo_benign_only", found, registered=False))
+    for role, found in results["placebo_periods"].items():
+        rows.append(row("pooled", "high", role, found, registered=False))
     for band in L_BANDS:
         if band in results["placebo_l"]:
             found = results["placebo_l"][band]
@@ -449,7 +450,11 @@ def hubs(results: Results, airports: Sequence[Row], prereg: Prereg) -> dict[str,
     """One row per study or reserve airport, study airports first.
 
     ``penalty_*`` is the pooled gap of the airport in high-load months (H),
-    ``air_day_*`` the same gap on the airport-day exposure (the ledger).
+    ``air_day_*`` the same gap on the airport-day exposure (the ledger), with
+    days of all four adverse classes. ``air_day_pooled_*`` and
+    ``ground_day_pooled_*`` are the gap in the air and the ground delay per
+    arrival on days of the pooled classes alone; the block ``pooled_days`` names
+    those classes and its ``registered`` (false) speaks for both.
     ``reliability`` is the share of the spread between the study airports that
     is signal. ``penalty_standardised_*`` is the same gap with every airport
     on one mix of weather classes (the weights of L), and ``standardised``
@@ -467,6 +472,9 @@ def hubs(results: Results, airports: Sequence[Row], prereg: Prereg) -> dict[str,
         gap, day = found["penalty"], found["air_day"]
         shown, shown_day = reading(gap, minimum), reading(day, minimum)
         shown_mix = reading(found["penalty_standardised"], minimum)
+        shown_pooled = reading(found["air_day_pooled"], minimum)
+        # The publication rule is already applied where the ground rows are made.
+        ground: Mapping[str, Any] = found["ground_day_pooled"] or {}
         reasons = {
             name: _reason_text(null_reason(block, minimum), minimum)
             for name, block in (("penalty", gap), ("air_day", day))
@@ -495,6 +503,13 @@ def hubs(results: Results, airports: Sequence[Row], prereg: Prereg) -> dict[str,
                 "air_day_estimate": shown_day["estimate"],
                 "air_day_ci_lo": shown_day["ci_lo"],
                 "air_day_ci_hi": shown_day["ci_hi"],
+                "air_day_pooled_estimate": shown_pooled["estimate"],
+                "air_day_pooled_ci_lo": shown_pooled["ci_lo"],
+                "air_day_pooled_ci_hi": shown_pooled["ci_hi"],
+                "ground_day_pooled_estimate": _number(ground.get("estimate")),
+                "ground_day_pooled_ci_lo": _number(ground.get("ci_lo")),
+                "ground_day_pooled_ci_hi": _number(ground.get("ci_hi")),
+                "n_pooled_days": _count(ground.get("n_adverse_days")),
                 **capture,
                 "reason": "; ".join(texts) or None,
             }
@@ -509,6 +524,10 @@ def hubs(results: Results, airports: Sequence[Row], prereg: Prereg) -> dict[str,
             "n_airports": _count(mix["n_airports"]),
             "reliability": _number(mix["reliability"]),
             "rank_correlation": _number(mix["rank_correlation"]),
+        },
+        "pooled_days": {
+            "registered": False,
+            "classes": list(results["eligible_classes"]),
         },
     }
 
@@ -788,6 +807,11 @@ def build(
             "weeks": _count(clustering["weeks"]),
             "week_lag1_r": _number(clustering["week_lag1_r"]),
             "week_lag1_pairs": _count(clustering["week_lag1_pairs"]),
+            # The same check on the scores of D.
+            "difference_week_lag1_r": _number(clustering["difference_week_lag1_r"]),
+            "difference_week_lag1_pairs": _count(
+                clustering["difference_week_lag1_pairs"]
+            ),
         },
     }
     return {
