@@ -47,5 +47,12 @@
     "expected_failing_test": "tests/planted/test_flight_truths.py::test_composition_trap",
     "caught": true,
     "tier": "demo"
+  },
+  {
+    "id": "M7",
+    "break": "tracked minutes left outside the route percentiles",
+    "expected_failing_test": "tests/planted/test_flight_truths.py::test_minutes_are_clipped_to_the_percentiles_of_the_route",
+    "caught": true,
+    "tier": "demo"
   }
 ]

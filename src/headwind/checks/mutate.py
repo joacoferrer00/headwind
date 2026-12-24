@@ -159,6 +159,21 @@ MUTATIONS: Final[tuple[Mutation, ...]] = (
         replacement="cell_code = np.zeros(len(outcome), dtype=np.int64)",
         tests=(f"{_PLANTED}::test_composition_trap",),
     ),
+    Mutation(
+        id="M7",
+        breaks="tracked minutes left outside the route percentiles",
+        path=f"{_MODELS}/marts/mart_flights_at_hub.sql",
+        pattern=(
+            "greatest(weather_known.tracked_minutes, route_bounds.lower_minutes),\n"
+            "            route_bounds.upper_minutes"
+        ),
+        replacement=(
+            "weather_known.tracked_minutes,\n            weather_known.tracked_minutes"
+        ),
+        tests=(
+            f"{_PLANTED}::test_minutes_are_clipped_to_the_percentiles_of_the_route",
+        ),
+    ),
 )
 
 

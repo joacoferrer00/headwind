@@ -27,8 +27,8 @@ def write(root: Path, name: str, text: str = "x") -> None:
     (root / name).write_text(text, encoding="utf-8")
 
 
-def test_the_table_holds_the_seven_mandatory_mutations() -> None:
-    assert [entry.id for entry in mutate.MUTATIONS] == [f"M{i}" for i in range(7)]
+def test_the_table_holds_the_eight_mutations() -> None:
+    assert [entry.id for entry in mutate.MUTATIONS] == [f"M{i}" for i in range(8)]
 
 
 @pytest.mark.parametrize("entry", mutate.MUTATIONS, ids=lambda entry: entry.id)
