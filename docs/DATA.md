@@ -98,3 +98,28 @@ The files are read with empty cells as NULL, and the staging model turns NULL in
 - Three days have no row in the published files: 2021-03-14, 2021-05-31 and 2021-11-23. The file for May 2021 is named `flightlist_20210501_20210530.csv.gz` and ends on 2021-05-30. The March and November files keep their usual names and skip the day: no flight has its first or last contact on it, and the days before and after hold 61,000 to 91,000 rows each. The three days are listed in the seed `known_source_gaps.csv` and are excluded from the official denominator of the capture ratio. Ingest refuses a file with any other missing day, and a listed day that holds rows.
 - Rows per month run from 842,905 (April 2020) to 3,270,106 (August 2022). The count of every month is stored in `data/sources.lock.json` after the first verified conversion, and a later conversion has to reproduce it.
 - Only 9 of the 16 columns are written to Parquet: `callsign`, `icao24`, `origin`, `destination`, `firstseen`, `lastseen`, `day`, `altitude_1`, `altitude_2`. No row and no aircraft identifier leaves the local disk.
+
+Coverage of the flight list differs by airport and year. The capture ratio (flight-list movements over official movements) is published per airport and month in `site/data/capture.json`. Palma (LEPA) is barely seen before September 2019: monthly ratios from January to August 2019 run from 0.0007 to 0.065, and the 2019 ratio is 0.22, the lowest airport-year of the 25. Palma is a reserve airport, used only in the top-25 check.
+
+## Rows per layer
+
+Counts of the full tier, built on 2026-12-24.
+
+| Layer | Table | Rows |
+|---|---|---:|
+| bronze | 48 flight months | 117,258,215 |
+| staging | `stg_eurocontrol__airport_traffic` | 561,786 |
+| staging | `stg_eurocontrol__airport_delay` | 392,913 |
+| staging | `stg_iem__metar` | 1,749,829 |
+| staging | `stg_ourairports__airports` | 86,598 |
+| intermediate | `int_flights_touching_hubs` | 14,369,383 |
+| intermediate | `int_flights_scoped` (one per flight, 881 repeated rows removed) | 14,368,502 |
+| intermediate | `int_weather_hourly` | 876,600 |
+| intermediate | `int_weather_daily` | 36,525 |
+| marts | `mart_flights_at_hub` (one per flight and airport role) | 11,060,264 |
+| marts | `mart_airport_day` | 36,525 |
+| marts | `mart_airport_month` | 1,200 |
+| marts | `mart_capture_month` | 1,200 |
+| marts | `audit_arrival_funnel` | 1,800 |
+
+`mart_flights_at_hub` holds 5,341,838 arrivals, of which 4,631,433 are at the 20 study airports, and 5,718,426 departures.
