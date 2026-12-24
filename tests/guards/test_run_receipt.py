@@ -1,11 +1,15 @@
-"""The run receipt counts what ran: dbt results of one tier and passed tests."""
+"""The run receipt counts what ran, and the published one is of the published run."""
 
 from __future__ import annotations
 
 import json
+import tomllib
 from pathlib import Path
+from typing import Any
 
-from headwind import cli
+from headwind import cli, config
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_the_exposure_no_op_is_not_a_skip(tmp_path: Path) -> None:
@@ -40,3 +44,52 @@ def test_passed_tests_leave_out_failed_and_skipped(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     assert cli._passed_tests(path) == 4
+
+
+def test_an_edit_during_the_run_voids_the_receipt() -> None:
+    assert cli._publish_run_receipt({"code_hash": "another"}) == 1
+
+
+def _published() -> tuple[dict[str, Any], dict[str, Any]]:
+    """The committed result identity and run receipt. Neither may be absent."""
+    paths = config.paths("full")
+    receipt = paths.site_receipts / "run.json"
+    assert receipt.exists(), f"{receipt} is written by `uv run headwind full`"
+    meta = json.loads((paths.site_data / "meta.json").read_text(encoding="utf-8"))
+    return meta, json.loads(receipt.read_text(encoding="utf-8"))
+
+
+def test_published_receipt_is_of_the_run_behind_the_results() -> None:
+    """Only a complete full run writes the receipt, so an equal hash means that
+    build, analysis and export all ran on the code of the result files."""
+    meta, receipt = _published()
+    assert receipt["code_hash"] == meta["code_hash"]
+    rows = {layer: sum(years.values()) for layer, years in receipt["rows"].items()}
+    counts = meta["counts"]
+    assert rows == {
+        "bronze": counts["source_rows"],
+        "scoped": counts["scoped_flights"],
+        "analysed": counts["arrivals_analysed"],
+    }
+    assert receipt["dbt"]["error"] == receipt["dbt"]["skip"] == 0
+
+
+def test_published_receipt_names_the_locked_tool_versions() -> None:
+    _, receipt = _published()
+    lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
+    locked = {package["name"]: package.get("version") for package in lock["package"]}
+    versions = dict(receipt["versions"])
+    assert versions.pop("python").startswith("3.11.")
+    assert versions == {
+        tool: locked[tool]
+        for tool in ("duckdb", "dbt-core", "dbt-duckdb", "numpy", "scipy")
+    }
+
+
+def test_documents_quote_the_published_row_counts() -> None:
+    paths = config.paths("full")
+    meta = json.loads((paths.site_data / "meta.json").read_text(encoding="utf-8"))
+    for name in ("README.md", "docs/DATA.md"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        for key in ("source_rows", "scoped_flights", "arrivals_analysed"):
+            assert f"{meta['counts'][key]:,}" in text, f"{name}: {key}"

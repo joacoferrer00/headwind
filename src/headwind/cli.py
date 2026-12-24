@@ -14,8 +14,7 @@
     headwind mutate [--only ID]
 
 Each stage is one function in the module that owns it, imported when the
-command runs. Every function returns a process exit code. A stage whose module
-does not exist yet exits with ``NOT_IMPLEMENTED``.
+command runs. Every function returns a process exit code.
 """
 
 from __future__ import annotations
@@ -26,6 +25,7 @@ import importlib
 import json
 import os
 import platform
+import shutil
 import subprocess
 import sys
 import time
@@ -36,33 +36,22 @@ from pathlib import Path
 from typing import Any
 
 from headwind import __version__, config
+from headwind.checks import stale
 
-NOT_IMPLEMENTED = 2
+README_FIGURE = "docs/img/finding.svg"
 DEMO_SEED = 7
 DEMO_BOOTSTRAP_DRAWS = 200
 
-# stage -> (module, function, signature shown in the "not implemented" message)
-OWNERS: dict[str, tuple[str, str, str]] = {
-    "synth": ("headwind.synth.generate", "run", "run(seed: int) -> int"),
-    "ingest": (
-        "headwind.ingest",
-        "run",
-        "run(tier: str, only: str | None, verify: bool) -> int",
-    ),
-    "analyse_official": (
-        "headwind.analysis.official",
-        "run",
-        "run(tier: str, check: bool) -> int",
-    ),
-    "analyse_flights": (
-        "headwind.analysis.flights",
-        "run",
-        "run(tier: str, draws: int | None) -> int",
-    ),
-    "export": ("headwind.export", "run", "run(tier: str) -> int"),
-    "site": ("headwind.site.build", "run", "run(tier: str) -> int"),
-    "check": ("headwind.checks", "run", "run(only: str | None) -> int"),
-    "mutate": ("headwind.checks.mutate", "run", "run(only: str | None) -> int"),
+# stage -> (module, function)
+OWNERS: dict[str, tuple[str, str]] = {
+    "synth": ("headwind.synth.generate", "run"),
+    "ingest": ("headwind.ingest", "run"),
+    "analyse_official": ("headwind.analysis.official", "run"),
+    "analyse_flights": ("headwind.analysis.flights", "run"),
+    "export": ("headwind.export", "run"),
+    "site": ("headwind.site.build", "run"),
+    "check": ("headwind.checks", "run"),
+    "mutate": ("headwind.checks.mutate", "run"),
 }
 
 
@@ -72,19 +61,8 @@ def _say(message: str) -> None:
 
 def _call(stage: str, **kwargs: Any) -> int:
     """Import the owner of a stage and run it."""
-    module_name, function_name, signature = OWNERS[stage]
-    module: Any = None
-    try:
-        module = importlib.import_module(module_name)
-    except ModuleNotFoundError as exc:
-        missing = exc.name or ""
-        if module_name != missing and not module_name.startswith(missing + "."):
-            raise
-    function = getattr(module, function_name, None)
-    if function is None:
-        _say(f"{stage} is not implemented yet (expected {module_name}.{signature})")
-        return NOT_IMPLEMENTED
-    return int(function(**kwargs))
+    module, function = OWNERS[stage]
+    return int(getattr(importlib.import_module(module), function)(**kwargs))
 
 
 # --- run receipt -----------------------------------------------------------
@@ -293,7 +271,12 @@ def _export(tier: str) -> int:
 
 
 def _site(tier: str) -> int:
-    return _call("site", tier=tier)
+    code = _call("site", tier=tier)
+    if code == 0 and tier == "full":
+        # The README shows the opening chart of the page, so the two stay equal.
+        figure = config.paths(tier).site_out / "finding.svg"
+        shutil.copyfile(figure, config.root() / README_FIGURE)
+    return code
 
 
 def _passed_tests(report: Path) -> int:
@@ -356,20 +339,34 @@ def _ram_gb() -> float | None:
     return round(total / 1024**3, 1)
 
 
-def _publish_run_receipt() -> int:
+def _source_state() -> dict[str, Any]:
+    """The code a run starts from. ``code_hash`` is the one of ``meta.json``."""
+    return {
+        "code_hash": stale.code_hash(),
+        "git_sha": _git("rev-parse", "HEAD"),
+        "dirty": bool(_git("status", "--porcelain")),
+    }
+
+
+def _publish_run_receipt(source_state: dict[str, Any]) -> int:
     """Copy the full-tier run receipt to the committed one, with run identity.
 
+    ``source_state`` was read before the first stage: the run itself rewrites
+    committed result files, and an edit made while it ran voids the receipt.
     ``machine`` holds CPU count, RAM and OS name and nothing else: no host name,
     no user name, no path.
     """
+    if stale.code_hash() != source_state["code_hash"]:
+        _say("the code changed during the run: no receipt published, run it again")
+        return 1
     source = config.paths("full").run_receipt
     receipt: dict[str, Any] = json.loads(source.read_text(encoding="utf-8"))
     tools = ("duckdb", "dbt-core", "dbt-duckdb", "numpy", "scipy")
     receipt.update(
         {
             "built_at": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "git_sha": _git("rev-parse", "HEAD"),
-            "dirty": bool(_git("status", "--porcelain")),
+            **source_state,
+            "database_gb": round(config.paths("full").database.stat().st_size / 1e9, 1),
             "machine": {
                 "cpu_count": os.cpu_count(),
                 "ram_gb": _ram_gb(),
@@ -419,6 +416,9 @@ def _cmd_official(args: argparse.Namespace) -> int:
 
 def _cmd_full(args: argparse.Namespace) -> int:
     tier = "full"
+    source_state = _source_state()
+    # The published receipt describes one run, so nothing of an earlier one stays.
+    config.paths(tier).run_receipt.unlink(missing_ok=True)
     code = _chain(
         tier,
         [
@@ -433,7 +433,7 @@ def _cmd_full(args: argparse.Namespace) -> int:
     if code != 0:
         return code
     # The page quotes the receipt, so it is rendered again once that exists.
-    return _publish_run_receipt() or _site(tier)
+    return _publish_run_receipt(source_state) or _site(tier)
 
 
 def _cmd_synth(args: argparse.Namespace) -> int:
