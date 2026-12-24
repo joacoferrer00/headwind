@@ -27,7 +27,7 @@ models:
           arguments:
             expression: "matched_weather_hour = date_trunc('hour', event_at)"
       - dbt_utils.expression_is_true:
-          name: mart_flights_at_hub_winsorised_within_raw_range
+          name: mart_flights_at_hub_clipped_minutes_within_duration_bounds
           arguments:
             expression: "tracked_minutes_wins between {{ var('duration_min_minutes') }} and {{ var('duration_max_hours') }} * 60"
     columns:
@@ -203,3 +203,43 @@ models:
         data_type: timestamp with time zone
         constraints:
           - type: not_null
+
+unit_tests:
+  - name: minutes_are_clipped_to_the_route_percentiles
+    description: >
+      Route ZZBA-ZZAA holds five flights of 40, 60, 60, 60 and 100 minutes. Its 1st percentile is
+      40 + 0.04 x 20 and its 99th is 60 + 0.96 x 40, so the two outliers move to 40.8 and 98.4 and
+      the rest stay. The one flight of the other route keeps its 200 minutes: bounds are per route.
+    model: mart_flights_at_hub
+    given:
+      - input: ref('int_airports_ranked')
+        rows:
+          - {icao: ZZAA, role: study}
+          - {icao: ZZBA, role: none}
+      - input: ref('int_flights_scoped')
+        format: csv
+        rows: |
+          flight_id,origin_icao,destination_icao,first_seen_at,last_seen_at,tracked_minutes,has_both_endpoints,is_self_loop,has_complete_track,is_duration_in_bounds
+          f1,ZZBA,ZZAA,2019-03-01 10:00:00+00,2019-03-01 10:40:00+00,40,true,false,true,true
+          f2,ZZBA,ZZAA,2019-03-01 09:10:00+00,2019-03-01 10:10:00+00,60,true,false,true,true
+          f3,ZZBA,ZZAA,2019-03-01 09:20:00+00,2019-03-01 10:20:00+00,60,true,false,true,true
+          f4,ZZBA,ZZAA,2019-03-01 09:30:00+00,2019-03-01 10:30:00+00,60,true,false,true,true
+          f5,ZZBA,ZZAA,2019-03-01 09:00:00+00,2019-03-01 10:40:00+00,100,true,false,true,true
+          f6,ZZBB,ZZAA,2019-03-01 07:20:00+00,2019-03-01 10:40:00+00,200,true,false,true,true
+      - input: ref('int_weather_hourly')
+        rows:
+          - {icao: ZZAA, hour_utc_at: "2019-03-01 10:00:00+00", class_primary: benign, class_lenient: benign, class_strict: benign}
+      - input: ref('int_weather_daily')
+        rows:
+          - {icao: ZZAA, weather_date: "2019-03-01", adverse_hours_any: 0, day_class: benign}
+      - input: ref('mart_airport_month')
+        rows:
+          - {icao: ZZAA, month_start: "2019-03-01", load_band: high}
+    expect:
+      rows:
+        - {flight_id: f1, tracked_minutes: 40, tracked_minutes_wins: 40.8}
+        - {flight_id: f2, tracked_minutes: 60, tracked_minutes_wins: 60}
+        - {flight_id: f3, tracked_minutes: 60, tracked_minutes_wins: 60}
+        - {flight_id: f4, tracked_minutes: 60, tracked_minutes_wins: 60}
+        - {flight_id: f5, tracked_minutes: 100, tracked_minutes_wins: 98.4}
+        - {flight_id: f6, tracked_minutes: 200, tracked_minutes_wins: 200}
