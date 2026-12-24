@@ -38,6 +38,44 @@ def test_each_tier_has_its_own_run_results() -> None:
     assert len({cli._run_results(tier) for tier in ("demo", "official", "full")}) == 3
 
 
+def test_a_warning_is_recorded_by_name(tmp_path: Path) -> None:
+    path = tmp_path / "run_results.json"
+    results = [
+        {"unique_id": "test.p.t.0a1b", "status": "pass", "failures": 0},
+        {"unique_id": "test.p.u.0a1b", "status": "warn", "failures": 9},
+    ]
+    path.write_text(json.dumps({"results": results}), encoding="utf-8")
+    assert cli._dbt_warnings(path) == [{"test": "u", "rows": 9}]
+
+
+def test_a_failing_code_test_stops_before_the_export(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ran: list[str] = []
+
+    def stage(name: str, **kwargs: Any) -> int:
+        ran.append(name)
+        return 0
+
+    monkeypatch.setenv("HEADWIND_ROOT", str(tmp_path))
+    monkeypatch.setattr(cli, "_source_state", dict)
+    monkeypatch.setattr(cli, "_call", stage)
+    monkeypatch.setattr(cli, "_build", lambda tier: 0)
+    monkeypatch.setattr(cli, "_pytest", lambda tier, target: 1)
+    assert cli.main(["full"]) == 1
+    assert ran == ["ingest", "analyse_official", "analyse_flights"]
+
+
+def test_output_hashes_follow_content_and_ignore_line_endings(tmp_path: Path) -> None:
+    path = tmp_path / "a.json"
+    path.write_bytes(b"[1]\n")
+    before = cli.output_hashes(tmp_path)
+    path.write_bytes(b"[1]\r\n")
+    assert cli.output_hashes(tmp_path) == before
+    path.write_bytes(b"[2]\n")
+    assert cli.output_hashes(tmp_path) != before
+
+
 def test_passed_tests_leave_out_failed_and_skipped(tmp_path: Path) -> None:
     path = tmp_path / "pytest.xml"
     path.write_text(
@@ -78,8 +116,10 @@ def _published() -> tuple[dict[str, Any], dict[str, Any]]:
 
 
 def test_published_receipt_is_of_the_run_behind_the_results() -> None:
-    """Only a complete full run writes the receipt, so an equal hash means that
-    build, analysis and export all ran on the code of the result files."""
+    """Same model and analysis code, same rows per layer, no failed dbt node.
+
+    The next test ties the receipt to the bytes of the result files.
+    """
     meta, receipt = _published()
     assert receipt["code_hash"] == meta["code_hash"]
     rows = {layer: sum(years.values()) for layer, years in receipt["rows"].items()}
@@ -90,6 +130,20 @@ def test_published_receipt_is_of_the_run_behind_the_results() -> None:
         "analysed": counts["arrivals_analysed"],
     }
     assert receipt["dbt"]["error"] == receipt["dbt"]["skip"] == 0
+
+
+def test_published_receipt_holds_the_hash_of_every_result_file() -> None:
+    """An export of its own, or an edit by hand, leaves the receipt behind."""
+    _, receipt = _published()
+    assert receipt.get("outputs") == cli.output_hashes(config.paths("full").site_data)
+
+
+def test_results_use_the_registered_bootstrap_draws() -> None:
+    meta, _ = _published()
+    text = (ROOT / "analysis" / "prereg.toml").read_text(encoding="utf-8")
+    assert (
+        meta["bootstrap_draws"] == tomllib.loads(text)["inference"]["bootstrap_draws"]
+    )
 
 
 def test_published_receipt_names_the_locked_tool_versions() -> None:

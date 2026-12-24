@@ -9,6 +9,7 @@
     headwind build --tier T [--select S]
     headwind analyse --tier T [--draws N]
     headwind export --tier T
+    headwind recalculate [--tier T]
     headwind site [--tier T]
     headwind check [--only NAME]
     headwind mutate [--only ID]
@@ -21,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import importlib
 import json
 import os
@@ -49,6 +51,7 @@ OWNERS: dict[str, tuple[str, str]] = {
     "analyse_official": ("headwind.analysis.official", "run"),
     "analyse_flights": ("headwind.analysis.flights", "run"),
     "export": ("headwind.export", "run"),
+    "recalculate": ("headwind.checks.recalculate", "run"),
     "site": ("headwind.site.build", "run"),
     "check": ("headwind.checks", "run"),
     "mutate": ("headwind.checks.mutate", "run"),
@@ -132,6 +135,9 @@ def _dbt(arguments: Sequence[str]) -> int:
     """Run dbt from the repository root, where the profile paths resolve."""
     command = [
         sys.executable,
+        # dbt imports its own entry module first, which runpy reports on every run.
+        "-W",
+        "ignore::RuntimeWarning:runpy",
         "-m",
         "dbt.cli.main",
         *arguments,
@@ -189,6 +195,19 @@ def _dbt_counts(path: Path) -> dict[str, int]:
         elif unique_id.startswith("unit_test."):
             counts["unit_tests"] += 1
     return counts
+
+
+def _dbt_warnings(path: Path) -> list[dict[str, Any]]:
+    """The tests that warned, by name, with the rows each one found."""
+    return [
+        {
+            # test.<project>.<name>[.<hash>]
+            "test": str(result["unique_id"]).split(".")[2],
+            "rows": result["failures"],
+        }
+        for result in json.loads(path.read_text(encoding="utf-8"))["results"]
+        if result["status"] == "warn"
+    ]
 
 
 # Layer of the receipt -> flights per year, read from the built database.
@@ -250,7 +269,10 @@ def _build(tier: str, select: str | None = None) -> int:
     # A selection counts only part of the project: the receipt keeps the counts
     # of the last whole build.
     if select is None and results.exists():
-        patch["dbt"] = _dbt_counts(results)
+        patch["dbt"] = {
+            **_dbt_counts(results),
+            "warnings": _dbt_warnings(results),
+        }
     if code == 0 and tier != "official":
         patch["rows"] = _layer_rows(tier)
     if patch:
@@ -268,6 +290,10 @@ def _analyse(tier: str, draws: int | None = None) -> int:
 
 def _export(tier: str) -> int:
     return _call("export", tier=tier)
+
+
+def _recalculate(tier: str) -> int:
+    return _call("recalculate", tier=tier)
 
 
 def _site(tier: str) -> int:
@@ -352,11 +378,20 @@ def _parquet_bytes(folder: Path) -> int:
     return sum(path.stat().st_size for path in folder.rglob("*.parquet"))
 
 
+def output_hashes(folder: Path) -> dict[str, str]:
+    """sha256 of every result file, with LF line endings as git stores them."""
+    return {
+        path.name: hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        for path in sorted(folder.glob("*.json"))
+    }
+
+
 def _publish_run_receipt(source_state: dict[str, Any]) -> int:
     """Copy the full-tier run receipt to the committed one, with run identity.
 
     ``source_state`` was read before the first stage: the run itself rewrites
     committed result files, and an edit made while it ran voids the receipt.
+    ``outputs`` ties the receipt to the bytes of the result files.
     ``machine`` holds CPU count, RAM and OS name and nothing else: no host name,
     no user name, no path.
     """
@@ -370,6 +405,7 @@ def _publish_run_receipt(source_state: dict[str, Any]) -> int:
         {
             "built_at": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
             **source_state,
+            "outputs": output_hashes(config.paths("full").site_data),
             "database_gb": round(config.paths("full").database.stat().st_size / 1e9, 1),
             "parquet_gb": round(_parquet_bytes(config.paths("full").bronze) / 1e9, 1),
             "machine": {
@@ -400,6 +436,7 @@ def _cmd_demo(args: argparse.Namespace) -> int:
             ("build", lambda: _build(tier)),
             ("analyse", lambda: _analyse(tier, DEMO_BOOTSTRAP_DRAWS)),
             ("export", lambda: _export(tier)),
+            ("recalculate", lambda: _recalculate(tier)),
             ("site", lambda: _site(tier)),
             ("planted_tests", lambda: _pytest(tier, "tests/planted")),
         ],
@@ -431,9 +468,11 @@ def _cmd_full(args: argparse.Namespace) -> int:
             ("ingest", lambda: _ingest(tier, verify=True)),
             ("build", lambda: _build(tier)),
             ("analyse", lambda: _analyse(tier)),
-            ("export", lambda: _export(tier)),
-            ("site", lambda: _site(tier)),
+            # Before the export, so that a failing test leaves site/data alone.
             ("code_tests", lambda: _pytest(tier, "tests/unit")),
+            ("export", lambda: _export(tier)),
+            ("recalculate", lambda: _recalculate(tier)),
+            ("site", lambda: _site(tier)),
         ],
     )
     if code != 0:
@@ -462,6 +501,10 @@ def _cmd_analyse(args: argparse.Namespace) -> int:
 
 def _cmd_export(args: argparse.Namespace) -> int:
     return _timed(args.tier, "export", lambda: _export(args.tier))
+
+
+def _cmd_recalculate(args: argparse.Namespace) -> int:
+    return _timed(args.tier, "recalculate", lambda: _recalculate(args.tier))
 
 
 def _cmd_site(args: argparse.Namespace) -> int:
@@ -507,8 +550,8 @@ def _parser() -> argparse.ArgumentParser:
     add(
         "demo",
         _cmd_demo,
-        "Synthetic tier end to end: synth, ingest, build, analyse, export, site, "
-        "planted tests. Writes only under data/demo/.",
+        "Synthetic tier end to end: synth, ingest, build, analyse, export, "
+        "recalculate, site, planted tests. Writes only under data/demo/.",
     )
     official = add(
         "official",
@@ -524,8 +567,8 @@ def _parser() -> argparse.ArgumentParser:
     add(
         "full",
         _cmd_full,
-        "Full tier: ingest, build, analyse, export, site, then publish the run "
-        "receipt. Needs the local flight files.",
+        "Full tier: ingest, build, analyse, code tests, export, recalculate, site, "
+        "then publish the run receipt. Needs the local flight files.",
     )
     synth = add(
         "synth", _cmd_synth, "Write the seeded synthetic world under data/demo/."
@@ -564,6 +607,12 @@ def _parser() -> argparse.ArgumentParser:
         "export", _cmd_export, "Write the result files from marts and analysis results."
     )
     add_tier(export)
+    recalculate = add(
+        "recalculate",
+        _cmd_recalculate,
+        "Compute the published gaps again in one plain SQL query and compare.",
+    )
+    add_tier(recalculate, default="full")
     site = add("site", _cmd_site, "Render the static site from result files.")
     add_tier(site, default="full")
     check = add("check", _cmd_check, "Run the local quality gate.")
