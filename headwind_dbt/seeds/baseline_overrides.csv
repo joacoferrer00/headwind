@@ -1,0 +1,4 @@
+icao,month_num,baseline_year,source
+LIMC,8,2018,"Linate closure in 2019: the official file has no LIML row in 2019-08 and LIMC shows 27,332 movements against 18,201 in 2018-08"
+LIMC,9,2018,"Linate closure in 2019: the official file has no LIML row in 2019-09 and LIMC shows 27,505 movements against 18,125 in 2018-09"
+LIMC,10,2018,"Linate closure in 2019: LIML shows 1,574 movements in 2019-10 against 9,938 in 2018-10 and LIMC 24,671 against 17,615"

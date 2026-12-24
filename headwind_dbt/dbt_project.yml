@@ -11,12 +11,91 @@ clean-targets:
   - target
   - dbt_packages
 
-# Defaults are the demo tier. `headwind build --tier T` always passes the three
-# values for its tier, so these only serve a bare `dbt parse` or the SQL linter.
+# Arguments of a generic test are written under `arguments:` in every yml.
+flags:
+  require_generic_test_arguments_property: true
+
+# The first three values are the demo tier. `headwind build --tier T` always
+# passes them for its tier, so the defaults only serve a bare `dbt parse` or the
+# SQL linter.
+#
+# Every other value is a registered threshold. A var carries the name of its key
+# in analysis/prereg.toml (the table is named in the comment above it), and the
+# guard tests/guards/test_prereg_dbt_mirror.py compares the two files.
 vars:
   data_root: data/demo
   n_study: 6
   n_reserve: 2
+
+  # Study period, inclusive, in UTC days. Unit tests shorten it.
+  period_start: "2019-01-01"
+  period_end: "2022-12-31"
+
+  # [baseline] year. Overrides per airport and month live in the seed baseline_overrides.
+  baseline_year: 2019
+
+  # [selection]
+  min_days_reported: 360
+  min_month_ratio: 0.2
+  max_month_ratio: 5.0
+
+  # [load], the whole table
+  load:
+    metric: official_movements_over_same_month_of_baseline_year
+    high: 0.80
+    low: 0.50
+    baseline_year_band: high
+
+  # [weather]
+  visibility_metres_per_mile: 1609.344
+  visibility_round_to_m: 50
+  max_unknown_share_airport_year: 0.10
+
+  # [weather.primary], [weather.lenient], [weather.strict]: one rule, three sets of values
+  primary:
+    low_visibility_below_m: 1500
+    vicinity_thunderstorm_counts: false
+    light_snow_counts: false
+    strong_wind_gust_kt: 35
+    strong_wind_mean_kt: 25
+    marginal_gust_kt: 25
+    benign_min_visibility_m: 8000
+  lenient:
+    low_visibility_below_m: 3000
+    vicinity_thunderstorm_counts: true
+    light_snow_counts: true
+    strong_wind_gust_kt: 35
+    strong_wind_mean_kt: 25
+    marginal_gust_kt: 25
+    benign_min_visibility_m: 8000
+  strict:
+    low_visibility_below_m: 800
+    vicinity_thunderstorm_counts: false
+    light_snow_counts: false
+    strong_wind_gust_kt: 35
+    strong_wind_mean_kt: 25
+    marginal_gust_kt: 25
+    benign_min_visibility_m: 8000
+
+  # [day]
+  window_first_hour_utc: 5
+  window_last_hour_utc: 21
+  min_hours: 2
+  max_unknown_share: 0.10
+
+  # [design]
+  track_tolerance_m: 1000
+  duration_min_minutes: 15
+  duration_max_hours: 16
+  route_median_lower_factor: 0.6
+  route_median_upper_factor: 1.8
+  route_median_upper_add_minutes: 60
+  winsor_lower_percentile: 1
+  winsor_upper_percentile: 99
+  block_hours: 6
+
+  # [placebo]
+  lag_days: 7
 
 models:
   headwind_dbt:
