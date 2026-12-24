@@ -220,6 +220,11 @@ CAPTURE_STEP_FIRST_FULL_DAY: Final = dt.date(2019, 4, 1)
 # The last day of this month is missing from its flight file, as in the real
 # record, where the May 2021 file ends on the 30th.
 GAP_DAY: Final = dt.date(2021, 5, 31)
+# Every day without a flight row, equal to the days listed for the flight source
+# in the seed headwind_dbt/seeds/known_source_gaps.csv. The real record also
+# misses two days in the middle of a month; ingest refuses a listed day that
+# holds rows, so the synthetic world leaves out the same three days.
+GAP_DAYS: Final = (dt.date(2021, 3, 14), GAP_DAY, dt.date(2021, 11, 23))
 
 # --- planted truths: weather -------------------------------------------------
 
@@ -843,13 +848,13 @@ def _flights(
     hub_airport = np.asarray([AIRPORT_INDEX[hub.airport.icao] for hub in FLIGHT_HUBS])
     airport_hub = np.full(len(AIRPORTS), -1, dtype=np.int64)
     airport_hub[hub_airport] = np.arange(N_FLIGHT_HUBS)
-    gap = _day_index(GAP_DAY)
+    gaps = [_day_index(day) for day in GAP_DAYS]
 
     def capture_of(h: int) -> FloatArray:
         capture = np.full(N_DAYS, CAPTURE)
         if FLIGHT_HUBS[h].airport.icao == CAPTURE_STEP_HUB:
             capture[: _day_index(CAPTURE_STEP_FIRST_FULL_DAY)] = CAPTURE_STEP_EARLY
-        capture[gap] = 0.0
+        capture[gaps] = 0.0
         return capture
 
     def build(h: int, arrival: bool, quota: IntArray) -> Flights:
@@ -931,10 +936,10 @@ def _flights(
     flights = _force_edge_cases(rng, flights, hub_airport)
     flights = Flights.concatenate([flights, _background(rng, len(flights.first))])
 
-    # A flight belongs to the file of its day of last contact. The gap day and
-    # anything that lands after 2022 is not in any file.
+    # A flight belongs to the file of its day of last contact. The gap days and
+    # anything that lands after 2022 are not in any file.
     last_day = flights.last // 86400
-    keep = (last_day != gap) & (last_day < N_DAYS) & (last_day >= 0)
+    keep = ~np.isin(last_day, gaps) & (last_day < N_DAYS) & (last_day >= 0)
     flights = flights.take(np.flatnonzero(keep))
     flights.sequence = np.arange(len(flights.first), dtype=np.int64)
     flights = _add_duplicates(rng, flights)

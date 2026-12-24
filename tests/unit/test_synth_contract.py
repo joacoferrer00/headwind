@@ -19,7 +19,7 @@ import duckdb
 import pytest
 
 from headwind import config, schemas
-from headwind.ingest import manifest
+from headwind.ingest import manifest, opensky
 from headwind.synth import generate
 
 SEED = generate.DEFAULT_SEED
@@ -281,19 +281,30 @@ def test_missing_last_day_of_one_month(tables: duckdb.DuckDBPyConnection) -> Non
         f"{first:%Y-%m}": last.day
         for first, last in map(_first_and_last_day, range(48))
     }
-    assert days == expected | {"2021-05": 30}
-    gap = generate.GAP_DAY.isoformat()
-    assert (
-        _one(
-            tables,
-            f"select count(*) from flights where cast(lastseen as date) = '{gap}'",
+    for day in generate.GAP_DAYS:
+        expected[f"{day:%Y-%m}"] -= 1
+    assert days == expected
+    assert generate.GAP_DAY in generate.GAP_DAYS
+    for day in generate.GAP_DAYS:
+        gap = day.isoformat()
+        assert (
+            _one(
+                tables,
+                "select count(*) from flights "
+                f"where cast(lastseen as date) = '{gap}' or cast(day as date) = '{gap}'",
+            )
+            == 0
         )
-        == 0
-    )
-    # The official files still report that day.
-    assert _one(
-        tables, f"select count(*) from traffic where FLT_DATE = '{gap}'"
-    ) == len(generate.HUBS)
+        # The official files still report that day.
+        assert _one(
+            tables, f"select count(*) from traffic where FLT_DATE = '{gap}'"
+        ) == len(generate.HUBS)
+
+
+def test_gap_days_equal_the_seed(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Ingest excuses exactly the seed's days, so the two lists must not drift."""
+    monkeypatch.delenv("HEADWIND_ROOT", raising=False)
+    assert frozenset(generate.GAP_DAYS) == opensky.known_gaps()
 
 
 def test_closure_and_late_opening_leave_no_official_rows(
