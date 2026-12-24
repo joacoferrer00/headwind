@@ -1,0 +1,39 @@
+/* Paper and ink. Blue is minutes in the air, ochre is minutes on the ground, grey
+   is descriptive. Filled marks are busy months, hollow marks are quiet ones.
+   approach/approach.css repeats these values: change both. */
+:root {
+  --desk: #efe8da;
+  --paper: #faf6ec;
+  --ink: #1b1a17;
+  --ink-soft: #4f4b44;
+  --rule: #d9d1c0;
+  --blue: #1b4f8f;
+  --ochre: #8f5d0e;
+  --grey: #6b6760;
+  --focus: #e9dfc6;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* charts:start */
+.chart { font-family: var(--sans); font-variant-numeric: tabular-nums; fill: var(--ink); }
+.chart path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.chart text { paint-order: stroke; stroke: var(--paper); stroke-width: 3; }
+.chart .b { font-weight: 600; }
+.chart .s { fill: var(--ink-soft); }
+.chart .air { color: var(--blue); }
+.chart .ground { color: var(--ochre); }
+.chart .grey { color: var(--grey); }
+.chart .f { fill: currentColor; stroke: var(--paper); stroke-width: 1.5; }
+.chart .h { fill: var(--paper); stroke: currentColor; stroke-width: 2.25; }
+.chart .w { stroke: currentColor; stroke-width: 1.75; }
+.chart .t { stroke: currentColor; stroke-width: 5; stroke-linecap: butt; }
+.chart .m { stroke: currentColor; stroke-width: 2; }
+.chart .l { stroke: var(--ink-soft); stroke-width: 1; }
+.chart .g { stroke: var(--rule); stroke-width: 1; }
+.chart .z { stroke: var(--ink); stroke-width: 1; }
+.chart .ref { stroke: var(--ink-soft); stroke-width: 1.25; stroke-dasharray: 5 4; }
+.chart .ink { stroke: var(--ink); stroke-width: 2; }
+.chart .ghost { stroke: var(--grey); stroke-width: 1.1; }
+.chart .hit { fill: transparent; }
+/* charts:end */
