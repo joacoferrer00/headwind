@@ -1,34 +1,28 @@
+name: headwind_dbt
+version: "2.0.0"
+profile: headwind_dbt
 
-# Name your project! Project names should contain only lowercase characters
-# and underscores. A good package name should reflect your organization's
-# name or the intended use of these models
-name: 'headwind_dbt'
-version: '1.0.0'
-
-# This setting configures which "profile" dbt uses for this project.
-profile: 'headwind_dbt'
-
-# These configurations specify where dbt should look for different types of files.
-# The `model-paths` config, for example, states that models in this project can be
-# found in the "models/" directory. You probably won't need to change these!
 model-paths: ["models"]
-analysis-paths: ["analyses"]
 test-paths: ["tests"]
 seed-paths: ["seeds"]
 macro-paths: ["macros"]
-snapshot-paths: ["snapshots"]
 
-clean-targets:         # directories to be removed by `dbt clean`
-  - "target"
-  - "dbt_packages"
+clean-targets:
+  - target
+  - dbt_packages
 
+# Defaults are the demo tier. `headwind build --tier T` always passes the three
+# values for its tier, so these only serve a bare `dbt parse` or the SQL linter.
+vars:
+  data_root: data/demo
+  n_study: 6
+  n_reserve: 2
 
-# Medallion layers. Defaults per layer, overridable per model with {{ config(...) }}.
 models:
   headwind_dbt:
     staging:
       +materialized: view
     intermediate:
-      +materialized: view
+      +materialized: table
     marts:
       +materialized: table

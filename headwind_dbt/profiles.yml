@@ -1,0 +1,33 @@
+# One target per tier. Paths are relative to the repository root: dbt is always
+# started from there (`headwind build --tier T`).
+#
+# Every target shares one settings block. TimeZone is pinned because flight
+# timestamps carry a zone: under any other session zone, days, hours, 6-hour
+# blocks and ISO weeks would move. Python sessions use the same values through
+# headwind.config.DUCKDB_SETTINGS, and a guard test asserts the two are equal.
+headwind_dbt:
+  target: demo
+  outputs:
+    demo:
+      type: duckdb
+      path: data/demo/headwind.duckdb
+      schema: main
+      threads: 4
+      settings: &duckdb_settings
+        TimeZone: 'UTC'
+        memory_limit: '3GB'
+        threads: 4
+        temp_directory: 'data/tmp'
+        preserve_insertion_order: false
+    official:
+      type: duckdb
+      path: data/official/official.duckdb
+      schema: main
+      threads: 4
+      settings: *duckdb_settings
+    full:
+      type: duckdb
+      path: data/headwind.duckdb
+      schema: main
+      threads: 1
+      settings: *duckdb_settings
