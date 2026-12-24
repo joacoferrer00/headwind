@@ -7,8 +7,6 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
-import pytest
-
 from headwind.checks.export_guard import data_dir, objects
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,10 +25,7 @@ def _registered() -> set[str]:
 
 
 def _load(name: str) -> Any:
-    path = data_dir() / name
-    if not path.exists():
-        pytest.skip(f"{path} does not exist yet")
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads((data_dir() / name).read_text(encoding="utf-8"))
 
 
 def test_sensitivity_reports_every_variant() -> None:

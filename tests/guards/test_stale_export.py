@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
-import pytest
-
+from headwind import config
 from headwind.checks import stale
 from headwind.checks.export_guard import data_dir
 
@@ -44,6 +44,11 @@ def test_a_wrong_hash_is_reported(tmp_path: Path) -> None:
 
 def test_result_files_match_the_code() -> None:
     meta = data_dir() / "meta.json"
-    if not meta.exists():
-        pytest.skip(f"{meta} does not exist yet")
     assert stale.stale_reason(meta) is None
+
+
+def test_result_files_name_the_source_lock_in_the_tree() -> None:
+    meta = json.loads((data_dir() / "meta.json").read_text(encoding="utf-8"))
+    tier = "demo" if meta["data_kind"] == "demo" else "full"
+    lock = config.paths(tier).sources_lock.read_bytes()
+    assert meta["lock_sha256"] == hashlib.sha256(lock).hexdigest()

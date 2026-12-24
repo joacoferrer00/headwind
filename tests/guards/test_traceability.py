@@ -8,8 +8,6 @@ number is listed in ``headwind.site.build.STRUCTURAL`` instead.
 
 from __future__ import annotations
 
-import importlib
-import importlib.util
 import json
 import string
 import tomllib
@@ -17,22 +15,14 @@ from pathlib import Path
 from typing import Any
 
 import jinja2
-import pytest
 from jinja2 import meta
 
 from headwind.checks.export_guard import data_dir, objects
+from headwind.export import TRACE
+from headwind.site import build
 
 ROOT = Path(__file__).resolve().parents[2]
 TEMPLATES = ROOT / "src" / "headwind" / "site" / "templates"
-
-
-def _trace() -> dict[str, tuple[str, str, str]]:
-    if importlib.util.find_spec("headwind.export") is None:
-        pytest.skip("headwind.export does not exist yet")
-    found: dict[str, tuple[str, str, str]] = importlib.import_module(
-        "headwind.export"
-    ).TRACE
-    return found
 
 
 def _headline_placeholders() -> set[str]:
@@ -47,27 +37,22 @@ def _headline_placeholders() -> set[str]:
 
 
 def test_every_headline_placeholder_is_traced() -> None:
-    assert _headline_placeholders() - set(_trace()) == set()
+    assert _headline_placeholders() - set(TRACE) == set()
 
 
 def test_every_entry_names_a_file_a_key_and_a_producer() -> None:
-    for name, (file, key, producer) in _trace().items():
+    for name, (file, key, producer) in TRACE.items():
         assert file.endswith(".json"), name
         assert key and producer, name
-        path = data_dir() / file
-        if path.exists():
-            payload: Any = json.loads(path.read_text(encoding="utf-8"))
-            last = key.split(".")[-1]
-            assert any(last in row for row in objects(payload)), f"{name}: {key}"
+        payload: Any = json.loads((data_dir() / file).read_text(encoding="utf-8"))
+        last = key.split(".")[-1]
+        assert any(last in row for row in objects(payload)), f"{name}: {key}"
 
 
 def test_every_template_variable_is_traced() -> None:
-    trace = _trace()
     templates = sorted(path for path in TEMPLATES.rglob("*") if path.is_file())
-    if not templates:
-        pytest.skip("the site has no templates yet")
-    build = importlib.import_module("headwind.site.build")
-    known = set(trace) | set(getattr(build, "STRUCTURAL", ()))
+    assert templates
+    known = set(TRACE) | set(build.STRUCTURAL)
     environment = jinja2.Environment()
     unknown: dict[str, list[str]] = {}
     for path in templates:

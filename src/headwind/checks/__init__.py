@@ -25,9 +25,6 @@ def _module(*arguments: str) -> int:
 
 def _sqlfluff() -> int:
     root = config.root()
-    if not (root / SQL_MODELS).is_dir():
-        print(f"sqlfluff: skipped, {SQL_MODELS} does not exist")
-        return 0
     project = config.DBT_PROJECT_DIR
     if not (root / project / "dbt_packages").is_dir():
         code = _module(

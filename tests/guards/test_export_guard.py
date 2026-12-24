@@ -60,16 +60,14 @@ def test_user_name_is_caught(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_result_files() -> None:
     files = sorted(export_guard.data_dir().glob("*.json"))
-    if not files:
-        pytest.skip(f"no result files in {export_guard.data_dir()} yet")
+    assert files, f"no result files in {export_guard.data_dir()}"
     problems = [line for path in files for line in export_guard.file_problems(path)]
     assert problems == []
 
 
 def test_receipts() -> None:
     files = sorted(export_guard.receipts_dir().glob("*.json"))
-    if not files:
-        pytest.skip(f"no receipts in {export_guard.receipts_dir()} yet")
+    assert files, f"no receipts in {export_guard.receipts_dir()}"
     problems = [
         line
         for path in files

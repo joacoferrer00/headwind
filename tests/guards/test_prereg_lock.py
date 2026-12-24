@@ -2,8 +2,9 @@
 
 ``analysis/prereg.lock`` holds the sha256 of ``analysis/prereg.toml`` and
 ``docs/analysis-plan.md``, in the format of ``sha256sum``. Both files are frozen
-by the tag ``analysis-plan-v1``. A change after the tag needs a dated entry in
-``docs/deviations.md`` and a rewritten lock, in the same commit.
+by the tag ``analysis-plan-v1``. A change after the tag needs a rewritten lock and
+a dated entry in ``docs/deviations.md`` that quotes the first 12 characters of the
+new checksum, in the same commit.
 
 To rewrite the lock: ``sha256sum analysis/prereg.toml docs/analysis-plan.md >
 analysis/prereg.lock`` (both files are stored with LF line endings).
@@ -30,6 +31,8 @@ DEVIATIONS = ROOT / "docs" / "deviations.md"
 TAG = "analysis-plan-v1"
 
 DATED_ROW = re.compile(r"^\| (\d{4}-\d{2}-\d{2}) \|", re.MULTILINE)
+# Hex characters of a new checksum that its row in the deviations log quotes.
+QUOTED_DIGITS = 12
 
 VARIANT_IDS = {
     "primary",
@@ -116,26 +119,41 @@ def test_file_matches_the_lock(relative: str) -> None:
     found = _sha256(relative)
     assert found == locked, (
         f"{relative} changed after it was locked. If the change is intended, add a "
-        f"dated entry to docs/deviations.md and put this line in analysis/prereg.lock: "
+        f"dated entry to docs/deviations.md that quotes {found[:QUOTED_DIGITS]} and "
+        f"put this line in analysis/prereg.lock: "
         f"{found}  {relative}"
     )
 
 
+def _unlogged(tagged: dict[str, str], current: dict[str, str], log: str) -> list[str]:
+    """Locked files that changed since the tag without a dated row for the change."""
+    rows = [line for line in log.splitlines() if DATED_ROW.match(line)]
+    return [
+        name
+        for name, digest in current.items()
+        if tagged.get(name) != digest
+        and not any(digest[:QUOTED_DIGITS] in row for row in rows)
+    ]
+
+
+def test_a_change_needs_a_row_that_quotes_its_checksum() -> None:
+    old, new = {PLAN: "a" * 64}, {PLAN: "b" * 64}
+    unrelated = "| 2026-12-24 | Another change. | Why. | None. |"
+    assert _unlogged(old, old, "") == []
+    assert _unlogged(old, new, unrelated) == [PLAN]
+    assert _unlogged(old, new, f"New lock {'b' * 12}, in no dated row.") == [PLAN]
+    logged = f"{unrelated}\n| 2027-01-02 | Lock {'b' * 12}. | Why. | None. |"
+    assert _unlogged(old, new, logged) == []
+
+
 def test_change_after_the_tag_is_logged_as_a_deviation() -> None:
-    """Once the tag exists, a lock that differs from the tagged one must come
-    with a dated entry in the deviations log."""
     if _git("rev-parse", "-q", "--verify", f"refs/tags/{TAG}").returncode != 0:
         pytest.skip(f"tag {TAG} is not present in this clone")
     tagged = _git("show", f"{TAG}:analysis/prereg.lock")
     assert tagged.returncode == 0, f"{TAG} holds no analysis/prereg.lock"
     current = _parse_lock(LOCK.read_text(encoding="utf-8"))
-    if _parse_lock(tagged.stdout) == current:
-        return
-    entries = DATED_ROW.findall(DEVIATIONS.read_text(encoding="utf-8"))
-    assert entries, (
-        "the plan or its mirror changed after the tag and docs/deviations.md "
-        "has no dated entry"
-    )
+    log = DEVIATIONS.read_text(encoding="utf-8")
+    assert _unlogged(_parse_lock(tagged.stdout), current, log) == []
 
 
 def test_deviations_log_is_a_dated_table() -> None:

@@ -17,6 +17,8 @@ from headwind import config
 from headwind.checks.export_guard import objects
 
 ROOT = Path(__file__).resolve().parents[2]
+# Vars whose registered value goes by another name, tested on their own below.
+NOT_NAMED_AFTER_A_KEY = {"period_start", "period_end", "baseline_year"}
 
 
 def _prereg() -> dict[str, Any]:
@@ -49,6 +51,15 @@ def test_project_vars_named_after_a_prereg_key_hold_its_value() -> None:
         for key, value in table.items():
             registered.setdefault(key, []).append(value)
     for name, value in _project_vars().items():
-        if name in config.dbt_vars("demo") or name not in registered:
+        if name in config.dbt_vars("demo") or name in NOT_NAMED_AFTER_A_KEY:
             continue
+        assert name in registered, f"{name} has no key in prereg.toml"
         assert value in registered[name], name
+
+
+def test_period_and_baseline_vars_are_the_registered_ones() -> None:
+    project = _project_vars()
+    years = (config.STUDY_YEARS[0], config.STUDY_YEARS[-1])
+    assert project["period_start"] == f"{years[0]}-01-01"
+    assert project["period_end"] == f"{years[1]}-12-31"
+    assert project["baseline_year"] == _prereg()["baseline"]["year"]

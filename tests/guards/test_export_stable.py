@@ -6,7 +6,6 @@ tree and its database are only read.
 
 from __future__ import annotations
 
-import importlib.util
 import os
 import shutil
 import subprocess
@@ -46,8 +45,6 @@ def _copy(target: Path) -> None:
 
 
 def test_two_demo_exports_are_identical(tmp_path: Path) -> None:
-    if importlib.util.find_spec("headwind.export") is None:
-        pytest.skip("headwind.export does not exist yet")
     demo = config.paths("demo")
     if not demo.database.exists() or not list(demo.site_data.glob("*.json")):
         pytest.skip("the demo tier is not built and exported (run headwind demo)")
