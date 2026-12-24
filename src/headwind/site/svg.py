@@ -183,6 +183,7 @@ class Canvas:
         self.height = height
         self.parts: list[str] = []
         self.texts: list[tuple[Box, str]] = []
+        self.leaders: list[Box] = []
 
     def raw(self, markup: str) -> None:
         self.parts.append(markup)
@@ -281,11 +282,16 @@ class Canvas:
             self.line(scale(tick), top, scale(tick), bottom, kind)
         self.tick_labels(scale, bottom + 16, count)
 
-    def tick_labels(self, scale: Linear, y: float, count: int) -> None:
-        """Tick labels centred under their ticks, leaving out what has no room."""
+    def tick_labels(
+        self, scale: Linear, y: float, count: int, *, flip: bool = False
+    ) -> None:
+        """Tick labels centred under their ticks, leaving out what has no room.
+
+        ``flip`` prints the value with its sign turned, for a reversed axis.
+        """
         last = -math.inf
         for tick in scale.ticks(count):
-            label = tick_label(tick)
+            label = tick_label(-tick if flip and tick else tick)
             box = text_box(scale(tick), y, label, MIN_FONT, "middle", False)
             if box.x0 > last + 4 and self.fits(box):
                 self.text(scale(tick), y, label, anchor="middle", soft=True)
@@ -298,14 +304,17 @@ class Canvas:
         text: str,
         obstacles: Sequence[Box],
         *,
+        dots: Sequence[Box] = (),
         bold: bool = False,
     ) -> bool:
         """Put a label beside a point, clear of every obstacle and text.
 
         Tries the corners of the point first, so a label clears the point's own
         horizontal interval, then the sides, then wider rings joined to the point
-        by a leader line. Returns False when no free place exists: the point then
-        stays unlabelled and the reader finds it in the data table.
+        by a leader line. A leader keeps clear of every text and of the other
+        ``dots``, and later labels keep clear of it. Returns False when no free
+        place exists: the point then stays unlabelled and the reader finds it in
+        the data table.
         """
         half = 0.28 * MIN_FONT
         for distance in (10.5, 18.0, 30.0, 44.0, 60.0):
@@ -315,18 +324,33 @@ class Canvas:
                 anchor = "start" if dx > 0.1 else "end" if dx < -0.1 else "middle"
                 tx, ty = x + dx * distance, y + dy * (distance + half) + half
                 box = text_box(tx, ty, text, MIN_FONT, anchor, bold)
-                taken = [*obstacles, *(other for other, _ in self.texts)]
-                if self.fits(box) and not any(box.overlaps(o) for o in taken):
-                    if distance > 12:
-                        self.line(
-                            x + dx * 7,
-                            y + dy * 7,
-                            x + dx * (distance - 2),
-                            y + dy * (distance - 2),
-                            "l",
-                        )
-                    self.text(tx, ty, text, anchor=anchor, bold=bold)
-                    return True
+                texts = [other for other, _ in self.texts]
+                taken = [*obstacles, *texts, *self.leaders]
+                if not self.fits(box) or any(box.overlaps(o) for o in taken):
+                    continue
+                if distance > 12:
+                    ends = (7.0, distance - 2)
+                    leader = [
+                        Box(px - 1, py - 1, px + 1, py + 1)
+                        for step in range(13)
+                        for reach in (ends[0] + (ends[1] - ends[0]) * step / 12,)
+                        for px, py in ((x + dx * reach, y + dy * reach),)
+                    ]
+                    others = [
+                        d for d in dots if not (d.x0 < x < d.x1 and d.y0 < y < d.y1)
+                    ]
+                    if any(b.overlaps(o) for b in leader for o in [*texts, *others]):
+                        continue
+                    self.leaders += leader
+                    self.line(
+                        x + dx * ends[0],
+                        y + dy * ends[0],
+                        x + dx * ends[1],
+                        y + dy * ends[1],
+                        "l",
+                    )
+                self.text(tx, ty, text, anchor=anchor, bold=bold)
+                return True
         return False
 
     def render(self, name: str, title: str, desc: str, kind: str) -> str:

@@ -1,7 +1,7 @@
 {% macro data_table(t) %}
 <div class="scroll" tabindex="0" role="region" aria-label="{{ t.caption }}">
 <table>
-<caption>{{ t.caption }}</caption>
+<caption><span>{{ t.caption }}</span></caption>
 <thead><tr>{% for h in t.head %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead>
 <tbody>
 {% for row in t.rows %}
