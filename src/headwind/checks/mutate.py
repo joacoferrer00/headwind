@@ -9,7 +9,7 @@ tests, which have to fail. A broken build or an errored test does not count.
 The copies run on this interpreter. ``PYTHONPATH`` and ``HEADWIND_ROOT`` point
 them at their own code and data.
 
-The demo data must exist first: ``headwind synth --seed 7``.
+It runs from a fresh clone: without demo data the copy writes its own.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from headwind import config
+from headwind import cli, config
 
 TIER: Final = "demo"
 UNKNOWN_MUTATION: Final = 2
@@ -249,9 +249,9 @@ def _dbt(copy: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def _dbt_statuses(copy: Path) -> dict[str, str]:
+def _dbt_statuses(copy: Path, target: str = "target") -> dict[str, str]:
     """Status of every data test of the last dbt invocation, by test name."""
-    path = copy / config.DBT_PROJECT_DIR / "target" / "run_results.json"
+    path = copy / config.DBT_PROJECT_DIR / target / "run_results.json"
     if not path.exists():
         return {}
     results = json.loads(path.read_text(encoding="utf-8"))["results"]
@@ -283,19 +283,25 @@ def _outcome(copy: Path, test: str) -> str:
 
 
 def prepare_base(base: Path, mutations: tuple[Mutation, ...]) -> None:
-    """Copy, ingest and build once. Every expected test must pass here."""
+    """Copy, ingest and build once. Every expected test must pass here.
+
+    A fresh clone has neither demo data nor dbt packages: the copy writes the
+    synthetic world itself, and its build installs the packages.
+    """
     copy_tree(config.root(), base)
     probe = _run(base, "headwind.checks.mutate")
     _require(probe, "import of the copied package")
     imported = Path(probe.stdout.strip()).resolve()
     if not imported.is_relative_to(base.resolve()):
         raise MutationError(f"the copy would run the code of {imported}")
+    if not (base / config.paths(TIER).raw_flights.relative_to(config.root())).is_dir():
+        _require(_run(base, "headwind.cli", "synth"), "synth")
     for stage in ("ingest", "build"):
         _require(
             _run(base, "headwind.cli", stage, "--tier", TIER),
             f"unpatched {stage}",
         )
-    built = _dbt_statuses(base)
+    built = _dbt_statuses(base, cli.dbt_target_path(TIER))
     for test in (test for mutation in mutations for test in mutation.tests):
         status = _outcome(base, test) if "::" in test else built.get(test, "missing")
         if status != "pass":
@@ -345,10 +351,6 @@ def run(only: str | None) -> int:
         known = ", ".join(mutation.id for mutation in MUTATIONS)
         print(f"unknown mutation {only!r}; choose from {known}")
         return UNKNOWN_MUTATION
-    if not config.paths(TIER).raw_flights.is_dir():
-        print("mutate: no demo data, run `headwind synth --seed 7` first")
-        return 1
-
     results: list[tuple[Mutation, bool]] = []
     errors: list[str] = []
     with tempfile.TemporaryDirectory(prefix="hw-", ignore_cleanup_errors=True) as top:

@@ -29,6 +29,7 @@ import platform
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ElementTree
 from collections.abc import Callable, Sequence
 from importlib import metadata
 from pathlib import Path
@@ -164,9 +165,26 @@ def _dbt(arguments: Sequence[str]) -> int:
     return subprocess.run(command, cwd=config.root(), check=False).returncode
 
 
-def _dbt_counts() -> dict[str, int]:
-    """Node and test counts of the latest dbt invocation, from its run results."""
-    path = config.root() / config.DBT_PROJECT_DIR / "target" / "run_results.json"
+def dbt_target_path(tier: str) -> str:
+    """dbt artifacts of a tier, relative to the project.
+
+    One folder per tier, so a run of another tier never replaces the run
+    results that a receipt is counted from.
+    """
+    return f"target/{tier}"
+
+
+def _run_results(tier: str) -> Path:
+    project = config.root() / config.DBT_PROJECT_DIR
+    return project / dbt_target_path(tier) / "run_results.json"
+
+
+def _dbt_counts(path: Path) -> dict[str, int]:
+    """Node and test counts of one dbt invocation, from its run results.
+
+    A ``no-op`` node (the exposure) has nothing to run: it is not counted, and
+    in particular it is not a skip.
+    """
     counts = {
         "pass": 0,
         "warn": 0,
@@ -175,10 +193,10 @@ def _dbt_counts() -> dict[str, int]:
         "data_tests": 0,
         "unit_tests": 0,
     }
-    if not path.exists():
-        return counts
     for result in json.loads(path.read_text(encoding="utf-8"))["results"]:
         status = str(result["status"])
+        if status == "no-op":
+            continue
         if status in ("pass", "success"):
             counts["pass"] += 1
         elif status == "warn":
@@ -193,6 +211,38 @@ def _dbt_counts() -> dict[str, int]:
         elif unique_id.startswith("unit_test."):
             counts["unit_tests"] += 1
     return counts
+
+
+# Layer of the receipt -> flights per year, read from the built database.
+LAYER_ROWS_SQL: dict[str, str] = {
+    "bronze": (
+        "select substr(year_month, 1, 4), sum(file_rows) "
+        "from main.int_flights_monthly_profile group by 1 order by 1"
+    ),
+    "scoped": (
+        "select year(arrival_date), count(*) "
+        "from main.int_flights_scoped group by 1 order by 1"
+    ),
+    "analysed": (
+        "select substr(year_month, 1, 4), count(*) from main.mart_flights_at_hub "
+        "where hub_role = 'arrival' and hub_airport_role = 'study' "
+        "group by 1 order by 1"
+    ),
+}
+
+
+def _layer_rows(tier: str) -> dict[str, dict[str, int]]:
+    connection = config.connect(tier, read_only=True)
+    try:
+        return {
+            layer: {
+                str(year): int(count)
+                for year, count in connection.execute(sql).fetchall()
+            }
+            for layer, sql in LAYER_ROWS_SQL.items()
+        }
+    finally:
+        connection.close()
 
 
 def _build(tier: str, select: str | None = None) -> int:
@@ -214,8 +264,19 @@ def _build(tier: str, select: str | None = None) -> int:
         arguments += ["--exclude", "tag:flights"]
     if select:
         arguments += ["--select", select]
+    arguments += ["--target-path", dbt_target_path(tier)]
+    results = _run_results(tier)
+    results.unlink(missing_ok=True)
     code = _dbt(arguments)
-    update_run_receipt(tier, {"dbt": _dbt_counts()})
+    patch: dict[str, Any] = {}
+    # A selection counts only part of the project: the receipt keeps the counts
+    # of the last whole build.
+    if select is None and results.exists():
+        patch["dbt"] = _dbt_counts(results)
+    if code == 0 and tier != "official":
+        patch["rows"] = _layer_rows(tier)
+    if patch:
+        update_run_receipt(tier, patch)
     return code
 
 
@@ -235,9 +296,26 @@ def _site(tier: str) -> int:
     return _call("site", tier=tier)
 
 
-def _pytest(target: str) -> int:
-    command = [sys.executable, "-m", "pytest", target, "-q"]
-    return subprocess.run(command, cwd=config.root(), check=False).returncode
+def _passed_tests(report: Path) -> int:
+    """Passed tests in a JUnit XML report."""
+    suites = ElementTree.parse(report).getroot().iter("testsuite")
+    return sum(
+        int(suite.get("tests", "0"))
+        - sum(int(suite.get(key, "0")) for key in ("failures", "errors", "skipped"))
+        for suite in suites
+    )
+
+
+def _pytest(tier: str, target: str) -> int:
+    """Run the tests under ``target`` and put the passed count in the receipt."""
+    report = config.paths(tier).run_receipt.with_name("pytest.xml")
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.unlink(missing_ok=True)
+    command = [sys.executable, "-m", "pytest", target, "-q", f"--junitxml={report}"]
+    code = subprocess.run(command, cwd=config.root(), check=False).returncode
+    if code == 0:
+        update_run_receipt(tier, {"pytest": {"passed": _passed_tests(report)}})
+    return code
 
 
 def _git(*arguments: str) -> str:
@@ -321,7 +399,7 @@ def _cmd_demo(args: argparse.Namespace) -> int:
             ("analyse", lambda: _analyse(tier, DEMO_BOOTSTRAP_DRAWS)),
             ("export", lambda: _export(tier)),
             ("site", lambda: _site(tier)),
-            ("planted_tests", lambda: _pytest("tests/planted")),
+            ("planted_tests", lambda: _pytest(tier, "tests/planted")),
         ],
     )
 
@@ -349,9 +427,13 @@ def _cmd_full(args: argparse.Namespace) -> int:
             ("analyse", lambda: _analyse(tier)),
             ("export", lambda: _export(tier)),
             ("site", lambda: _site(tier)),
+            ("code_tests", lambda: _pytest(tier, "tests/unit")),
         ],
     )
-    return code or _publish_run_receipt()
+    if code != 0:
+        return code
+    # The page quotes the receipt, so it is rendered again once that exists.
+    return _publish_run_receipt() or _site(tier)
 
 
 def _cmd_synth(args: argparse.Namespace) -> int:
