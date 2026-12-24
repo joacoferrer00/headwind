@@ -55,6 +55,12 @@ def test_readme_limits_and_scale_follow_the_exports() -> None:
     def pooled(band: str, role: str) -> dict[str, Any]:
         return _row("penalty", scope="pooled", band=band, role=role)
 
+    def added(variant: str) -> str:
+        row = _row("sensitivity", test="L", variant=variant)
+        return f"{_number(row['estimate'], 2)} ({_interval(row, 2)})"
+
+    era = "high_after_shock_minus_low"
+    era_month = _row("sensitivity", test="L", variant=f"{era}_cluster_month")
     quiet = pooled("low", "placebo")
     before, after = busy("P", "before_shock"), busy("P", "after_shock")
     split, gap = busy("L", "before_minus_after"), pooled("high", "arrival")
@@ -69,6 +75,11 @@ def test_readme_limits_and_scale_follow_the_exports() -> None:
         f"reads {_number(pooled('high', 'placebo')['estimate'], 2)} in busy months "
         f"and {_number(quiet['estimate'], 2)} ({_interval(quiet, 2)}) in quiet ones",
         f"is {before['estimate']:.1f} before and {after['estimate']:.1f} after",
+        f"the difference is {added(era)}, and {_interval(era_month, 2)} with month",
+        f"{added(f'{era}_thunderstorm')} in thunderstorms and "
+        f"{added(f'{era}_low_visibility')} in low visibility",
+        f"the full difference is {added('difference_net_of_placebo')}",
+        f"net of that test, it is {added(f'{era}_net_of_placebo')}",
         f"differ by {split['estimate']:.1f} ({_interval(split, 1)})",
         f"about {hours['estimate']} aircraft-hours in the air "
         f"(95% CI {hours['ci_lo']} to {hours['ci_hi']})",
