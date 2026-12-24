@@ -19,7 +19,9 @@ is written as null. The headline, the second line, the subhead and the
 operations line are the registered sentences of ``analysis/prereg.toml``,
 chosen by verdict and reason, with every placeholder filled from a value that
 is in a result file. ``TRACE`` names that file, the key and the producer for
-each placeholder.
+each placeholder. ``scope_line`` is the one sentence written here: it states
+what the first figure of the headline covers, from the registered thresholds
+and the classes that were pooled.
 
 Every file is byte-stable for the same inputs: sorted keys, numbers rounded to
 four decimals, no clock, no commit of the working tree.
@@ -155,12 +157,29 @@ TRACE: Final[dict[str, tuple[str, str, str]]] = {
     ),
     "n_arrivals": (
         META,
-        "counts.arrivals_analysed",
-        "flights.sample_counts: arrivals at the study airports in mart_flights_at_hub",
+        "counts.arrivals_compared",
+        "export.arrivals_compared: treated plus control arrivals of the pooled "
+        "rows of penalty.json, summed over the three load bands (cells that "
+        "hold both sides)",
     ),
     "min_effect": (META, "operations_line", "analysis/prereg.toml [operations]"),
     "ac_hours": (META, "operations_line", "analysis/prereg.toml [operations]"),
     "arr_ref": (META, "operations_line", "analysis/prereg.toml [operations]"),
+}
+
+# How the scope line names a weather class: as a condition, and as a noun.
+# ``{visibility}`` is the registered threshold of the primary scheme.
+CLASS_CONDITIONS: Final = {
+    "thunderstorm": "a thunderstorm at the airport",
+    "snow_ice": "moderate or heavy snow or freezing precipitation",
+    "low_visibility": "visibility under {visibility:,} m",
+    "strong_wind": "strong wind",
+}
+CLASS_NOUNS: Final = {
+    "thunderstorm": "thunderstorms",
+    "snow_ice": "snow or ice",
+    "low_visibility": "low visibility",
+    "strong_wind": "strong wind",
 }
 
 # Why an estimate is null, in words.
@@ -264,11 +283,15 @@ def null_reason(block: Mapping[str, Any], min_flights: int) -> str | None:
     """Why the estimate of an analysis block is not published, or None.
 
     A block is published when it could be estimated and both sides hold at
-    least ``min_flights`` flights.
+    least ``min_flights`` flights: the rule of ``flights.enough_flights``,
+    which the analysis applies as ``publishable``. A weighted sum over weather
+    classes carries a stricter flag (every class holds the minimum), and a
+    false flag is honoured here.
     """
     if not block["estimable"]:
         return str(block["reason"] or "no_contributing_cell")
-    if min(block["n_treated"], block["n_control"]) < min_flights:
+    enough = flights.enough_flights(block["n_treated"], block["n_control"], min_flights)
+    if not enough or block.get("publishable") is False:
         return "under_min_flights"
     return None
 
@@ -301,7 +324,9 @@ def penalty(results: Results, prereg: Prereg) -> list[Row]:
     Scopes: ``pooled``, each adverse class, each airport (ICAO code),
     ``l_standardised`` and ``l_class:<class>``. The pooled arrival row of the
     band of P is P itself, with the interval that decides. The placebo is the
-    pooled row with role ``placebo``.
+    pooled row with role ``placebo``: the registered one in the band of P,
+    and the same contrast in the other bands and as high minus low (band
+    ``difference``), which enter no rule.
     """
     minimum = int(prereg["inference"]["min_flights_published"])
     p_band = str(prereg["p"]["band"])
@@ -331,6 +356,8 @@ def penalty(results: Results, prereg: Prereg) -> list[Row]:
         block = results["p"] if key == ("pooled", p_band, "arrival") else gap
         rows.append(row(*key, block))
     rows.append(row("pooled", p_band, "placebo", results["placebo"]))
+    for band, found in results["placebo_bands"].items():
+        rows.append(row("pooled", band, "placebo", found))
     for airport in results["airports"]:
         rows.append(row(airport["icao"], "high", "arrival", airport["penalty"]))
     standardised = results["l"]
@@ -358,6 +385,9 @@ def sensitivity(results: Results, prereg: Prereg) -> list[Row]:
     and the largest estimate over the runs that leave one study airport out,
     ``estimate`` is the estimate of the primary specification that the range
     surrounds, and the two counts are the smallest among the runs.
+    ``registered`` is false on a version added after the first full run
+    (``docs/deviations.md``). On the two cluster versions ``treated_weeks``
+    counts treated clusters.
     """
     minimum = int(prereg["inference"]["min_flights_published"])
     primary = {
@@ -368,6 +398,7 @@ def sensitivity(results: Results, prereg: Prereg) -> list[Row]:
     rows = []
     for variant in results["variants"]:
         head = {key: variant[key] for key in ("variant", "label", "role", "test")}
+        head["registered"] = bool(variant.get("registered", True))
         if "by_airport" in variant:
             runs = variant["by_airport"]
             shown = bool(variant["estimable"]) and all(
@@ -406,7 +437,11 @@ def hubs(results: Results, airports: Sequence[Row], prereg: Prereg) -> dict[str,
     ``penalty_*`` is the pooled gap of the airport in high-load months (H),
     ``air_day_*`` the same gap on the airport-day exposure (the ledger).
     ``reliability`` is the share of the spread between the study airports that
-    is signal.
+    is signal. ``penalty_standardised_*`` is the same gap with every airport
+    on one mix of weather classes (the weights of L), and ``standardised``
+    says how the ranking fares under it: the airports with both gaps, the
+    reliability of the standardised one and the rank correlation between the
+    two.
     """
     minimum = int(prereg["inference"]["min_flights_published"])
     analysed = {row["icao"]: row for row in results["airports"]}
@@ -416,6 +451,7 @@ def hubs(results: Results, airports: Sequence[Row], prereg: Prereg) -> dict[str,
         found = analysed[airport["icao"]]
         gap, day = found["penalty"], found["air_day"]
         shown, shown_day = reading(gap, minimum), reading(day, minimum)
+        shown_mix = reading(found["penalty_standardised"], minimum)
         reasons = {
             name: _reason_text(null_reason(block, minimum), minimum)
             for name, block in (("penalty", gap), ("air_day", day))
@@ -438,6 +474,9 @@ def hubs(results: Results, airports: Sequence[Row], prereg: Prereg) -> dict[str,
                 "penalty_shrunk": _number(found["penalty_shrunk"])
                 if shown["estimate"] is not None
                 else None,
+                "penalty_standardised_estimate": shown_mix["estimate"],
+                "penalty_standardised_ci_lo": shown_mix["ci_lo"],
+                "penalty_standardised_ci_hi": shown_mix["ci_hi"],
                 "air_day_estimate": shown_day["estimate"],
                 "air_day_ci_lo": shown_day["ci_lo"],
                 "air_day_ci_hi": shown_day["ci_hi"],
@@ -445,7 +484,17 @@ def hubs(results: Results, airports: Sequence[Row], prereg: Prereg) -> dict[str,
                 "reason": "; ".join(texts) or None,
             }
         )
-    return {"airports": rows, "reliability": _number(results["h"]["reliability"])}
+    mix = results["h"]["standardised"]
+    return {
+        "airports": rows,
+        "reliability": _number(results["h"]["reliability"]),
+        "standardised": {
+            "weights": {name: _number(share) for name, share in mix["weights"].items()},
+            "n_airports": _count(mix["n_airports"]),
+            "reliability": _number(mix["reliability"]),
+            "rank_correlation": _number(mix["rank_correlation"]),
+        },
+    }
 
 
 def original_question(results: Results) -> dict[str, list[Row]]:
@@ -457,6 +506,7 @@ def original_question(results: Results) -> dict[str, list[Row]]:
             "x": _number(point["x"]),
             "x_se": _number(point["x_se"]),
             "x_shrunk": _number(point["x_shrunk"]),
+            "x_standardised": _number(point["x_standardised"]),
             "n_treated": _count(point["n_treated"]),
             "y": _number(point["y"]),
         }
@@ -488,6 +538,67 @@ def minutes(value: float | None) -> str:
 
 def percent(value: float | None) -> str:
     return UNKNOWN if value is None else f"{value * 100:.0f}"
+
+
+def _listed(items: Sequence[str], last: str) -> str:
+    if len(items) < 2:
+        return "".join(items)
+    return f"{', '.join(items[:-1])} {last} {items[-1]}"
+
+
+def scope_line(results: Results, prereg: Prereg) -> str:
+    """What the first figure of the headline covers, in one or two sentences.
+
+    The registered headline says "bad weather" and "a busy European hub". This
+    line names the months (the band of P and its threshold), the kinds of
+    weather that were pooled and the kinds that were not. It holds thresholds
+    and class names only, never an estimate.
+    """
+    band = str(prereg["p"]["band"])
+    load, year = prereg["load"], int(prereg["baseline"]["year"])
+    months = {
+        "high": f"at least {load['high']:.0%}",
+        "low": f"under {load['low']:.0%}",
+        "mid": f"between {load['low']:.0%} and {load['high']:.0%}",
+    }[band]
+    visibility = int(prereg["weather"]["primary"]["low_visibility_below_m"])
+    pooled = list(results["eligible_classes"])
+    apart = [
+        name for name in prereg["weather"]["adverse_classes"] if name not in pooled
+    ]
+    first = (
+        f"The first figure covers months in which the airport handled {months} of "
+        f"the traffic of the same month of {year}."
+    )
+    if not pooled:
+        return first
+    conditions = [
+        CLASS_CONDITIONS[name].format(visibility=visibility) for name in pooled
+    ]
+    second = f"Bad weather means {_listed(conditions, 'or')}."
+    if apart:
+        nouns = [CLASS_NOUNS[name] for name in apart]
+        verb = "is" if len(nouns) == 1 else "are"
+        second = (
+            f"{second[:-1]}; {_listed(nouns, 'and')} {verb} reported apart, and "
+            "rain and other marginal hours are on neither side."
+        )
+    return f"{first} {second}"
+
+
+def arrivals_compared(penalty_rows: Sequence[Row]) -> int:
+    """Arrivals that enter the pooled comparison in any load band.
+
+    Treated plus control arrivals of the pooled arrival rows, which count the
+    cells that hold both sides. A cell lies in one airport-month and so in one
+    band: the three bands add up without counting an arrival twice.
+    """
+    return sum(
+        row["n_treated"] + row["n_control"]
+        for row in penalty_rows
+        if (row["scope"], row["role"]) == ("pooled", "arrival")
+        and row["band"] in flights.BANDS
+    )
 
 
 def headline_template(prereg: Prereg, verdict: Mapping[str, Any]) -> str:
@@ -576,7 +687,8 @@ def placeholder_values(
                 if row["role"] == "study" and value is not None and value > 1.0
             )
         ),
-        "n_arrivals": f"{counts['arrivals_analysed']:,}",
+        # The same function fills meta.json counts.arrivals_compared.
+        "n_arrivals": f"{arrivals_compared(penalty_rows):,}",
         "min_effect": f"{operations['min_effect']:g}",
         "ac_hours": f"{operations['ac_hours']:g}",
         "arr_ref": f"{operations['arr_ref']:,}",
@@ -614,10 +726,15 @@ def build(
         "source_rows": _count(flight_rows["source_rows"]),
         "scoped_flights": _count(flight_rows["scoped_flights"]),
         "arrivals_analysed": _count(results["counts"]["arrivals"]),
+        "arrivals_compared": arrivals_compared(penalty_rows),
         "cells": _count(results["p"]["n_cells"]),
         "treated_weeks": _count(results["p"]["treated_weeks"]),
     }
-    verdict = {key: results["verdicts"][key] for key in ("p", "p_reason", "l", "q")}
+    verdict = {
+        key: results["verdicts"][key]
+        for key in ("p", "p_reason", "l", "q", "q_direction")
+    }
+    clustering = results["clustering"]
     values = placeholder_values(
         penalty_rows,
         sensitivity_rows,
@@ -635,7 +752,21 @@ def build(
         "second_line": fill(lines["second_line"], values),
         "subhead": fill(lines["subhead"], values),
         "operations_line": fill(lines["operations_line"], values),
+        "scope_line": scope_line(results, prereg),
         "counts": counts,
+        # What the primary design does with every arrival of ``arrivals_analysed``,
+        # by load band: on a side, or left out and counted.
+        "sample_by_band": {
+            band: {name: _count(n) for name, n in sorted(categories.items())}
+            for band, categories in results["counts"]["by_band"].items()
+        },
+        "bootstrap_draws": _count(results["specification"]["bootstrap_draws"]),
+        "clustering": {
+            "cluster": clustering["cluster"],
+            "weeks": _count(clustering["weeks"]),
+            "week_lag1_r": _number(clustering["week_lag1_r"]),
+            "week_lag1_pairs": _count(clustering["week_lag1_pairs"]),
+        },
     }
     return {
         META: meta,
