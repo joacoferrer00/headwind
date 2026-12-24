@@ -1,147 +1,81 @@
 # headwind
 
-**European aviation operational resilience analytics: dbt + BigQuery + weather + the COVID shock as a natural experiment.**
+How many more minutes do flights spend in the air when they land in bad weather at one of Europe's 20 busiest airports, measured against the same route in clear weather that month? And is that gap smaller in months when the airport handled under half of its baseline traffic?
 
-[**Live dashboard**](https://joacoferrer00.github.io/headwind/) · [**dbt docs + lineage**](https://joacoferrer00.github.io/headwind/dbt-docs/)
+The first version of this project asked a second question, kept here with its statistical limits stated: did airports that absorbed weather better before 2020 get their traffic back faster?
 
-[![headwind dashboard](docs/img/dashboard-home.png)](https://joacoferrer00.github.io/headwind/)
+The [analysis plan](docs/analysis-plan.md) fixes the definitions, decision rules and headline sentences. It was tagged `analysis-plan-v1` before results, and later changes are dated in [docs/deviations.md](docs/deviations.md).
 
----
+<!-- FINDING BLOCK: start. Written from the exports of a full run. -->
 
-## The question
+> **Results are not published here yet.** This block will hold the headline and second line of the full run, the main chart and the lines that say which run produced them.
 
-An EU hub is stressed in two ways: **chronic** (bad weather, every week) and **acute**
-(a shock like the COVID-19 demand collapse of 2020). headwind crosses four years of
-European flight data (2019-2022) with hourly weather at the top 20 EU hubs to ask the
-headline question:
+<!-- FINDING BLOCK: end -->
 
-> **Are the hubs that shrug off weather the same ones that absorbed the pandemic shock,
-> or are these two different kinds of resilience?**
+## Three tiers
 
-## The finding
+The flight files may not be redistributed, so each tier states what it can rebuild and from what.
 
-Across the 20 hubs, the correlation between **weather resilience** (how little flight
-duration degrades under snow, wind, fog, and storms) and **shock resilience** (how close
-2022 traffic returned to the 2019 baseline) is **about 0.30**. With 20 points that is
-inconclusive: it is compatible with no relationship and with a moderate one. Read it as
-exploratory. Explore it on the [cross-stress page](https://joacoferrer00.github.io/headwind/cross-stress/).
+| Tier | Data | What it shows | Where it runs |
+|---|---|---|---|
+| demo | Synthetic world from a seed, with known answers planted in it | The pipeline end to end, and that the estimates recover the planted truths | Any clone, and CI |
+| official | The committed EUROCONTROL, METAR and OurAirports files, no flights | Airport selection, traffic recovery, weather validation and ground delay, compared with the committed results | Any clone, and CI |
+| full | The official files plus the OpenSky flight files, downloaded by each user | Every published number | A local machine |
 
-The COVID-19 collapse and recovery is the visible payoff: a system-wide trough in Q2 2020
-and an uneven climb back through 2022.
+## Run it
 
-[![Hub collapse and recovery](docs/img/dashboard-recovery.png)](https://joacoferrer00.github.io/headwind/covid-recovery/)
+Requires [uv](https://docs.astral.sh/uv/). Python and every dependency come from the lock file.
+
+```bash
+uv sync --frozen
+
+# Synthetic data, no download
+uv run headwind demo
+
+# Real data: downloads the flight files from Zenodo when they are absent
+uv run headwind full
+```
+
+`uv run headwind official --check` rebuilds the official tier alone, and `uv run headwind check` runs the local quality gate.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
     subgraph sources [Sources]
-        A[OpenSky flights<br/>Zenodo, 117M rows]
-        B[Open-Meteo<br/>hourly weather]
-        C[OurAirports]
-        D[OpenFlights]
+        flights[OpenSky flight list]
+        traffic[EUROCONTROL traffic and ATFM delay]
+        metar[METAR observations]
+        airports[OurAirports]
     end
-    subgraph gcs [GCS raw]
-        E[Parquet partitions]
-    end
-    subgraph bq [BigQuery]
-        F[headwind_raw]
-        subgraph dbt [dbt models]
-            G[staging] --> H[dims + intermediate]
-            H --> I[marts]
-        end
-    end
-    subgraph pages [GitHub Pages]
-        J[Evidence dashboard]
-        K[dbt docs + lineage]
-    end
-    A & B & C & D --> E --> F --> G
-    I --> J
-    dbt --> K
+    flights --> ingest[Ingest: checksums, typed reads]
+    traffic --> ingest
+    metar --> ingest
+    airports --> ingest
+    synth[Synthetic generator] -.demo tier.-> ingest
+    ingest --> bronze[(Parquet)]
+    bronze --> dbt[dbt on DuckDB: staging, intermediate, marts]
+    dbt --> analysis[Estimates and verdicts in numpy]
+    analysis --> export[Result files in JSON]
+    export --> site[Static site]
 ```
 
-Python ingestion lands raw Parquet in GCS and loads it to BigQuery. dbt transforms raw to
-tested marts. While the project was active, GitHub Actions rebuilt and tested the pipeline on
-every PR and published the docs and dashboard to GitHub Pages. Auth to BigQuery is Workload Identity
-Federation (no long-lived service-account key).
+Everything runs on one machine: no warehouse, no hosted service, no account.
 
-## Status
+## Sources and licences
 
-Finished in June 2026. The Google Cloud project is switched off to avoid cost, so `dbt build`, CI and
-the Pages build no longer run. The published dashboard and dbt docs are static and stay online, and
-`dbt parse` works offline.
+| Source | Used for | Terms |
+|---|---|---|
+| [OpenSky Network flight list](https://doi.org/10.5281/zenodo.7923702) | Tracked time within routes, capture audit | Non-profit research and education, no redistribution: no rows in this repository |
+| [EUROCONTROL Aviation Intelligence Portal](https://ansperformance.eu/data/) | Traffic levels, airport selection, ground delay | Non-commercial use with the source named |
+| [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/request/download.phtml) | Weather reports per airport | Public domain |
+| [OurAirports](https://ourairports.com/data/) | Airport names, codes and elevation | Public domain |
 
-## Known limitations
+Full terms and citations are in [DATA_LICENSES.md](DATA_LICENSES.md). The code is under the [MIT licence](LICENSE); the data keeps the terms of each publisher.
 
-- **Weather impact uses average flight duration.** The mix of routes changes with season and weather,
-  so averages compare different flights. A fairer test compares the same route in the same month.
-- **`mart_route_risk`** splits days by hourly weather event before averaging, so short bad-weather
-  spells look like lost flights. Its ranking needs a rebuild.
-- **`mart_airline_performance`**: the hub concentration ratio is always 1, because its input is already
-  filtered to hub flights. Ignore that column.
+## Read more
 
-## The dbt project
-
-Five layers, materialized in BigQuery and partitioned + clustered for cost:
-
-- **staging** (5 models) cleans each source. `stg_opensky__flights` is the heavy one:
-  117M rows, deduplicated, with millisecond timestamps and `callsign[:3]` as the airline.
-- **dimensions** (6): airport (hub-flagged), airline, aircraft, date spine, weather event,
-  pandemic phase.
-- **intermediate** (2): `int_flights_with_weather` (13M hub-touching flights joined to
-  hourly weather at origin and destination, the technical centerpiece) and
-  `int_traffic_baselines` (the 2019 denominator for recovery).
-- **marts** (4): hub resilience, hub recovery, route risk, airline performance.
-
-**120 data tests** cover keys, referential integrity, enums, business rules (no landing
-before takeoff, every hub has a 2019 baseline, weather joined within a day of the flight),
-and dbt-expectations ranges. 117 pass, 3 warn by design, 0 errors.
-
-## Data and the coverage caveat
-
-| Source | Use |
-|--------|-----|
-| [OpenSky COVID-19 Flight Dataset](https://doi.org/10.5281/zenodo.3931948) (CC-BY) | flights |
-| [Open-Meteo Historical Weather](https://open-meteo.com/en/docs/historical-weather-api) | weather |
-| [OurAirports](https://ourairports.com/data/) | airport reference |
-| [OpenFlights](https://openflights.org/data.html) | airline reference |
-
-**Coverage caveat (the biggest data-quality fact):** OpenSky cannot always resolve a
-flight's endpoints, so `origin` / `destination` are frequently null. A hub's traffic counts
-only flights where it is the non-null origin or destination; flights null on the relevant
-side are dropped. Airline is derived from the callsign prefix, and about 60% of observed
-prefixes do not resolve to a known carrier. These are surfaced as warn-level tests, not
-hidden.
-
-## CI/CD (while the cloud project was active)
-
-- **`ci.yml`** (on PR + dispatch): sqlfluff, `dbt deps`, `dbt build` + `dbt test` against a
-  dedicated `dbt_ci` dataset, authenticated via Workload Identity Federation.
-- **`pages.yml`** (on push to main): builds the Evidence dashboard and dbt docs and deploys
-  both to GitHub Pages.
-
-## Running locally
-
-```bash
-# Python env + dbt (BigQuery auth via gcloud ADC)
-python -m venv .venv && . .venv/Scripts/activate
-pip install -r requirements.txt
-gcloud auth application-default login
-
-cd headwind_dbt && dbt build      # build + test the pipeline
-
-# Dashboard
-cd ../evidence && npm install && npm run dev
-```
-
-Conventions for SQL and Python are in [CONVENTIONS.md](CONVENTIONS.md); full architecture
-in [PIPELINE.md](PIPELINE.md); scope and the dimensional model in [PLANNING.md](PLANNING.md).
-
-## Future work
-
-- dbt **semantic layer** for the core metrics.
-- **OWID COVID stringency** as a weighting source, to replace "2020 = one block" with how
-  hard each country actually locked down.
-- **SCD Type 2** on `dim_airport`.
-- A live extension reading OpenSky's **Trino** endpoint for current flights, beyond the
-  frozen 2019-2022 window.
+- [docs/METHODOLOGY.md](docs/METHODOLOGY.md): how the estimate is computed.
+- [docs/DATA.md](docs/DATA.md): source facts the code depends on.
+- [docs/adr/](docs/adr/): one record per design decision.
+- [CONVENTIONS.md](CONVENTIONS.md): SQL and Python conventions.
