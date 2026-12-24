@@ -1,16 +1,12 @@
-{%- set classes = [
-    'thunderstorm', 'snow_ice', 'low_visibility', 'strong_wind', 'marginal', 'benign', 'unknown'
-] -%}
-{%- set adverse_classes = classes[:4] -%}
+{%- set classes = var('class_order') -%}
+{%- set adverse_classes = var('adverse_classes') -%}
 
 with hourly as (
     select
         *,
         hour(hour_utc_at) between {{ var('window_first_hour_utc') }}
         and {{ var('window_last_hour_utc') }} as is_window_hour,
-        class_primary in (
-            'thunderstorm', 'snow_ice', 'low_visibility', 'strong_wind'
-        ) as is_adverse_hour
+        class_primary in ({{ quoted_list(adverse_classes) }}) as is_adverse_hour
     from {{ ref('int_weather_hourly') }}
 ),
 

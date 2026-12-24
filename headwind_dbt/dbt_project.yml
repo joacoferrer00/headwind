@@ -46,7 +46,9 @@ vars:
     low: 0.50
     baseline_year_band: high
 
-  # [weather]
+  # [weather]. class_order is worst first; the first four are the adverse classes.
+  class_order: [thunderstorm, snow_ice, low_visibility, strong_wind, marginal, benign, unknown]
+  adverse_classes: [thunderstorm, snow_ice, low_visibility, strong_wind]
   visibility_metres_per_mile: 1609.344
   visibility_round_to_m: 50
   max_unknown_share_airport_year: 0.10

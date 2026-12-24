@@ -26,7 +26,7 @@ models:
       - dbt_utils.expression_is_true:
           name: mart_weather_coverage_flag_follows_unknown_share
           arguments:
-            expression: "in_weather_analysis = (share_unknown <= 0.10)"
+            expression: "in_weather_analysis = (share_unknown <= {{ var('max_unknown_share_airport_year') }})"
     columns:
       - name: icao
         description: Airport ICAO code.

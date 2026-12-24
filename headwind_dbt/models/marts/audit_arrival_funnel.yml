@@ -10,31 +10,42 @@ models:
       benign, or other (marginal or unknown). Diversions and split tracks leave at the self-loop and
       origin steps, so the group columns show whether bad-weather arrivals are lost more often. The
       last step, summed over the three groups, equals the arrival rows of `mart_flights_at_hub`.
+    config:
+      contract:
+        enforced: true
     data_tests:
       - exact_row_count:
           name: audit_arrival_funnel_spine_is_complete
           arguments:
-            expected: "({{ var('n_study') }} + {{ var('n_reserve') }}) * 4 * 3 * 6"
+            expected: "({{ var('n_study') }} + {{ var('n_reserve') }}) * (date_diff('year', date '{{ var('period_start') }}', date '{{ var('period_end') }}') + 1) * 3 * 6"
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns: [icao, year, exposure_group, step]
     columns:
       - name: icao
         description: Arrival airport ICAO code.
-        data_tests:
-          - not_null
+        data_type: varchar
+        constraints:
+          - type: not_null
       - name: year
         description: Year of the UTC date of last contact.
-        data_tests:
-          - not_null
+        data_type: integer
+        constraints:
+          - type: not_null
       - name: exposure_group
         description: adverse, benign or other.
+        data_type: varchar
+        constraints:
+          - type: not_null
         data_tests:
           - accepted_values:
               arguments:
                 values: ["adverse", "benign", "other"]
       - name: step
         description: Position of the step in the funnel, 1 to 6.
+        data_type: integer
+        constraints:
+          - type: not_null
         data_tests:
           - accepted_values:
               arguments:
@@ -44,9 +55,11 @@ models:
         description: >
           scoped_arrivals, not_self_loop, origin_resolved, complete_track, duration_in_bounds or
           weather_known.
-        data_tests:
-          - not_null
+        data_type: varchar
+        constraints:
+          - type: not_null
       - name: n_flights
         description: Arrivals that pass this step and every step before it.
-        data_tests:
-          - not_null
+        data_type: bigint
+        constraints:
+          - type: not_null

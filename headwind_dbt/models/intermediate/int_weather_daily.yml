@@ -13,7 +13,7 @@ models:
       - exact_row_count:
           name: int_weather_daily_spine_is_complete
           arguments:
-            expected: "({{ var('n_study') }} + {{ var('n_reserve') }}) * 1461"
+            expected: "({{ var('n_study') }} + {{ var('n_reserve') }}) * (date_diff('day', date '{{ var('period_start') }}', date '{{ var('period_end') }}') + 1)"
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns: [icao, weather_date]

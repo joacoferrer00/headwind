@@ -2,8 +2,8 @@
 
 # Headwind
 
-Extra time in the air for flights that land in bad weather at Europe's busiest airports, 2019 to
-2022, and how that gap moves with traffic load.
+Extra time in the air for flights that land in bad weather at the busiest airports of the EU,
+EFTA and the UK, 2019 to 2022, and how that gap moves with traffic load.
 
 ## Sources
 
@@ -34,8 +34,8 @@ The same project builds three databases, chosen by the dbt target.
   here.
 - **Intermediate** (`int_`): the airport selection rule, the weather class of every airport-hour and
   airport-day, and the flight list reduced to the selected airports, deduplicated and flagged.
-- **Marts** (`dim_`, `mart_`, `audit_`): the tables that the analysis and the page read. Six of
-  them enforce a contract.
+- **Marts** (`dim_`, `mart_`, `audit_`): the tables that the analysis and the page read. Every
+  one enforces a contract.
 
 ## Rules that every model follows
 

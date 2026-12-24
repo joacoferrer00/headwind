@@ -1,6 +1,4 @@
-{%- set classes = [
-    'thunderstorm', 'snow_ice', 'low_visibility', 'strong_wind', 'marginal', 'benign', 'unknown'
-] -%}
+{%- set classes = var('class_order') -%}
 
 with hourly as (
     select * from {{ ref('int_weather_hourly') }}

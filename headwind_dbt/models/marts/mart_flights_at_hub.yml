@@ -29,7 +29,7 @@ models:
       - dbt_utils.expression_is_true:
           name: mart_flights_at_hub_winsorised_within_raw_range
           arguments:
-            expression: "tracked_minutes_wins between 15 and 960"
+            expression: "tracked_minutes_wins between {{ var('duration_min_minutes') }} and {{ var('duration_max_hours') }} * 60"
     columns:
       - name: flight_id
         description: md5 key of the deduplicated flight. Join key only, never exported.
@@ -113,8 +113,8 @@ models:
           - dbt_utils.accepted_range:
               name: mart_flights_at_hub_tracked_minutes_within_bounds
               arguments:
-                min_value: 15
-                max_value: 960
+                min_value: "{{ var('duration_min_minutes') }}"
+                max_value: "{{ var('duration_max_hours') }} * 60"
       - name: tracked_minutes_wins
         description: >
           Tracked minutes clipped to the 1st and 99th percentile of the directed route, over the

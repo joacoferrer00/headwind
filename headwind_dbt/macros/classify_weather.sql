@@ -41,12 +41,17 @@
 {#- Position of a class in the registered order: 1 is the worst, 7 is unknown. -#}
 {% macro weather_severity(class_column) -%}
     list_position(
-        [
-            'thunderstorm', 'snow_ice', 'low_visibility', 'strong_wind',
-            'marginal', 'benign', 'unknown'
-        ],
+        [{{ quoted_list(var('class_order')) }}],
         {{ class_column }}
     )
+{%- endmacro %}
+
+
+{#- A list of names as quoted SQL literals: 'a', 'b'. -#}
+{% macro quoted_list(names) -%}
+    {%- for name in names -%}
+        '{{ name }}'{% if not loop.last %}, {% endif %}
+    {%- endfor -%}
 {%- endmacro %}
 
 

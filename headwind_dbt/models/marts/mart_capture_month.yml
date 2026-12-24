@@ -15,7 +15,7 @@ models:
       - exact_row_count:
           name: mart_capture_month_spine_is_complete
           arguments:
-            expected: "({{ var('n_study') }} + {{ var('n_reserve') }}) * 48"
+            expected: "({{ var('n_study') }} + {{ var('n_reserve') }}) * (date_diff('month', date '{{ var('period_start') }}', date '{{ var('period_end') }}') + 1)"
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns: [icao, month_start]

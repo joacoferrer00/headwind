@@ -46,11 +46,7 @@ grouped as (
         icao,
         year,
         case
-            when
-                exposure_primary in (
-                    'thunderstorm', 'snow_ice', 'low_visibility', 'strong_wind'
-                )
-                then 'adverse'
+            when exposure_primary in ({{ quoted_list(var('adverse_classes')) }}) then 'adverse'
             when exposure_primary = 'benign' then 'benign'
             else 'other'
         end as exposure_group,

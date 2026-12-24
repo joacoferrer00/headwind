@@ -99,7 +99,8 @@ final as (
         end as capture_ratio,
         baseline.opensky_movements as opensky_movements_2019,
         case
-            when joined.year != 2019 and baseline.opensky_movements > 0
+            when
+                joined.year != {{ var('baseline_year') }} and baseline.opensky_movements > 0
                 then joined.opensky_movements / baseline.opensky_movements
         end as ratio_opensky_raw
     from joined
@@ -107,7 +108,7 @@ final as (
         on
             joined.icao = baseline.icao
             and joined.month_num = baseline.month_num
-            and baseline.year = 2019
+            and baseline.year = {{ var('baseline_year') }}
 )
 
 select * from final
