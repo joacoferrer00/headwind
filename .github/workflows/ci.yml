@@ -2,7 +2,10 @@ name: ci
 
 on:
   push:
+    # A push to main runs these jobs through pages.yml, before the deploy.
+    branches-ignore: [main]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read

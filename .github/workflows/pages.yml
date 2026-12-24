@@ -18,7 +18,14 @@ env:
   UV_FROZEN: "true"
 
 jobs:
+  # Every job of ci.yml has to pass before anything is built or deployed.
+  checks:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
   build:
+    needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
