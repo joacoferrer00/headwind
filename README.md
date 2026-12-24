@@ -1,8 +1,12 @@
 # headwind
 
+[![Checks and site](https://github.com/joacoferrer00/headwind/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/joacoferrer00/headwind/actions/workflows/pages.yml)
+
 Extra minutes in the air for flights landing in bad weather at 20 of Europe's busiest airports, 2019 to 2022. Built on one machine with DuckDB, dbt and a static site.
 
 By Joaquin Ferrer ([github.com/joacoferrer00](https://github.com/joacoferrer00)).
+
+This is a rebuild. The first version asked whether airports that handle bad weather well also recovered better after 2020: 20 airports carry little power to answer that, and its weather score mostly followed the length of the flights. This version asks a question the same data can answer, on corrected sources ([ADR 0006](docs/adr/0006-question-and-estimator.md), [what changed](#what-changed-from-the-first-version)).
 
 ## The question
 
@@ -23,20 +27,36 @@ The [analysis plan](docs/analysis-plan.md) fixes the definitions, decision rules
 
 In 2022 the 20 airports stood at 62% to 92% of their pre-shock baseline by official counts. Raw crowdsourced counts would have put 7 of them above their 2019 level. <!-- site/data/meta.json: second_line -->
 
-1. **The busy-month gap holds under every registered alternative.** 2.8 minutes (95% CI 2.4 to 3.3), from 45,980 bad-weather and 516,968 clear-weather arrivals over 108 weeks. Four alternative definitions give 2.2 (1.9 to 2.5) to 3.2 (2.7 to 3.6), each interval above 0. The same comparison with the weather of a week later reads 0.00 (-0.27 to 0.27). Limit: on departures it reads 0.23 (0.03 to 0.42), so a little of the gap may come from upper winds or ground time. Thunderstorms alone read 0.47 (0.19 to 0.75) on departures, close to the 0.5 at which the plan drops a kind of weather, and without them the plan could not have assessed the comparison in point 2.
-   <!-- site/data/penalty.json: scope=pooled, band=high, role=arrival (estimate, ci_lo, ci_hi, n_treated, n_control, treated_weeks); scope=pooled and scope=thunderstorm, band=high, role=departure; scope=pooled, role=placebo. site/data/sensitivity.json: test=P, role=decision, variant=lenient and strict (estimate, ci_lo, ci_hi) -->
-2. **Quiet months show a smaller gap.** On routes flown in both periods it was 2.76 minutes (95% CI 2.36 to 3.16) in busy months and 1.23 (0.81 to 1.65) in quiet ones: a difference of 1.53 (0.91 to 2.12), from 47,941 bad-weather arrivals. It holds for each kind of weather alone: 1.96 (1.32 to 2.60) in thunderstorms and 1.39 (0.67 to 2.11) in low visibility. Limit: this is an association. Every month from April 2020 to June 2021 was quiet at nearly all 20 airports and every month before March 2020 was busy at all of them, so whatever else changed with the pandemic moves with traffic.
-   <!-- site/data/penalty.json: scope=l_standardised, role=arrival, band=high/low/difference (estimate, ci_lo, ci_hi, n_treated); scope=l_class:thunderstorm and l_class:low_visibility, band=difference. site/data/recovery.json: monthly (load_band) -->
-3. **Delay on the ground moves with load too.** Ground delay (flow-management delay attributed to the arrival airport) was 3.5 minutes per arrival higher on days with bad weather of any kind, snow and strong wind included, than on clear days in busy months (95% CI 3.1 to 4.0; 1,065 bad-weather and 4,179 clear airport-days), against 0.2 (0.1 to 0.4; 696 and 3,103 airport-days) in quiet months. Each day counts for its arrivals. Limit: it covers all delay causes, by day, and is descriptive.
+1. **The busy-month gap holds under every registered alternative.** 2.8 minutes (95% CI 2.4 to 3.3), from 45,980 bad-weather and 516,968 clear-weather arrivals over 108 weeks. Four alternative definitions give 2.2 (1.9 to 2.5) to 3.2 (2.7 to 3.6), each interval above 0. The same comparison with the weather of a week later reads 0.00 (-0.27 to 0.27). With calendar months as the cluster in place of weeks, an added check, the interval widens to 2.2 to 3.4. Limit: on departures it reads 0.23 (0.03 to 0.42), so a little of the gap may come from upper winds or ground time. Thunderstorms alone read 0.47 (0.19 to 0.75) on departures, close to the 0.5 at which the plan drops a kind of weather, and without them the plan could not have assessed the comparison in point 2.
+   <!-- site/data/penalty.json: scope=pooled, band=high, role=arrival (estimate, ci_lo, ci_hi, n_treated, n_control, treated_weeks); scope=pooled and scope=thunderstorm, band=high, role=departure; scope=pooled, role=placebo. site/data/sensitivity.json: test=P, role=decision, variant=lenient and strict (estimate, ci_lo, ci_hi); test=P, variant=cluster_month -->
+2. **Quiet months show a smaller gap.** On routes flown in both periods it was 2.76 minutes (95% CI 2.36 to 3.16) in busy months and 1.23 (0.81 to 1.65) in quiet ones: a difference of 1.53 (0.91 to 2.12; 0.7 to 2.3 with month clusters), from 47,941 bad-weather arrivals. Each of the two pooled kinds shows it: 1.96 (1.32 to 2.60) in thunderstorms and 1.39 (0.67 to 2.11) in low visibility. Snow or ice, reported apart, goes the other way: 1.1 in busy months and 2.3 in quiet ones.
+
+   Limit of the comparison: the same test with the weather of a week later reads 0.00 in busy months and -0.42 (-0.85 to 0.00) in quiet ones, so part of the difference may be an artefact.
+
+   Limit of the reading: this is an association between periods. Every month from April 2020 to June 2021 was quiet at nearly all 20 airports and every month before March 2020 was busy at all of them, so whatever else changed with the pandemic moves with traffic. Split at February 2020, an added check, the busy-month gap is 3.1 before and 2.2 after. On routes flown in both, those two busy periods differ by 0.8 (0.1 to 1.5), about half the size of the 1.5.
+   <!-- site/data/penalty.json: scope=l_standardised, role=arrival, band=high/low/difference (estimate, ci_lo, ci_hi, n_treated); scope=l_class:thunderstorm and l_class:low_visibility, band=difference; scope=snow_ice, role=arrival, band=high and low; scope=pooled, role=placebo, band=high and low. site/data/sensitivity.json: test=L, variant=cluster_month and high_band_before_minus_after; test=P, variant=high_band_before_shock and high_band_after_shock. site/data/recovery.json: monthly (load_band) -->
+3. **Ground delay is also lower in quiet months.** Ground delay (flow-management delay attributed to the arrival airport) was 3.5 minutes per arrival higher on days with bad weather of any kind, snow and strong wind included, than on clear days in busy months (95% CI 3.1 to 4.0; 1,065 bad-weather and 4,179 clear airport-days), against 0.2 (0.1 to 0.4; 696 and 3,103 airport-days) in quiet months. Each day counts for its arrivals. Limit: it covers all delay causes, by day, and is descriptive.
    <!-- site/data/ground.json: scope=pooled, band=high and low (estimate, ci_lo, ci_hi, n_adverse_days, n_benign_days) -->
 4. **Airports differ widely.** After shrinking toward the mean, the busy-month gap runs from 0.2 minutes at Stockholm Arlanda to 5.7 at Barcelona, with a ranking reliability of 0.85. As measured, the two are 0.1 (95% CI -0.7 to 0.8) and 6.1 (4.9 to 7.3). Limit: each airport has its own mix of thunderstorms and low visibility, origin weather and traffic mix are only partly controlled, and several intervals overlap.
    <!-- site/data/hubs.json: role=study, icao ESSA and LEBL (penalty_shrunk, penalty_estimate, penalty_ci_lo, penalty_ci_hi); reliability -->
 
-**Scale.** Over the 45,980 bad-weather arrivals of the busy months, the gap adds up to about 2,130 aircraft-hours in the air (95% CI 1,840 to 2,510).
+**Scale.** Over the 45,980 bad-weather arrivals of the busy months, the gap adds up to about 2,130 aircraft-hours in the air (95% CI 1,840 to 2,500). It covers only the arrivals that had a clear-weather flight to compare with.
 <!-- site/data/penalty.json: scope=pooled, band=high, role=arrival, n_treated x (estimate, ci_lo, ci_hi) / 60 -->
 
-**The second question** has an answer in the opposite direction. Airports with a larger weather gap before the pandemic stood higher in 2022: r = -0.46 with the sign of the gap flipped (95% CI -0.75 to -0.02, 20 airports). It sits outside the two confirmatory tests and is unadjusted for them, the margin is thin, and the shrunk version is inconclusive (-0.44, -0.74 to 0.01).
-<!-- site/data/original_question.json: stats, variant=unshrunk and shrunk (r, ci95_lo, ci95_hi, n_airports) -->
+**What an operator can take from this.** Airports absorb bad weather in different places. Comparing whole days, the ground figure with snow and strong wind included:
+
+| Airport | Extra minutes in the air (95% CI) | Extra ground delay per arrival, minutes (95% CI) |
+|---|---|---|
+| Lisbon | 3.7 (2.2 to 5.2) | 12.6 (8.8 to 16.5) |
+| Dublin | 3.8 (2.8 to 4.8) | 1.6 (0.9 to 2.4) |
+| Milan Malpensa | 2.6 (2.0 to 3.1) | 0.3 (0.1 to 0.6) |
+
+<!-- site/data/hubs.json: icao LPPT, EIDW, LIMC (air_day_estimate, air_day_ci_lo, air_day_ci_hi). site/data/ground.json: scope=LPPT, EIDW, LIMC, band=high (estimate, ci_lo, ci_hi) -->
+
+These are busy months. The gaps have not been compared with additional ASMA time, the EUROCONTROL indicator of time lost close to the airport.
+
+**The second question** has a thin answer. The correlation points the opposite way from the one asked: airports with a larger weather gap before the pandemic stood higher in 2022, r = -0.46 with the sign of the gap flipped (95% CI -0.75 to -0.02, 20 airports). It sits outside the two confirmatory tests and is unadjusted for them. Two of the versions reported beside it are inconclusive: -0.44 (-0.74 to 0.01) after shrinking, and -0.36 (-0.70 to 0.11) at a fixed mix of weather kinds. The interval treats 20 airports as independent, and a result that just clears zero in a test with 25% power tends to overstate the correlation.
+<!-- site/data/original_question.json: stats, variant=unshrunk, shrunk and class_standardised (r, ci95_lo, ci95_hi, n_airports). Power: docs/analysis-plan.md -->
 
 ![Extra minutes in the air by kind of bad weather, busy and quiet months](docs/img/finding.svg)
 
@@ -51,7 +71,7 @@ Filled marks are busy months, hollow marks quiet ones, the diamond their differe
 
 The first version (tag [`v1-bigquery`](https://github.com/joacoferrer00/headwind/tree/v1-bigquery)) reached a conclusion that its data could not support. Three defects drove the rebuild:
 
-- Its weather score followed the length of an airport's flights (a correlation of -0.67). Flights are now compared within the same route, month and time of day ([ADR 0006](docs/adr/0006-question-and-estimator.md)).
+- Its weather score followed the length of an airport's flights. Flights are now compared within the same route, month and time of day ([ADR 0006](docs/adr/0006-question-and-estimator.md)).
 - It read traffic levels from crowdsourced counts, which grow with receiver coverage. Levels now come from official counts ([ADR 0003](docs/adr/0003-official-counts-as-traffic-truth.md)).
 - It described the flight data under the wrong licence. Flight rows now stay on the machine of whoever downloads them ([ADR 0002](docs/adr/0002-opensky-terms-and-three-tiers.md)).
 
@@ -109,10 +129,10 @@ uv sync --frozen
 # The page with the real results, built from the committed result files
 uv run headwind site               # open site/dist/index.html
 
-# Every stage on synthetic data, no download
+# Every stage on synthetic data, no download, a few minutes
 uv run headwind demo               # open data/demo/site/index.html
 
-# The quality gate, about 5 minutes. It reads the demo database, so run demo first
+# The quality gate, a few minutes. It reads the demo database, so run demo first
 uv run headwind check
 ```
 
@@ -126,7 +146,7 @@ The 3D page needs a web server: `uv run python -m http.server -d site/dist`, the
 uv run headwind full
 ```
 
-- It downloads the 48 monthly flight files from Zenodo when they are absent (8.1 GB) and checks each against its published checksum. <!-- data/sources.lock.json: sizes of the flightlist files -->
+- It downloads the 48 monthly flight files from Zenodo when they are absent (8.1 GB) and checks every file against its recorded checksum on every run. <!-- data/sources.lock.json: sizes of the flightlist files -->
 - It needs about 14 GB of disk: the downloads, 2.2 GB of Parquet and a database of 4.0 GB after the published run. DuckDB is limited to 3 GB of memory. <!-- site/receipts/run.json: database_gb -->
 - It ends by writing a run receipt under [site/receipts/](site/receipts/): commit, tool versions, rows per layer and minutes per stage.
 - The flight files come under the OpenSky terms: non-profit research and education, no redistribution. Read [DATA_LICENSES.md](DATA_LICENSES.md) first.
@@ -139,7 +159,7 @@ uv run headwind full
 - **An independent check of the estimator.** The numpy result equals a plain SQL computation: [test_estimator.py](tests/unit/test_estimator.py).
 - **Seeded defects.** 7 rules are broken one at a time on the demo tier, each paired in advance with the named test that has to fail: [mutate.py](src/headwind/checks/mutate.py), [mutations.json](site/receipts/mutations.json).
 - **UTC pinned.** One connection helper and the dbt profile set the session zone, with a test on both: [config.py](src/headwind/config.py), [test_utc.py](tests/guards/test_utc.py).
-- **A plan fixed before the flight results.** The tag `analysis-plan-v1` holds the rules. The gate fails on an edit whose new checksum is missing from the deviations log: [analysis-plan.md](docs/analysis-plan.md), [prereg.toml](analysis/prereg.toml).
+- **An analysis plan written before the flight results, on the same day.** The tag `analysis-plan-v1` holds the rules, and [the methodology](docs/METHODOLOGY.md#order-of-the-plan-and-the-results) says what backs the order. The gate fails on an edit whose new checksum is missing from the deviations log: [analysis-plan.md](docs/analysis-plan.md), [prereg.toml](analysis/prereg.toml).
 
 ## Decisions
 
@@ -161,8 +181,12 @@ uv run headwind full
 - Tracked time runs from the first to the last message received, and can include some taxi or de-icing time where receivers hear the airport surface.
 - A low cloud base with good visibility counts as clear weather.
 - Busy and quiet months hardly share the calendar: no month compares many busy airports with many quiet ones, so fleet, carriers and everything else that changed with the pandemic move with traffic.
-- Intervals treat ISO weeks as independent. Weather that lasts longer than a week makes them somewhat too narrow.
+- Intervals treat ISO weeks as independent. Weather that lasts longer than a week makes them too narrow: with calendar months as the cluster, the interval of the busy-month gap is 45% wider and that of the difference 35% wider.
 - Airports in one country shared travel rules, so 20 airports hold fewer than 20 independent points.
+
+## How this was built
+
+I designed, directed and verified this project. Coding agents (Claude Code) wrote the code. My part was the question, the analysis plan frozen before the flight results, the acceptance criteria, and the controls that let me trust code I did not type: contracts and reconciliation tests in dbt, seven rules broken on purpose with every break caught, an independent recalculation of the published numbers in separate SQL, and a clean-clone run in CI. The commit history shows the pace this way of working allows.
 
 ## Sources and licences
 

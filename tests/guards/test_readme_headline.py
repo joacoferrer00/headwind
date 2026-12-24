@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 from headwind import config
 
@@ -19,3 +20,57 @@ def test_readme_holds_the_headline_and_the_second_line() -> None:
     flat = " ".join(readme.replace("\n>", "\n").split())
     for key in ("headline", "second_line"):
         assert " ".join(meta[key].split()) in flat, key
+
+
+def _row(name: str, **match: str) -> dict[str, Any]:
+    path = config.paths("full").site_data / f"{name}.json"
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    found = [row for row in rows if all(row[k] == v for k, v in match.items())]
+    assert len(found) == 1, (name, match)
+    return dict(found[0])
+
+
+def _number(value: float, digits: int) -> str:
+    text = f"{value:.{digits}f}"
+    return text.removeprefix("-") if float(text) == 0 else text
+
+
+def _interval(row: dict[str, Any], digits: int) -> str:
+    return f"{_number(row['ci_lo'], digits)} to {_number(row['ci_hi'], digits)}"
+
+
+def _tens(hours: float) -> str:
+    return f"{round(hours, -1):,.0f}"
+
+
+def test_readme_limits_and_scale_follow_the_exports() -> None:
+    """The figures that qualify the headline, which no template writes."""
+
+    def wide(test: str) -> dict[str, Any]:
+        return _row("sensitivity", test=test, variant="cluster_month")
+
+    def busy(test: str, part: str) -> dict[str, Any]:
+        return _row("sensitivity", test=test, variant=f"high_band_{part}")
+
+    def pooled(band: str, role: str) -> dict[str, Any]:
+        return _row("penalty", scope="pooled", band=band, role=role)
+
+    quiet = pooled("low", "placebo")
+    before, after = busy("P", "before_shock"), busy("P", "after_shock")
+    split, gap = busy("L", "before_minus_after"), pooled("high", "arrival")
+    hours = {
+        key: _tens(gap["n_treated"] * gap[key] / 60)
+        for key in ("estimate", "ci_lo", "ci_hi")
+    }
+    readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    for text in (
+        f"the interval widens to {_interval(wide('P'), 1)}",
+        f"{_interval(wide('L'), 1)} with month clusters",
+        f"reads {_number(pooled('high', 'placebo')['estimate'], 2)} in busy months "
+        f"and {_number(quiet['estimate'], 2)} ({_interval(quiet, 2)}) in quiet ones",
+        f"is {before['estimate']:.1f} before and {after['estimate']:.1f} after",
+        f"differ by {split['estimate']:.1f} ({_interval(split, 1)})",
+        f"about {hours['estimate']} aircraft-hours in the air "
+        f"(95% CI {hours['ci_lo']} to {hours['ci_hi']})",
+    ):
+        assert text in readme, text
