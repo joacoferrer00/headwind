@@ -1,0 +1,51 @@
+[
+  {
+    "id": "M0",
+    "break": "DuckDB session time zone set to Europe/Paris",
+    "expected_failing_test": "assert_arrival_date_is_utc_day_of_last_contact",
+    "caught": true,
+    "tier": "demo"
+  },
+  {
+    "id": "M1",
+    "break": "empty airport codes of the flight files no longer read as NULL",
+    "expected_failing_test": "not_empty_string_int_flights_touching_hubs_origin_icao",
+    "caught": true,
+    "tier": "demo"
+  },
+  {
+    "id": "M2",
+    "break": "duplicate flights are kept",
+    "expected_failing_test": "unique_int_flights_scoped_flight_id",
+    "caught": true,
+    "tier": "demo"
+  },
+  {
+    "id": "M3",
+    "break": "weather joined one hour away from the event hour",
+    "expected_failing_test": "mart_flights_at_hub_weather_hour_is_event_hour; tests/planted/test_flight_truths.py::test_low_visibility_gap",
+    "caught": true,
+    "tier": "demo"
+  },
+  {
+    "id": "M4",
+    "break": "visibility in miles read as metres",
+    "expected_failing_test": "assert_low_visibility_share_under_20_percent",
+    "caught": true,
+    "tier": "demo"
+  },
+  {
+    "id": "M5",
+    "break": "traffic and its baseline counted from flight rows",
+    "expected_failing_test": "assert_recovery_ratio_jan_feb_2020_in_band",
+    "caught": true,
+    "tier": "demo"
+  },
+  {
+    "id": "M6",
+    "break": "pooled estimator, without the comparison inside cells",
+    "expected_failing_test": "tests/planted/test_flight_truths.py::test_composition_trap",
+    "caught": true,
+    "tier": "demo"
+  }
+]
