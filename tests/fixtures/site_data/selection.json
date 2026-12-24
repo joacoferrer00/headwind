@@ -3,7 +3,7 @@
   "city": "Xanthor",
   "country": "Türkiye",
   "days_2019": 365,
-  "iata": "ZAX",
+  "iata": null,
   "icao": "ZZAX",
   "in_scope": false,
   "max_month_ratio": 1.212,
@@ -11,8 +11,8 @@
   "movements_2019": 48729,
   "passes_continuity": true,
   "rank_eligible": null,
-  "reason": "outside the country scope",
-  "role": null
+  "reason": "out_of_scope",
+  "role": "none"
  },
  {
   "city": "Aldermoor",
@@ -116,7 +116,7 @@
   "movements_2019": 25832,
   "passes_continuity": true,
   "rank_eligible": 7,
-  "reason": "selected",
+  "reason": "reserve",
   "role": "reserve"
  },
  {
@@ -131,14 +131,14 @@
   "movements_2019": 22561,
   "passes_continuity": true,
   "rank_eligible": 8,
-  "reason": "selected",
+  "reason": "reserve",
   "role": "reserve"
  },
  {
   "city": "Islemoor",
   "country": "Ireland",
   "days_2019": 365,
-  "iata": "ZAI",
+  "iata": null,
   "icao": "ZZAI",
   "in_scope": true,
   "max_month_ratio": 1.2231,
@@ -146,14 +146,14 @@
   "movements_2019": 19290,
   "passes_continuity": true,
   "rank_eligible": 9,
-  "reason": "ranked below the reserve",
-  "role": null
+  "reason": "below_reserve",
+  "role": "none"
  },
  {
   "city": "Jarnholt",
   "country": "Denmark",
   "days_2019": 365,
-  "iata": "ZAJ",
+  "iata": null,
   "icao": "ZZAJ",
   "in_scope": true,
   "max_month_ratio": 1.103,
@@ -161,14 +161,14 @@
   "movements_2019": 16019,
   "passes_continuity": true,
   "rank_eligible": 10,
-  "reason": "ranked below the reserve",
-  "role": null
+  "reason": "below_reserve",
+  "role": "none"
  },
  {
   "city": "Yarrowick",
   "country": "Portugal",
   "days_2019": 365,
-  "iata": "ZAY",
+  "iata": null,
   "icao": "ZZAY",
   "in_scope": true,
   "max_month_ratio": 1.2057,
@@ -176,7 +176,7 @@
   "movements_2019": 12748,
   "passes_continuity": false,
   "rank_eligible": null,
-  "reason": "opened late in the year: a month under the continuity bound",
-  "role": null
+  "reason": "fails_continuity",
+  "role": "none"
  }
 ]

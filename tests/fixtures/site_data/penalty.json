@@ -112,8 +112,12 @@
   "ci_hi": 0.5,
   "ci_lo": -0.1,
   "ci_method": "analytic",
-  "eligibility": null,
-  "eligible": null,
+  "eligibility": {
+   "lift": true,
+   "treated_weeks": true,
+   "wind": true
+  },
+  "eligible": true,
   "estimate": 0.2,
   "n_cells": 913,
   "n_control": 24660,
@@ -188,8 +192,12 @@
   "ci_hi": 0.7,
   "ci_lo": -0.1,
   "ci_method": "analytic",
-  "eligibility": null,
-  "eligible": null,
+  "eligibility": {
+   "lift": true,
+   "treated_weeks": true,
+   "wind": true
+  },
+  "eligible": true,
   "estimate": 0.3,
   "n_cells": 593,
   "n_control": 16020,
@@ -264,8 +272,12 @@
   "ci_hi": 0.3,
   "ci_lo": -0.1,
   "ci_method": "analytic",
-  "eligibility": null,
-  "eligible": null,
+  "eligibility": {
+   "lift": true,
+   "treated_weeks": true,
+   "wind": true
+  },
+  "eligible": true,
   "estimate": 0.1,
   "n_cells": 1616,
   "n_control": 43650,
@@ -297,22 +309,22 @@
  },
  {
   "band": "mid",
-  "ci_hi": 2.0,
-  "ci_lo": -0.2,
-  "ci_method": "analytic",
+  "ci_hi": null,
+  "ci_lo": null,
+  "ci_method": null,
   "eligibility": {
    "lift": true,
    "treated_weeks": true,
    "wind": false
   },
   "eligible": false,
-  "estimate": 0.9,
+  "estimate": null,
   "n_cells": 403,
   "n_control": 10890,
-  "n_treated": 1210,
+  "n_treated": 24,
   "role": "arrival",
   "scope": "strong_wind",
-  "treated_weeks": 28,
+  "treated_weeks": 11,
   "weight": null
  },
  {
@@ -340,8 +352,12 @@
   "ci_hi": 1.4,
   "ci_lo": 0.4,
   "ci_method": "analytic",
-  "eligibility": null,
-  "eligible": null,
+  "eligibility": {
+   "lift": true,
+   "treated_weeks": true,
+   "wind": false
+  },
+  "eligible": false,
   "estimate": 0.9,
   "n_cells": 1276,
   "n_control": 34470,

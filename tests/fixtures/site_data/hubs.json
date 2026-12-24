@@ -92,7 +92,7 @@
    "penalty_estimate": 2.9,
    "penalty_shrunk": 3.25,
    "ratio_opensky_raw_2022": 1.04,
-   "reason": "fewer than 30 treated flights",
+   "reason": "air_day: fewer than 30 flights on one side",
    "role": "study"
   },
   {
@@ -128,7 +128,7 @@
    "penalty_ci_hi": 4.5,
    "penalty_ci_lo": 2.1,
    "penalty_estimate": 3.3,
-   "penalty_shrunk": 3.37,
+   "penalty_shrunk": null,
    "ratio_opensky_raw_2022": 0.99,
    "reason": null,
    "role": "reserve"
@@ -147,7 +147,7 @@
    "penalty_ci_hi": 4.1,
    "penalty_ci_lo": 1.9,
    "penalty_estimate": 3.0,
-   "penalty_shrunk": 3.28,
+   "penalty_shrunk": null,
    "ratio_opensky_raw_2022": 1.34,
    "reason": null,
    "role": "reserve"

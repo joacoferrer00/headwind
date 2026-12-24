@@ -9,13 +9,15 @@ from __future__ import annotations
 import json
 import os
 import re
-from collections.abc import Iterator
+import tomllib
+from collections.abc import Callable, Iterator
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from headwind import export
 from headwind.site import build, view
 
 ROOT = Path(__file__).parents[2]
@@ -136,7 +138,7 @@ def own_files(site: Path) -> list[Path]:
 
 def test_every_figure_is_complete(page: Node) -> None:
     figures = page.all("figure")
-    assert len(figures) == 6  # the opening block and the five charts
+    assert len(figures) == 7  # the opening block and the six charts
     for figure in figures:
         assert figure.all("figcaption")[0].text().strip()
         assert figure.all("svg")
@@ -156,7 +158,7 @@ def test_every_finding_has_a_limit(page: Node) -> None:
 
 def test_every_svg_scales_and_is_described(page: Node) -> None:
     drawings = page.all("svg")
-    assert len(drawings) >= 11
+    assert len(drawings) >= 13
     ids = [node.attrs["id"] for node in page.walk() if "id" in node.attrs]
     assert len(ids) == len(set(ids)), "duplicate id"
     for svg in drawings:
@@ -321,10 +323,40 @@ def test_legacy_addresses_forward(page: Node, site: Path) -> None:
 # --- content -----------------------------------------------------------------
 
 
+def assert_reads_well(page: Node) -> None:
+    """No null, code name or empty sentence reaches the reader."""
+    for node in page.walk():
+        if node.tag in ("script", "style") or any(
+            up.tag in ("script", "style") for up in node.ancestors()
+        ):
+            continue
+        own = [part for part in node.content if isinstance(part, str)]
+        # The receipt of the planted defects names the tests that catch them.
+        in_receipt = any(
+            "planted" in up.attrs.get("aria-label", "") for up in node.ancestors()
+        )
+        for text in [*own, *(node.attrs.get(k, "") for k in ("aria-label", "content"))]:
+            assert not re.search(
+                r"\b(?:None|nan|NaN|null|undefined|True|False)\b", text
+            ), text
+            if not in_receipt:
+                assert not re.search(r"\b[a-z]+(?:_[a-z0-9]+)+\b", text), text
+            assert not re.search(r"n/a(?:%| to | minutes| of )", text), text
+    for claim in (n for n in page.all("p") if "claim" in n.classes()):
+        text = " ".join(claim.text().split())
+        assert text and text[-1] in ".?!" and not re.search(r"\.\.|\s[.,]", text), text
+
+
+def test_nothing_unreadable_on_the_page(page: Node) -> None:
+    assert_reads_well(page)
+    names = ("selected", "below_reserve", "out_of_scope", "fails_continuity")
+    assert set(names) < set(view.SELECTION_REASONS)
+
+
 def test_complete_without_scripts(html: str) -> None:
     bare = Tree(re.sub(r"<script.*?</script>", "", html, flags=re.S)).root
     names = {svg.attrs["aria-labelledby"].split("-")[0] for svg in bare.all("svg")}
-    assert names == {"hero", "c1", "c2", "c3", "c4", "c5"}
+    assert names == {"hero", "c1", "c2", "c3", "c4", "c5", "c6"}
     text = next(n for n in bare.walk() if n.attrs.get("id") == "picker-text")
     assert text.text().strip()
 
@@ -344,13 +376,37 @@ def test_headline_is_on_the_page(page: Node, html: str) -> None:
     kind = re.search(r'data-kind="(\w+)"', html)
     assert kind
     assert ("Synthetic data. This page is a demo build." in html) == (kind[1] != "full")
-    title = " ".join(page.all("h1")[0].text().split())
+    rest = [node.text() for node in page.all("p") if "data-headline" in node.attrs]
+    assert len(rest) <= 1
+    title = " ".join(" ".join([page.all("h1")[0].text(), *rest]).split())
     description = next(
         n.attrs["content"]
         for n in page.all("meta")
         if n.attrs.get("name") == "description"
     )
     assert title == description
+
+
+def test_opening_chart_uses_the_figures_of_the_headline(page: Node) -> None:
+    """Busy, quiet and difference of the pooled row are those of the sentence."""
+    sentence = " ".join(n.text() for n in page.all("p") if "data-headline" in n.attrs)
+    said = re.search(
+        r"was ([\d.]+) minutes in busy months and ([\d.]+) .*difference ([\d.]+),",
+        sentence,
+    )
+    if said is None:
+        pytest.skip("this headline states no pair of figures")
+    slot = next(n for n in page.walk() if "data-approach-hero" in n.attrs)
+    for svg in slot.all("svg"):
+        drawn = [node.text() for node in svg.all("text")]
+        at = next(i for i, text in enumerate(drawn) if text.startswith("Pooled"))
+        row = [t for t in drawn[at : at + 8] if re.search(r"\d", t)]
+        assert row[:3] == [f"difference +{said[3]}", f"+{said[1]}", f"+{said[2]}"]
+
+
+def test_the_pandemic_is_named_before_the_evidence(page: Node) -> None:
+    opening = next(n for n in page.all("section") if n.attrs.get("id") == "finding")
+    assert "pandemic" in opening.text()
 
 
 def test_sources_are_named(html: str) -> None:
@@ -436,28 +492,293 @@ def test_same_input_same_bytes(tmp_path: Path) -> None:
         assert path.read_bytes() == twin.read_bytes()
 
 
-def test_page_survives_an_empty_result(tmp_path: Path) -> None:
-    """No eligible class, nothing pooled, no quiet-month estimate, no correlation read."""
+# --- every verdict and every awkward value -----------------------------------
+
+PLAN = tomllib.loads((ROOT / "analysis/prereg.toml").read_text("utf-8"))
+BLANK = {"estimate": None, "ci_lo": None, "ci_hi": None}
+Files = dict[str, Any]
+
+
+def fixture_files() -> Files:
+    return {
+        path.stem: json.loads(path.read_text("utf-8"))
+        for path in (FIXTURES / "site_data").glob("*.json")
+    }
+
+
+def reads(row: dict[str, Any], estimate: float, lo: float, hi: float) -> None:
+    row |= {"estimate": estimate, "ci_lo": lo, "ci_hi": hi}
+
+
+def rewrite_meta(files: Files) -> None:
+    """The sentences of the exporter for the results in ``files``."""
+    meta = files["meta"]
+    values = export.placeholder_values(
+        files["penalty"],
+        files["sensitivity"],
+        files["hubs"]["airports"],
+        files["ground"],
+        files["recovery"]["summary"],
+        meta["counts"],
+        PLAN,
+    )
+    template = export.headline_template(PLAN, meta["verdicts"])
+    meta["headline"] = export.fill(template, values)
+    meta["second_line"] = export.fill(PLAN["headlines"]["second_line"], values)
+
+
+def page_of(files: Files, tmp_path: Path) -> str:
     data = tmp_path / "data"
     data.mkdir()
-    for path in (FIXTURES / "site_data").glob("*.json"):
-        content = json.loads(path.read_text("utf-8"))
-        if path.stem == "penalty":
-            blank = {"estimate": None, "ci_lo": None, "ci_hi": None}
-            content = [
-                {**row, "eligible": False if row["eligible"] else row["eligible"]}
-                | (blank if row["band"] == "low" else {})
-                for row in content
-                if not row["scope"].startswith("l_")
-                and (row["scope"], row["role"]) != ("pooled", "arrival")
-            ]
-        if path.stem == "sensitivity":
-            for row in content:
-                row |= {"estimate": None, "ci_lo": None, "ci_hi": None}
-                row |= {"estimable": False, "holds": False}
-        (data / path.name).write_text(json.dumps(content), "utf-8")
+    for name, content in files.items():
+        (data / f"{name}.json").write_text(json.dumps(content), "utf-8")
     assert build_into(tmp_path / "out", data, FIXTURES / "site_receipts") == 0
     html = (tmp_path / "out/index.html").read_text("utf-8")
-    assert "No kind of weather passed the checks" in html
-    assert "Too few kinds of bad weather occurred" in html
-    assert "too few flights" in html
+    page = Tree(html).root
+    assert_reads_well(page)
+    test_every_figure_is_complete(page)
+    test_every_finding_has_a_limit(page)
+    return " ".join(re.sub(r"<[^>]+>", " ", html).split())
+
+
+def set_p(files: Files, estimate: float, lo: float, hi: float) -> None:
+    for row in files["penalty"]:
+        if (row["scope"], row["band"], row["role"]) == ("pooled", "high", "arrival"):
+            reads(row, estimate, lo, hi)
+    for row in files["sensitivity"]:
+        if (row["test"], row["variant"]) == ("P", "primary"):
+            reads(row, estimate, lo, hi)
+
+
+def set_l(files: Files, estimate: float, lo: float, hi: float) -> None:
+    for row in files["penalty"]:
+        if (row["scope"], row["band"]) == ("l_standardised", "difference"):
+            reads(row, estimate, lo, hi)
+    for row in files["sensitivity"]:
+        if (row["test"], row["variant"]) == ("L", "primary"):
+            reads(row, estimate, lo, hi)
+
+
+def drop_l(files: Files) -> None:
+    """Fewer than two kinds of weather take part: the export writes no pooled row."""
+    files["penalty"] = [r for r in files["penalty"] if r["scope"] != "l_standardised"]
+    for row in files["sensitivity"]:
+        if row["test"] == "L":
+            row |= {**BLANK, "estimable": False, "holds": False}
+
+
+def few_hold(files: Files, test: str) -> None:
+    alternatives = [
+        row
+        for row in files["sensitivity"]
+        if row["test"] == test
+        and row["role"] == "decision"
+        and row["variant"] != "primary"
+    ]
+    for i, row in enumerate(alternatives):
+        row["holds"] = i < 2
+
+
+def no_class(files: Files) -> None:
+    drop_l(files)
+    for row in files["penalty"]:
+        if row["eligible"] is not None:
+            row["eligible"] = False
+        if row["scope"] == "pooled" or row["scope"].startswith("ZZ"):
+            row |= BLANK
+    for row in files["sensitivity"]:
+        row |= {**BLANK, "estimable": False, "holds": False}
+    for hub in files["hubs"]["airports"]:
+        hub |= {f"penalty_{key}": None for key in ("estimate", "ci_lo", "ci_hi")}
+        hub |= {"penalty_shrunk": None}
+        hub |= {f"air_day_{key}": None for key in ("estimate", "ci_lo", "ci_hi")}
+        hub["reason"] = (
+            "no route, month and time of day holds both bad and clear weather"
+        )
+    files["hubs"]["reliability"] = None
+    for point in files["original_question"]["points"]:
+        point |= {"x": None, "x_se": None, "x_shrunk": None, "n_treated": 0}
+    for row in files["original_question"]["stats"]:
+        row |= {key: None for key in row if key not in ("variant", "verdict")}
+        row["n_airports"] = 0
+
+
+def failed_placebo(files: Files) -> None:
+    for row in files["penalty"]:
+        if row["role"] == "placebo":
+            reads(row, 0.9, 0.4, 1.4)
+
+
+def all_negative(files: Files) -> None:
+    """Every gap below zero, with one that has too few flights beside them."""
+    set_p(files, -1.4, -2.2, -0.6)
+    for row in files["penalty"]:
+        if (row["scope"], row["band"]) == ("strong_wind", "low"):
+            row |= BLANK
+        if row["estimate"] is not None and row["estimate"] > 0:
+            size = row["estimate"]
+            reads(row, -size, -size - 0.4, -size + 0.4 if size > 0.4 else -0.01)
+    for row in files["sensitivity"]:
+        if row["estimate"] is not None and row["estimate"] > 0:
+            reads(row, -row["estimate"], -row["ci_hi"], -row["ci_lo"] - 0.3)
+            row["holds"] = False
+
+
+def nothing(files: Files) -> None:
+    pass
+
+
+NOT_READ = "This comparison was to be read only if"
+# verdict of P, its reason, verdict of L, change to the results, words the page says,
+# words it must not say
+VERDICTS: dict[str, tuple[str, str | None, str, Callable[[Files], None], str, str]] = {
+    "p_yes_l_yes": (
+        "yes", None, "yes", nothing,
+        "The gap was smaller in quiet months, and that held in 3 of 4", NOT_READ,
+    ),
+    "p_yes_l_no": (
+        "yes", None, "no", lambda f: set_l(f, 0.1, -0.2, 0.4),
+        "so the gap was about the same in both periods", "smaller in quiet months, and",
+    ),
+    "p_yes_l_open": (
+        "yes", None, "inconclusive", lambda f: set_l(f, 0.6, -0.7, 1.9),
+        "does not settle whether the gap changed", "smaller in quiet months, and",
+    ),
+    "p_yes_l_open_few_hold": (
+        "yes", None, "inconclusive", lambda f: few_hold(f, "L"),
+        "It held in 2 of 4 alternative definitions, and the analysis plan asks for 3, so",
+        "smaller in quiet months, and",
+    ),
+    "p_yes_l_not_assessable": (
+        "yes", None, "not_assessable", drop_l,
+        "The busy-minus-quiet difference could not be estimated", NOT_READ,
+    ),
+    "p_negligible": (
+        "negligible", None, "not_read", lambda f: set_p(f, 0.1, -0.2, 0.4),
+        "which the analysis plan calls negligible", "smaller in quiet months, and",
+    ),
+    "p_no_class": (
+        "inconclusive", "no_eligible_class", "not_read", no_class,
+        "No kind of weather passed the checks required before pooling",
+        "the pooled gap is",
+    ),
+    "p_placebo": (
+        "inconclusive", "placebo", "not_read", failed_placebo,
+        "so this figure is not read as an effect of weather", "stays inside the",
+    ),
+    "p_alternatives": (
+        "inconclusive", "alternatives", "not_read", lambda f: few_hold(f, "P"),
+        "It held in 2 of 4 alternative definitions, and the analysis plan asks for 3.",
+        "smaller in quiet months, and",
+    ),
+    "p_negative": (
+        "inconclusive", "negative", "not_read", all_negative,
+        "most likely upper winds, so no cost is claimed", "smaller in quiet months, and",
+    ),
+    "p_open": (
+        "inconclusive", "straddles_threshold", "not_read",
+        lambda f: set_p(f, 0.7, -0.3, 1.7),
+        "does not settle whether the gap reaches 0.5 minutes",
+        "smaller in quiet months, and",
+    ),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("name", VERDICTS)
+def test_page_under_every_verdict(tmp_path: Path, name: str) -> None:
+    p, reason, l_verdict, change, said, unsaid = VERDICTS[name]
+    files = fixture_files()
+    change(files)
+    files["meta"]["verdicts"] |= {"p": p, "p_reason": reason, "l": l_verdict}
+    rewrite_meta(files)
+    text = page_of(files, tmp_path)
+    assert files["meta"]["headline"].split(". ")[0] in text
+    assert said in text
+    assert unsaid not in text
+    assert (NOT_READ in text) == (l_verdict == "not_read")
+    if reason is not None:
+        assert f"Inconclusive, because {view.P_REASONS[reason]}" in text
+    payload = json.loads((tmp_path / "out/approach/data.json").read_text("utf-8"))
+    has_difference = payload["pooled"]["difference"] is not None
+    assert has_difference == (l_verdict not in ("not_read", "not_assessable"))
+
+
+def test_every_registered_headline_is_covered() -> None:
+    lines = PLAN["headlines"]
+    covered = {
+        (p, reason if reason else l_verdict if p == "yes" else None)
+        for p, reason, l_verdict, *_ in VERDICTS.values()
+    }
+    wanted = {("yes", key.removeprefix("l_")) for key in lines["p_yes"]}
+    wanted |= {("inconclusive", key) for key in lines["p_inconclusive"]}
+    assert covered == wanted | {("negligible", None)}
+    assert set(view.P_REASONS) == set(lines["p_inconclusive"])
+
+
+@pytest.mark.parametrize(
+    ("verdict", "change", "said"),
+    [
+        ("yes", {"n_airports": 20, "r": 0.6}, "yes: those with a smaller gap also"),
+        ("yes", {"n_airports": 20, "r": -0.6}, "it went the other way"),
+        ("no", {"n_airports": 20, "r": 0.02}, "any relation between the two is weak"),
+        ("inconclusive", {"n_airports": 19}, "The 19 airports with enough flights do"),
+        ("not_assessable", {"n_airports": 12}, "12 airports have enough flights, and"),
+        (
+            "not_assessable",
+            {"n_airports": 20, "reliability": 0.2},
+            "sampling noise (reliability 0.20)",
+        ),
+        (
+            "not_assessable",
+            {"n_airports": 2}
+            | dict.fromkeys(("r", "ci95_lo", "ci95_hi", "loo_min", "loo_max")),
+            "Across 2 airports there is no correlation to report.",
+        ),
+    ],
+)
+def test_first_question_under_every_verdict(
+    tmp_path: Path, verdict: str, change: dict[str, Any], said: str
+) -> None:
+    files = fixture_files()
+    files["meta"]["verdicts"]["q"] = verdict
+    files["original_question"]["stats"][0] |= {"verdict": verdict, **change}
+    text = page_of(files, tmp_path)
+    assert said in text
+    opposite = "The relation runs in the opposite direction." in text
+    assert opposite == (verdict == "yes" and change["r"] < 0)
+    assert ("other versions read the same" in text) == (verdict != "not_assessable")
+
+
+def test_page_with_a_null_in_every_nullable_place(tmp_path: Path) -> None:
+    files = fixture_files()
+    for row in files["validation"]["classes"]:
+        row |= {key: None for key in row if key.startswith("delay_") or key == "lift"}
+    for row in files["penalty"]:
+        if row["band"] == "low":
+            row |= BLANK
+    lost = files["recovery"]["summary"][0]
+    lost |= {key: None for key in lost if key != "icao"}
+    for row in files["recovery"]["monthly"]:
+        if row["icao"] == lost["icao"]:
+            row["ratio"] = None
+    for row in files["capture"]:
+        row["ratio_opensky_raw"] = None
+    for hub in files["hubs"]["airports"]:
+        hub["ratio_opensky_raw_2022"] = None
+    for point in files["original_question"]["points"][:2]:
+        point |= {"x": None, "x_se": None, "x_shrunk": None}
+    for row in files["ground"]:
+        row |= {**BLANK, "delay_per_arrival_all_days": None}
+        row |= {"share_days_with_delay": None}
+    text = page_of(files, tmp_path)
+    assert "too few flights" in text
+    assert "no official level for 2022, no level by raw tracks" in text
+    assert "Too few days allow the same comparison on the ground" in text
+
+
+def test_airports_that_share_a_city_are_told_apart(tmp_path: Path) -> None:
+    files = fixture_files()
+    for hub in files["hubs"]["airports"]:
+        hub["city"] = "Aldermoor"
+    text = page_of(files, tmp_path)
+    assert re.search(r"The lowest level is \d+% \(Aldermoor Z\w\w\)", text)

@@ -96,6 +96,34 @@ def test_place_label_moves_away_or_gives_up() -> None:
     assert not canvas.place_label(150, 100, "three", [svg.Box(0, 0, 300, 200)])
 
 
+def test_leader_keeps_clear_of_text_and_dots() -> None:
+    """A label pushed upwards may not draw its leader through another label."""
+    near = [svg.Box(120, 70, 180, 130)]  # only places far from the point remain
+    free = svg.Canvas(300, 200)
+    assert free.place_label(150, 100, "far", near)
+    assert free.leaders
+    label = free.texts[-1][0]
+
+    blocked = svg.Canvas(300, 200)
+    dots = [svg.Box(143, 93, 157, 107)]
+    dots += [svg.Box(b.x0 - 1, b.y0 - 1, b.x1 + 1, b.y1 + 1) for b in free.leaders[4:]]
+    if blocked.place_label(150, 100, "far", near, dots=dots):
+        assert blocked.texts[-1][0] != label
+        for part in blocked.leaders:
+            assert not any(part.overlaps(dot) for dot in dots[1:])
+
+    # A later label stays off the leader already drawn.
+    middle = free.leaders[6]
+    assert free.place_label(middle.x0, middle.y0 + 3, "next", [])
+    assert not any(free.texts[-1][0].overlaps(part) for part in free.leaders[:13])
+
+
+def test_flipped_axis_prints_the_opposite_sign() -> None:
+    canvas = svg.Canvas(300, 40)
+    canvas.tick_labels(svg.Linear(-4, 2, 20, 280), 30, 4, flip=True)
+    assert [text for _, text in canvas.texts] == ["4", "2", "0", f"{svg.MINUS}2"]
+
+
 @pytest.mark.parametrize("seed", range(25))
 def test_charts_never_collide(seed: int) -> None:
     """Any collision or overflow raises LayoutError inside the chart functions."""
@@ -113,6 +141,10 @@ def test_charts_never_collide(seed: int) -> None:
         charts.GapRow(name, i == 0, i == 4, maybe(), maybe(), maybe())
         for i, name in enumerate(names)
     ]
+    spread = []
+    for i, (city, iata) in enumerate(CITIES):
+        gap = maybe() or {"estimate": None, "ci_lo": None, "ci_hi": None}
+        spread.append(charts.SpreadRow(f"H{i}", f"{city} {iata}", gap, gap["estimate"]))
     ledger = [charts.LedgerRow(None, "All together", maybe(), maybe())] + [
         charts.LedgerRow(f"H{i}", f"{city} {iata}", maybe(), maybe())
         for i, (city, iata) in enumerate(CITIES)
@@ -142,9 +174,11 @@ def test_charts_never_collide(seed: int) -> None:
     groups = [charts.ForestGroup("Busy months minus quiet months", versions, 0.5)] * 3
     drawn = [
         charts.hero(gaps, "t", "d"),
+        charts.hero(gaps, "t", "d", "+1.5"),
+        charts.spread_chart(spread, "t", "d"),
         charts.gap_chart(gaps, "t", "d"),
         charts.ledger(ledger, "t", "d"),
-        charts.question_chart(points, "t", "d"),
+        charts.question_chart(points, "t", "d", window="2019 to Feb 2020", fitted=True),
         charts.forest(groups, "t", "d"),
     ]
     months = [f"{y}-{m:02}" for y in (2020, 2021, 2022) for m in range(1, 13)]
@@ -179,3 +213,53 @@ def test_minutes_have_a_real_minus_and_no_signed_zero() -> None:
     assert charts.minutes(-0.3) == "\u22120.3"
     assert charts.minutes(-0.04) == "0.0"
     assert charts.minutes(None) == "n/a"
+
+
+def test_a_row_without_a_mark_says_so_on_the_side_with_room() -> None:
+    below = {"estimate": -4.0, "ci_lo": -6.0, "ci_hi": -2.0}
+    below |= {"n_treated": 900, "treated_weeks": 30}
+    thin = {"estimate": None, "ci_lo": None, "ci_hi": None}
+    thin |= {"n_treated": 19, "treated_weeks": 8}
+    rows = [
+        charts.GapRow("Low visibility", False, False, below, thin, None),
+        charts.GapRow("Snow and ice", False, True, thin, None, None),
+    ]
+    charts.hero(rows, "title", "desc")
+    drawn = charts.gap_chart(rows, "title", "desc")
+    assert drawn.count(f">{charts.TOO_FEW}</text>") == 10  # three levels, two widths
+    assert ">19</text>" in drawn  # the count that explains the missing mark
+    assert "n/a" not in drawn
+
+
+def test_a_raw_count_above_the_panel_is_cut_and_marked() -> None:
+    months = [f"2020-{m:02}" for m in range(1, 13)]
+    official: list[float | None] = [0.8] * 12
+    raw = [*official[:4], 2.2, 2.3, *official[6:]]
+    panel = charts.RecoveryPanel(
+        "H0", "Oslo", "OSL", months, official, raw, 0.8, "2020-04", 0.1
+    )
+    top = charts.recovery_top([panel])
+    assert top == pytest.approx(1.05)
+    drawn = charts.recovery_panel(panel, top, "p", "d")
+    assert drawn.count('class="ghost"') == 2  # the line and one arrowhead
+
+
+def test_a_check_has_a_rule_on_both_sides_and_names_its_failure() -> None:
+    row = charts.ForestRow("Departures", True, 0.9, 0.5, 1.4, fails=True)
+    group = charts.ForestGroup("Checks", [row], 0.5, both_sides=True)
+    drawn = charts.forest([group], "t", "d")
+    assert drawn.count('class="ref"') == 4
+    assert drawn.count("fails: +0.9") == 2
+
+
+def test_forest_keeps_its_threshold_inside_and_drops_an_empty_group() -> None:
+    low = charts.ForestRow("Low", True, -4.0, -6.0, -2.0)
+    drawn = charts.forest(
+        [charts.ForestGroup("Busy", [low], 0.5), charts.ForestGroup("Quiet", [], 0.5)],
+        "title",
+        "desc",
+    )
+    rules = re.findall(r'class="ref" d="M([\d.]+) ', drawn)
+    assert len(rules) == 2
+    assert float(rules[0]) <= 590 and float(rules[1]) <= 210
+    assert drawn.count(">Quiet</text>") == 2

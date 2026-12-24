@@ -7,7 +7,7 @@
    "load_band": "high",
    "month": "2019-01",
    "official_movements": 2434,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2523,
@@ -16,7 +16,7 @@
    "load_band": "high",
    "month": "2019-02",
    "official_movements": 2523,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2711,
@@ -25,7 +25,7 @@
    "load_band": "high",
    "month": "2019-03",
    "official_movements": 2711,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3039,
@@ -34,7 +34,7 @@
    "load_band": "high",
    "month": "2019-04",
    "official_movements": 3039,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3342,
@@ -43,7 +43,7 @@
    "load_band": "high",
    "month": "2019-05",
    "official_movements": 3342,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3521,
@@ -52,7 +52,7 @@
    "load_band": "high",
    "month": "2019-06",
    "official_movements": 3521,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3652,
@@ -61,7 +61,7 @@
    "load_band": "high",
    "month": "2019-07",
    "official_movements": 3652,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3535,
@@ -70,7 +70,7 @@
    "load_band": "high",
    "month": "2019-08",
    "official_movements": 3535,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3317,
@@ -79,7 +79,7 @@
    "load_band": "high",
    "month": "2019-09",
    "official_movements": 3317,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3031,
@@ -88,7 +88,7 @@
    "load_band": "high",
    "month": "2019-10",
    "official_movements": 3031,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2790,
@@ -97,7 +97,7 @@
    "load_band": "high",
    "month": "2019-11",
    "official_movements": 2790,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2492,
@@ -106,7 +106,7 @@
    "load_band": "high",
    "month": "2019-12",
    "official_movements": 2492,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2434,
@@ -439,7 +439,7 @@
    "load_band": "high",
    "month": "2019-01",
    "official_movements": 2475,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2541,
@@ -448,7 +448,7 @@
    "load_band": "high",
    "month": "2019-02",
    "official_movements": 2541,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2773,
@@ -457,7 +457,7 @@
    "load_band": "high",
    "month": "2019-03",
    "official_movements": 2773,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3017,
@@ -466,7 +466,7 @@
    "load_band": "high",
    "month": "2019-04",
    "official_movements": 3017,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3349,
@@ -475,7 +475,7 @@
    "load_band": "high",
    "month": "2019-05",
    "official_movements": 3349,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3543,
@@ -484,7 +484,7 @@
    "load_band": "high",
    "month": "2019-06",
    "official_movements": 3543,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3680,
@@ -493,7 +493,7 @@
    "load_band": "high",
    "month": "2019-07",
    "official_movements": 3680,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3539,
@@ -502,7 +502,7 @@
    "load_band": "high",
    "month": "2019-08",
    "official_movements": 3539,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3339,
@@ -511,7 +511,7 @@
    "load_band": "high",
    "month": "2019-09",
    "official_movements": 3339,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3029,
@@ -520,7 +520,7 @@
    "load_band": "high",
    "month": "2019-10",
    "official_movements": 3029,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2778,
@@ -529,7 +529,7 @@
    "load_band": "high",
    "month": "2019-11",
    "official_movements": 2778,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2511,
@@ -538,7 +538,7 @@
    "load_band": "high",
    "month": "2019-12",
    "official_movements": 2511,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2475,
@@ -871,7 +871,7 @@
    "load_band": "high",
    "month": "2019-01",
    "official_movements": 2417,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2537,
@@ -880,7 +880,7 @@
    "load_band": "high",
    "month": "2019-02",
    "official_movements": 2537,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2742,
@@ -889,7 +889,7 @@
    "load_band": "high",
    "month": "2019-03",
    "official_movements": 2742,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3084,
@@ -898,7 +898,7 @@
    "load_band": "high",
    "month": "2019-04",
    "official_movements": 3084,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3388,
@@ -907,7 +907,7 @@
    "load_band": "high",
    "month": "2019-05",
    "official_movements": 3388,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3586,
@@ -916,7 +916,7 @@
    "load_band": "high",
    "month": "2019-06",
    "official_movements": 3586,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3674,
@@ -925,7 +925,7 @@
    "load_band": "high",
    "month": "2019-07",
    "official_movements": 3674,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3537,
@@ -934,7 +934,7 @@
    "load_band": "high",
    "month": "2019-08",
    "official_movements": 3537,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3375,
@@ -943,7 +943,7 @@
    "load_band": "high",
    "month": "2019-09",
    "official_movements": 3375,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3004,
@@ -952,7 +952,7 @@
    "load_band": "high",
    "month": "2019-10",
    "official_movements": 3004,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2702,
@@ -961,7 +961,7 @@
    "load_band": "high",
    "month": "2019-11",
    "official_movements": 2702,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2540,
@@ -970,7 +970,7 @@
    "load_band": "high",
    "month": "2019-12",
    "official_movements": 2540,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2417,
@@ -1303,7 +1303,7 @@
    "load_band": "high",
    "month": "2019-01",
    "official_movements": 2474,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2538,
@@ -1312,7 +1312,7 @@
    "load_band": "high",
    "month": "2019-02",
    "official_movements": 2538,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2756,
@@ -1321,7 +1321,7 @@
    "load_band": "high",
    "month": "2019-03",
    "official_movements": 2756,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3059,
@@ -1330,7 +1330,7 @@
    "load_band": "high",
    "month": "2019-04",
    "official_movements": 3059,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3369,
@@ -1339,7 +1339,7 @@
    "load_band": "high",
    "month": "2019-05",
    "official_movements": 3369,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3530,
@@ -1348,7 +1348,7 @@
    "load_band": "high",
    "month": "2019-06",
    "official_movements": 3530,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3666,
@@ -1357,7 +1357,7 @@
    "load_band": "high",
    "month": "2019-07",
    "official_movements": 3666,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3585,
@@ -1366,7 +1366,7 @@
    "load_band": "high",
    "month": "2019-08",
    "official_movements": 3585,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3303,
@@ -1375,7 +1375,7 @@
    "load_band": "high",
    "month": "2019-09",
    "official_movements": 3303,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3039,
@@ -1384,7 +1384,7 @@
    "load_band": "high",
    "month": "2019-10",
    "official_movements": 3039,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2776,
@@ -1393,7 +1393,7 @@
    "load_band": "high",
    "month": "2019-11",
    "official_movements": 2776,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2491,
@@ -1402,7 +1402,7 @@
    "load_band": "high",
    "month": "2019-12",
    "official_movements": 2491,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2474,
@@ -1735,7 +1735,7 @@
    "load_band": "high",
    "month": "2019-01",
    "official_movements": 2427,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2532,
@@ -1744,7 +1744,7 @@
    "load_band": "high",
    "month": "2019-02",
    "official_movements": 2532,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2748,
@@ -1753,7 +1753,7 @@
    "load_band": "high",
    "month": "2019-03",
    "official_movements": 2748,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3080,
@@ -1762,7 +1762,7 @@
    "load_band": "high",
    "month": "2019-04",
    "official_movements": 3080,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3366,
@@ -1771,7 +1771,7 @@
    "load_band": "high",
    "month": "2019-05",
    "official_movements": 3366,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3583,
@@ -1780,7 +1780,7 @@
    "load_band": "high",
    "month": "2019-06",
    "official_movements": 3583,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3686,
@@ -1789,7 +1789,7 @@
    "load_band": "high",
    "month": "2019-07",
    "official_movements": 3686,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3560,
@@ -1798,7 +1798,7 @@
    "load_band": "high",
    "month": "2019-08",
    "official_movements": 3560,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3379,
@@ -1807,7 +1807,7 @@
    "load_band": "high",
    "month": "2019-09",
    "official_movements": 3379,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3057,
@@ -1816,7 +1816,7 @@
    "load_band": "high",
    "month": "2019-10",
    "official_movements": 3057,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2741,
@@ -1825,7 +1825,7 @@
    "load_band": "high",
    "month": "2019-11",
    "official_movements": 2741,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2489,
@@ -1834,7 +1834,7 @@
    "load_band": "high",
    "month": "2019-12",
    "official_movements": 2489,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2427,
@@ -2167,7 +2167,7 @@
    "load_band": "high",
    "month": "2019-01",
    "official_movements": 2489,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2508,
@@ -2176,7 +2176,7 @@
    "load_band": "high",
    "month": "2019-02",
    "official_movements": 2508,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2711,
@@ -2185,7 +2185,7 @@
    "load_band": "high",
    "month": "2019-03",
    "official_movements": 2711,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3052,
@@ -2194,7 +2194,7 @@
    "load_band": "high",
    "month": "2019-04",
    "official_movements": 3052,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3349,
@@ -2203,7 +2203,7 @@
    "load_band": "high",
    "month": "2019-05",
    "official_movements": 3349,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3536,
@@ -2212,7 +2212,7 @@
    "load_band": "high",
    "month": "2019-06",
    "official_movements": 3536,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3657,
@@ -2221,7 +2221,7 @@
    "load_band": "high",
    "month": "2019-07",
    "official_movements": 3657,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3578,
@@ -2230,7 +2230,7 @@
    "load_band": "high",
    "month": "2019-08",
    "official_movements": 3578,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3325,
@@ -2239,7 +2239,7 @@
    "load_band": "high",
    "month": "2019-09",
    "official_movements": 3325,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3080,
@@ -2248,7 +2248,7 @@
    "load_band": "high",
    "month": "2019-10",
    "official_movements": 3080,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2700,
@@ -2257,7 +2257,7 @@
    "load_band": "high",
    "month": "2019-11",
    "official_movements": 2700,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2528,
@@ -2266,7 +2266,7 @@
    "load_band": "high",
    "month": "2019-12",
    "official_movements": 2528,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2489,
@@ -2599,7 +2599,7 @@
    "load_band": "high",
    "month": "2019-01",
    "official_movements": 2466,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2566,
@@ -2608,7 +2608,7 @@
    "load_band": "high",
    "month": "2019-02",
    "official_movements": 2566,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2788,
@@ -2617,7 +2617,7 @@
    "load_band": "high",
    "month": "2019-03",
    "official_movements": 2788,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3056,
@@ -2626,7 +2626,7 @@
    "load_band": "high",
    "month": "2019-04",
    "official_movements": 3056,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3363,
@@ -2635,7 +2635,7 @@
    "load_band": "high",
    "month": "2019-05",
    "official_movements": 3363,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3594,
@@ -2644,7 +2644,7 @@
    "load_band": "high",
    "month": "2019-06",
    "official_movements": 3594,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3688,
@@ -2653,7 +2653,7 @@
    "load_band": "high",
    "month": "2019-07",
    "official_movements": 3688,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3531,
@@ -2662,7 +2662,7 @@
    "load_band": "high",
    "month": "2019-08",
    "official_movements": 3531,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3328,
@@ -2671,7 +2671,7 @@
    "load_band": "high",
    "month": "2019-09",
    "official_movements": 3328,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3056,
@@ -2680,7 +2680,7 @@
    "load_band": "high",
    "month": "2019-10",
    "official_movements": 3056,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2767,
@@ -2689,7 +2689,7 @@
    "load_band": "high",
    "month": "2019-11",
    "official_movements": 2767,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2551,
@@ -2698,7 +2698,7 @@
    "load_band": "high",
    "month": "2019-12",
    "official_movements": 2551,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2466,
@@ -3031,7 +3031,7 @@
    "load_band": "high",
    "month": "2019-01",
    "official_movements": 2460,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2547,
@@ -3040,7 +3040,7 @@
    "load_band": "high",
    "month": "2019-02",
    "official_movements": 2547,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2740,
@@ -3049,7 +3049,7 @@
    "load_band": "high",
    "month": "2019-03",
    "official_movements": 2740,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3013,
@@ -3058,7 +3058,7 @@
    "load_band": "high",
    "month": "2019-04",
    "official_movements": 3013,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3324,
@@ -3067,7 +3067,7 @@
    "load_band": "high",
    "month": "2019-05",
    "official_movements": 3324,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3573,
@@ -3076,7 +3076,7 @@
    "load_band": "high",
    "month": "2019-06",
    "official_movements": 3573,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3679,
@@ -3085,7 +3085,7 @@
    "load_band": "high",
    "month": "2019-07",
    "official_movements": 3679,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3523,
@@ -3094,7 +3094,7 @@
    "load_band": "high",
    "month": "2019-08",
    "official_movements": 3523,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3333,
@@ -3103,7 +3103,7 @@
    "load_band": "high",
    "month": "2019-09",
    "official_movements": 3333,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 3016,
@@ -3112,7 +3112,7 @@
    "load_band": "high",
    "month": "2019-10",
    "official_movements": 3016,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2789,
@@ -3121,7 +3121,7 @@
    "load_band": "high",
    "month": "2019-11",
    "official_movements": 2789,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2482,
@@ -3130,7 +3130,7 @@
    "load_band": "high",
    "month": "2019-12",
    "official_movements": 2482,
-   "ratio": 1.0
+   "ratio": null
   },
   {
    "baseline_movements": 2460,

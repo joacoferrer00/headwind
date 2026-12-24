@@ -53,7 +53,7 @@
    "n_treated": 478,
    "x": -3.3,
    "x_se": 0.4972,
-   "x_shrunk": -3.37,
+   "x_shrunk": null,
    "y": 0.76
   },
   {
@@ -61,7 +61,7 @@
    "n_treated": 488,
    "x": -2.9,
    "x_se": 0.4249,
-   "x_shrunk": -3.25,
+   "x_shrunk": null,
    "y": 0.97
   }
  ],
