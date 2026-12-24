@@ -1,0 +1,82 @@
+version: 2
+
+models:
+  - name: int_airports_ranked
+    description: >
+      The airport selection rule, run on the official 2019 traffic file: one row per airport of that
+      file, in scope or out, with the inputs of the rule and its result. Study airports are the
+      largest by 2019 IFR movements among airports in EU-27, EFTA and UK states that report on at
+      least 360 days of 2019 and whose 2019 months all lie between 0.2 and 5 times their median
+      2019 month. The next ranks form the reserve. The rule reads 2019 data only. The singular test
+      `assert_selection_equals_frozen_list` requires its result to equal the list frozen with the
+      analysis plan.
+    data_tests:
+      - exact_row_count:
+          name: int_airports_ranked_has_n_study_airports
+          arguments:
+            expected: "{{ var('n_study') }}"
+          config:
+            where: "role = 'study'"
+      - exact_row_count:
+          name: int_airports_ranked_has_n_reserve_airports
+          arguments:
+            expected: "{{ var('n_reserve') }}"
+          config:
+            where: "role = 'reserve'"
+    columns:
+      - name: icao
+        description: Airport ICAO code.
+        data_tests:
+          - unique
+          - not_null
+      - name: airport_name
+        description: Airport name of the official file, latest spelling of the year.
+        data_tests:
+          - not_null
+      - name: state_name
+        description: State of the airport, EUROCONTROL spelling.
+        data_tests:
+          - not_null
+      - name: movements_2019
+        description: Official IFR movements in 2019.
+        data_tests:
+          - not_null
+      - name: days_2019
+        description: Days of 2019 with a row in the official file.
+        data_tests:
+          - not_null
+      - name: min_month_ratio
+        description: >
+          Smallest 2019 month over the median 2019 month, with missing months counted as zero.
+          NULL when the median is zero.
+      - name: max_month_ratio
+        description: Largest 2019 month over the median 2019 month. NULL when the median is zero.
+      - name: in_scope
+        description: The state is listed in the seed `scope_countries`.
+        data_tests:
+          - not_null
+      - name: passes_continuity
+        description: At least 360 days reported and both month ratios inside 0.2 to 5.
+        data_tests:
+          - not_null
+      - name: rank_all
+        description: Rank among all airports by 2019 movements, then ICAO code. 1 is the largest.
+        data_tests:
+          - unique
+          - not_null
+      - name: rank_eligible
+        description: The same order among airports in scope that pass continuity. NULL for the others.
+      - name: role
+        description: study, reserve or none.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["study", "reserve", "none"]
+      - name: reason
+        description: >
+          Why the airport has its role: selected, reserve, below_reserve, out_of_scope or
+          fails_continuity. Out of scope is reported first when both apply.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["selected", "reserve", "below_reserve", "out_of_scope", "fails_continuity"]
