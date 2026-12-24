@@ -242,6 +242,69 @@ def test_a_block_needs_two_treated_weeks_and_flags_small_samples() -> None:
     assert not row["estimable"] and row["reason"] == "no_contributing_cell"
 
 
+def test_publishable_needs_the_minimum_on_both_sides() -> None:
+    minimum = RULES.min_flights
+    treated = [
+        fog(14.0, event_date="2019-03-05" if index % 2 else "2019-03-12")
+        for index in range(minimum)
+    ]
+    control = [{"tracked_minutes_wins": 10.0}] * minimum
+    code = CODE["low_visibility"]
+
+    def publishable(rows: list[dict[str, Any]]) -> bool:
+        panel = flights.load_panel(hand_world(rows), PREREG, flights.Sample())
+        found = flights.term(panel, [code], np.ones(len(panel.cell), dtype=bool))
+        row = flights.block([found], [1.0], RULES)
+        assert row["estimable"]
+        return bool(row["publishable"])
+
+    assert publishable(treated + control)
+    assert not publishable(treated[1:] + control)
+    # Enough treated flights against a handful of control flights is as thin.
+    assert not publishable(treated + control[1:])
+    assert flights.enough_flights(minimum, minimum, minimum)
+    assert not flights.enough_flights(10 * minimum, minimum - 1, minimum)
+
+
+def test_week_numbers_are_consecutive_across_a_year_end() -> None:
+    labels = np.array([201952, 202001, 202002, 202053, 202101, 201952])
+    numbers = flights.week_number(labels)
+    assert np.diff(numbers[:3]).tolist() == [1, 1]
+    assert numbers[4] - numbers[3] == 1  # 2020 has 53 ISO weeks
+    assert numbers[5] == numbers[0]
+    assert flights.next_month(202002) == 202003
+    assert flights.next_month(202012) == 202101
+
+
+def test_a_standardised_gap_is_as_thin_as_its_thinnest_class() -> None:
+    minimum = RULES.min_flights
+    days = ("2019-03-05", "2019-03-12")
+    rows: list[dict[str, Any]] = [{"tracked_minutes_wins": 10.0}] * minimum
+    rows += [fog(14.0, event_date=days[index % 2]) for index in range(minimum)]
+    storm = {
+        "tracked_minutes_wins": 20.0,
+        "exposure_primary": "thunderstorm",
+        "hub_day_adverse_hours": 3,
+    }
+    rows += [{**storm, "event_date": day} for day in days]
+    panel = flights.load_panel(hand_world(rows), PREREG, flights.Sample())
+    everything = np.ones(len(panel.cell), dtype=bool)
+    terms = [
+        flights.term(panel, [CODE[name]], everything)
+        for name in ("low_visibility", "thunderstorm")
+    ]
+    row = flights.standardised(terms, [0.75, 0.25], RULES)
+    assert row["estimate"] == pytest.approx(0.75 * 4.0 + 0.25 * 10.0)
+    assert row["min_class_treated"] == 2
+    # 32 treated flights in all, and the thunderstorm class holds 2 of them.
+    assert flights.block(terms, [0.75, 0.25], RULES)["publishable"]
+    assert not row["publishable"]
+    assert flights.standardised(terms[:1], [1.0], RULES)["publishable"]
+    missing = flights.standardised([terms[0], None], [0.75, 0.25], RULES)
+    assert not missing["estimable"] and missing["min_class_treated"] == 0
+    assert not flights.standardised([], [], RULES)["estimable"]
+
+
 # --- a seeded random world ---------------------------------------------------
 
 HUBS = ("AAAA", "BBBB", "CCCC")
@@ -555,6 +618,39 @@ def test_placebo_is_near_zero_and_passes(results: dict[str, Any]) -> None:
     assert placebo["passes"]
 
 
+def test_placebo_is_reported_in_the_other_bands_without_a_verdict(
+    world: duckdb.DuckDBPyConnection, results: dict[str, Any]
+) -> None:
+    bands = results["placebo_bands"]
+    assert set(bands) == {"mid", "low", "difference"}
+    assert all("passes" not in row for row in bands.values())
+    low = bands["low"]
+    assert low["estimable"] and abs(low["estimate"]) < 0.25
+    assert not bands["mid"]["estimable"]  # no study airport has a mid-load month
+    assert bands["difference"]["estimate"] == pytest.approx(
+        results["placebo"]["estimate"] - low["estimate"]
+    )
+    # The same sample rule as the registered placebo, in the low band.
+    rows = world.execute(
+        """
+        select
+            tracked_minutes_wins,
+            exposure_plus7d in ('thunderstorm', 'low_visibility'),
+            route_key || '|' || year_month || '|' || block_6h,
+            iso_year_week
+        from mart_flights_at_hub
+        where hub_role = 'arrival' and hub_icao in ('AAAA', 'BBBB')
+            and load_band = 'low' and exposure_primary = 'benign'
+            and hub_day_adverse_hours = 0 and exposure_plus7d <> 'unknown'
+        order by 3, 4, 1
+        """
+    ).fetchall()
+    direct = estimator.within_cell(*zip(*rows, strict=True))
+    assert direct is not None
+    assert low["estimate"] == pytest.approx(direct.beta, abs=1e-9)
+    assert low["n_treated"] == direct.n_treated
+
+
 def test_l_is_the_weighted_sum_of_the_class_differences(
     world: duckdb.DuckDBPyConnection, results: dict[str, Any]
 ) -> None:
@@ -630,9 +726,122 @@ def test_every_registered_variant_has_its_rows(results: dict[str, Any]) -> None:
             expected |= {(spec["id"], "P"), (spec["id"], "L")}
     found = [(row["variant"], row["test"]) for row in results["variants"]]
     assert len(found) == len(set(found))
-    assert set(found) == expected
+    registered = {
+        (row["variant"], row["test"])
+        for row in results["variants"]
+        if row["registered"]
+    }
+    assert registered == expected
     roles = {row["variant"]: row["role"] for row in results["variants"]}
     assert roles["lenient"] == "decision" and roles["top25"] == "reported"
+    # Versions added after the first full run are marked and enter no rule.
+    added = [row for row in results["variants"] if not row["registered"]]
+    assert {(row["variant"], row["test"]) for row in added} == {
+        ("cluster_2week", "P"),
+        ("cluster_2week", "L"),
+        ("cluster_month", "P"),
+        ("cluster_month", "L"),
+        (flights.PERIOD_BEFORE, "P"),
+        (flights.PERIOD_AFTER, "P"),
+        (flights.PERIOD_DIFFERENCE, "L"),
+    }
+    assert {row["role"] for row in added} == {"reported"}
+    assert results["verdicts"]["n_holding_p"] == sum(
+        row["holds"]
+        for row in results["variants"]
+        if row["role"] == "decision"
+        and row["test"] == "P"
+        and row["variant"] != "primary"
+    )
+
+
+def test_wider_clusters_keep_the_estimate_and_change_the_variance(
+    world: duckdb.DuckDBPyConnection, results: dict[str, Any]
+) -> None:
+    rows = world.execute(
+        f"""
+        select
+            tracked_minutes_wins,
+            {POOLED},
+            route_key || '|' || year_month || '|' || block_6h,
+            cast(replace(year_month, '-', '') as integer)
+        from mart_flights_at_hub
+        where ({POOLED} or (exposure_primary = 'benign' and hub_day_adverse_hours = 0))
+            and {STUDY_HIGH}
+        order by 3, 4, 1
+        """
+    ).fetchall()
+    by_month = estimator.within_cell(*zip(*rows, strict=True))
+    assert by_month is not None
+    interval = inference.fit_interval(by_month, PREREG["inference"]["level"])
+    assert interval is not None
+    row = variant(results, "cluster_month", "P")
+    assert row["estimate"] == pytest.approx(results["p"]["estimate"], abs=1e-9)
+    assert row["se"] == pytest.approx(interval.se)
+    assert (row["ci_lo"], row["ci_hi"]) == pytest.approx((interval.lo, interval.hi))
+    assert row["treated_weeks"] == by_month.treated_weeks <= 15  # months, not weeks
+    assert row["ci_method"] == "analytic"
+
+    fortnight = variant(results, "cluster_2week", "P")
+    assert fortnight["estimate"] == pytest.approx(results["p"]["estimate"], abs=1e-9)
+    weeks = results["p"]["treated_weeks"]
+    assert weeks / 2 <= fortnight["treated_weeks"] < weeks
+    for name in ("cluster_2week", "cluster_month"):
+        assert variant(results, name, "L")["estimate"] == pytest.approx(
+            results["l"]["difference"]["estimate"], abs=1e-9
+        )
+        assert variant(results, name, "L")["se"] != results["l"]["difference"]["se"]
+
+    panel = flights.load_panel(world, PREREG, flights.Sample())
+    with pytest.raises(ValueError, match="unknown cluster"):
+        flights.cluster_labels(panel, "cluster_year")
+
+
+def test_weekly_scores_of_p_are_checked_for_serial_correlation(
+    world: duckdb.DuckDBPyConnection, results: dict[str, Any]
+) -> None:
+    direct = by_rows(world, POOLED, STUDY_HIGH)
+    assert direct is not None
+    found = results["clustering"]
+    assert found["cluster"] == PREREG["inference"]["cluster"]
+    assert found["weeks"] == len(direct.weeks)
+    r, pairs = inference.lag1_correlation(
+        flights.week_number(direct.weeks), direct.scores
+    )
+    assert (found["week_lag1_r"], found["week_lag1_pairs"]) == (pytest.approx(r), pairs)
+    assert pairs == len(direct.weeks) - 1  # every week of the busy period is present
+    assert abs(r) < 0.5  # the flights of this world are independent draws
+
+
+def test_the_high_band_is_split_at_the_end_of_the_pre_shock_window(
+    world: duckdb.DuckDBPyConnection, results: dict[str, Any]
+) -> None:
+    # Every month up to 2020-02 is busy here, so "before" is the calendar variant.
+    before = variant(results, flights.PERIOD_BEFORE, "P")
+    assert before["estimate"] == pytest.approx(
+        variant(results, "pre_shock_high", "P")["estimate"]
+    )
+    direct = by_rows(world, POOLED, f"{STUDY_HIGH} and year_month > '2020-02'")
+    assert direct is not None
+    after = variant(results, flights.PERIOD_AFTER, "P")
+    assert after["estimate"] == pytest.approx(direct.beta, abs=1e-9)
+    assert after["n_treated"] == direct.n_treated
+    assert before["n_treated"] + after["n_treated"] == results["p"]["n_treated"]
+
+    # The difference is built as L is: per class, on routes with a contributing
+    # cell in both periods, with the weights of L.
+    panel = flights.load_panel(world, PREREG, flights.Sample())
+    periods = flights.Bands({"high": (201901, 202002), "low": (202003, 202212)})
+    high = panel.study & flights.Bands().rows(panel, "high")
+    expected = 0.0
+    for name, weight in results["l"]["weights"].items():
+        terms, _ = flights.l_terms(panel, CODE[name], periods, high)
+        assert terms["high"] is not None and terms["low"] is not None
+        expected += weight * (terms["high"].fit.beta - terms["low"].fit.beta)
+    difference = variant(results, flights.PERIOD_DIFFERENCE, "L")
+    assert difference["estimate"] == pytest.approx(expected, abs=1e-9)
+    # The effects of this world do not change inside the busy period.
+    assert abs(difference["estimate"]) < 0.5
 
 
 def test_calendar_variant_reads_its_windows(
@@ -724,6 +933,40 @@ def test_airports_and_shrinkage(
     assert rows["AAAA"]["air_day"]["estimable"]
 
 
+def test_airport_gaps_standardised_by_weather_class(
+    world: duckdb.DuckDBPyConnection, results: dict[str, Any]
+) -> None:
+    rows = {row["icao"]: row for row in results["airports"]}
+    weights = results["l"]["weights"]
+    expected = 0.0
+    for name, weight in weights.items():
+        direct = by_rows(
+            world,
+            f"exposure_primary = '{name}'",
+            "hub_role = 'arrival' and hub_icao = 'AAAA' and load_band = 'high'",
+        )
+        assert direct is not None
+        expected += weight * direct.beta
+    found = rows["AAAA"]["penalty_standardised"]
+    assert found["estimate"] == pytest.approx(expected, abs=1e-9)
+    assert found["publishable"] and found["min_class_treated"] >= RULES.min_flights
+    # Low visibility costs 4 minutes and a thunderstorm 2 at every airport, so
+    # the standardised gap is the weighted mean of the two.
+    assert found["estimate"] == pytest.approx(
+        4.0 * weights["low_visibility"] + 2.0 * weights["thunderstorm"], abs=0.25
+    )
+    summary = results["h"]["standardised"]
+    assert summary["weights"] == weights
+    assert summary["n_airports"] == 2
+    assert summary["rank_correlation"] is None  # undefined under three airports
+    # Q on the standardised gap: one more reported row, with the same rule.
+    stats_rows = {row["variant"]: row for row in results["crossq"]["stats"]}
+    assert "class_standardised" in stats_rows
+    assert not stats_rows["class_standardised"]["decides"]
+    assert stats_rows["class_standardised"]["n_airports"] == 2
+    assert results["verdicts"]["q_direction"] == results["crossq"]["direction"]
+
+
 def test_counts_capture_and_the_cross_airport_question(
     world: duckdb.DuckDBPyConnection, results: dict[str, Any]
 ) -> None:
@@ -784,6 +1027,14 @@ def test_a_class_that_fails_the_departure_check_leaves_every_estimate() -> None:
     )
     assert out["l"]["classes"] == ["low_visibility"]
     assert not out["l"]["assessable"] and "difference" not in out["l"]
+    # Without the weights of L there is no standardised gap and no Q row on it.
+    assert not out["airports"][0]["penalty_standardised"]["estimable"]
+    assert out["h"]["standardised"]["n_airports"] == 0
+    assert "class_standardised" not in {
+        row["variant"] for row in out["crossq"]["stats"]
+    }
+    period = variant(out, flights.PERIOD_DIFFERENCE, "L")
+    assert not period["estimable"] and period["reason"] == "l_not_assessable"
     assert out["verdicts"]["p"] == "yes"
     assert out["verdicts"]["l"] == "not_assessable"
     row = variant(out, "lenient", "L")

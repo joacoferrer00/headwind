@@ -231,6 +231,85 @@ def test_departure_check_stays_under_its_bound(
     assert abs(gap(results, "pooled", "high", "departure")["estimate"]) < bound
 
 
+def test_placebo_is_null_in_every_band(results: dict[str, Any]) -> None:
+    """Weather of a week later moves nothing in the planted world, busy or quiet."""
+    bands = results["placebo_bands"]
+    assert sorted(bands) == ["difference", "low", "mid"]
+    for name, found in bands.items():
+        assert found["estimable"], name
+        assert found["estimate"] == pytest.approx(0.0, abs=TOLERANCE_MINUTES), name
+        assert found["ci_lo"] <= 0.0 <= found["ci_hi"], name
+
+
+# --- readings added after the first full run ---------------------------------
+
+
+def variant(results: dict[str, Any], name: str, test: str) -> dict[str, Any]:
+    (row,) = [
+        row
+        for row in results["variants"]
+        if (row["variant"], row["test"]) == (name, test)
+    ]
+    return row
+
+
+def test_wider_clusters_keep_the_estimate_and_its_sign(results: dict[str, Any]) -> None:
+    """The planted noise is independent between weeks: a wider cluster changes
+
+    the interval a little and the estimate not at all.
+    """
+    for name, _ in flights.CLUSTERS:
+        for test, registered in (
+            ("P", results["p"]),
+            ("L", results["l"]["difference"]),
+        ):
+            row = variant(results, name, test)
+            assert not row["registered"]
+            assert row["estimate"] == pytest.approx(registered["estimate"], abs=1e-9)
+            assert row["ci_lo"] > 0
+            assert row["treated_weeks"] < registered["treated_weeks"]
+    assert abs(results["clustering"]["week_lag1_r"]) < 0.2
+
+
+def test_the_busy_month_gap_is_the_same_before_and_after_the_shock(
+    results: dict[str, Any],
+) -> None:
+    """The world plants one gap per class and band, whatever the year."""
+    for name in (flights.PERIOD_BEFORE, flights.PERIOD_AFTER):
+        row = variant(results, name, "P")
+        assert row["estimate"] == pytest.approx(
+            results["p"]["estimate"], abs=TOLERANCE_MINUTES
+        )
+    difference = variant(results, flights.PERIOD_DIFFERENCE, "L")
+    assert difference["estimate"] == pytest.approx(0.0, abs=TOLERANCE_MINUTES)
+    assert difference["ci_lo"] <= 0.0 <= difference["ci_hi"]
+
+
+def test_airport_gaps_standardised_by_class_recover_the_planted_gap(
+    results: dict[str, Any],
+) -> None:
+    """Every study airport carries the same planted gaps, so its gap at the
+
+    class weights of L is the weighted planted gap of the busy months.
+    """
+    summary = results["h"]["standardised"]
+    weights = summary["weights"]
+    assert weights == results["l"]["weights"]
+    target = sum(weights[name] * EFFECT[name]["high"] for name in POOLED)
+    read = 0
+    for row in results["airports"]:
+        found = row["penalty_standardised"]
+        if row["icao"] in planted.EXPECTED_STUDY and found["publishable"]:
+            assert found["estimate"] == pytest.approx(target, abs=TOLERANCE_MINUTES)
+            read += 1
+    assert read == summary["n_airports"] >= 3
+    # The trap airport has no planted gap in either class.
+    (trap,) = [row for row in results["airports"] if row["icao"] == planted.TRAP_HUB]
+    assert trap["penalty_standardised"]["estimate"] == pytest.approx(
+        0.0, abs=TOLERANCE_MINUTES
+    )
+
+
 # --- the composition trap ----------------------------------------------------
 
 

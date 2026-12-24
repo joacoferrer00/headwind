@@ -37,6 +37,34 @@ def _fit(sample: dict[str, np.ndarray]) -> estimator.Fit:
 # --- variance and t interval -----------------------------------------------
 
 
+def test_lag1_correlation_reads_adjacent_clusters_only() -> None:
+    # Weeks 1 to 5 in a shuffled order, then a gap, then weeks 9 and 10.
+    positions = np.array([3, 1, 2, 5, 4, 10, 9])
+    scores = np.array([3.0, 1.0, 2.5, 4.0, 2.0, 7.0, 6.0])
+    r, pairs = inference.lag1_correlation(positions, scores)
+    first = np.array([1.0, 2.5, 3.0, 2.0, 6.0])
+    second = np.array([2.5, 3.0, 2.0, 4.0, 7.0])
+    assert pairs == 5  # (5, 9) is no pair
+    assert r == pytest.approx(float(np.corrcoef(first, second)[0, 1]))
+
+
+def test_lag1_correlation_finds_persistence_and_its_absence() -> None:
+    rng = np.random.default_rng(5)
+    noise = rng.normal(size=400)
+    persistent = noise[1:] + noise[:-1]  # a moving average: lag-1 correlation 0.5
+    weeks = np.arange(399)
+    assert inference.lag1_correlation(weeks, persistent)[0] == pytest.approx(
+        0.5, abs=0.1
+    )
+    assert abs(inference.lag1_correlation(weeks, noise[1:])[0]) < 0.15
+    r, pairs = inference.lag1_correlation(
+        np.array([1, 2, 3]), np.array([1.0, 2.0, 3.0])
+    )
+    assert math.isnan(r) and pairs == 2
+    r, pairs = inference.lag1_correlation(np.arange(6), np.ones(6))
+    assert math.isnan(r) and pairs == 5
+
+
 def test_cluster_variance_formula() -> None:
     scores = np.array([0.5, -0.25, 0.125, -0.375])
     expected = 4 / 3 * (0.25 + 0.0625 + 0.015625 + 0.140625)

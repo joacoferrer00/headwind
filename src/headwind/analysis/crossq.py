@@ -1,13 +1,22 @@
-"""Q: did airports that absorbed weather better before 2020 get traffic back faster?
+"""Q: did airports that absorbed weather better before 2020 stand higher in 2022?
 
 X is the per-airport pooled gap measured on the registered pre-shock window,
 unshrunk, with its sign flipped (a smaller gap is a larger X). Y is the
-official movements of the registered year over the baseline year. Airports
-under the registered number of treated flights have no X and drop out.
+official movements of the registered year over the baseline year: a level of
+traffic, with no measure of speed. Airports under the registered number of
+treated flights have no X and drop out.
 
 The unshrunk row decides. The same statistics and the same rule on the shrunk
 X, on the study plus reserve airports and on the two other base years are
 reported beside it. r and its intervals are returned whatever the verdict.
+
+The rule of "yes" accepts either sign of r (``docs/deviations.md``), so the
+result names the direction: ``as_asked`` when airports with a smaller gap
+stand higher (r above 0), ``opposite`` when they stand lower.
+
+One more row is reported when the caller passes it: ``class_standardised``,
+with X the gap standardised by weather class, so that the mix of weather an
+airport gets does not enter the comparison between airports.
 """
 
 from __future__ import annotations
@@ -105,6 +114,22 @@ def correlation(
     }
 
 
+STANDARDISED: Final = "class_standardised"
+
+
+def direction(r: float) -> str | None:
+    """``as_asked`` when r is above 0, ``opposite`` below, None when undefined.
+
+    X is the gap with its sign flipped, so r above 0 means that airports with
+    a smaller gap stand higher in the registered year, which is what Q asks.
+    """
+    if r > 0:
+        return "as_asked"
+    if r < 0:
+        return "opposite"
+    return None
+
+
 def _row(
     variant: str,
     gaps: Sequence[AirportGap],
@@ -156,6 +181,7 @@ def _row(
         "loo_max": found["loo_max"],
         "reliability": shrinkage.reliability,
         "verdict": verdict,
+        "direction": direction(found["r"]),
         "airports": [gap.icao for gap in used],
         "x": [float(value) for value in x],
     }
@@ -165,11 +191,15 @@ def analyse(
     connection: duckdb.DuckDBPyConnection,
     gaps: Sequence[AirportGap],
     prereg: dict[str, Any],
+    standardised: Sequence[AirportGap] | None = None,
 ) -> dict[str, Any]:
     """Q from the per-airport pre-shock gaps and the official recovery.
 
     Returns ``points`` (one per airport), ``stats`` (the deciding row first,
-    then the reported rows) and ``verdict``.
+    then the reported rows), ``verdict`` and ``direction``. ``standardised``
+    holds the class-standardised gap of the same airports; its ``n_treated``
+    is the smallest treated count among the classes, so the registered
+    minimum is asked of every class. It adds the row ``class_standardised``.
     """
     rule = prereg["crossq"]
     if (float(rule["yes_level"]), float(rule["no_level"])) != (0.95, 0.90):
@@ -199,10 +229,25 @@ def analyse(
                 False,
             )
         )
+    if standardised is not None:
+        rows.append(
+            _row(
+                STANDARDISED,
+                [gap for gap in standardised if gap.study],
+                recovery,
+                "ratio_baseline",
+                False,
+                rule,
+                False,
+            )
+        )
     shrunk_x: dict[str, float] = {}
+    standardised_x: dict[str, float] = {}
     for row in rows:
         if row["variant"] == "shrunk":
             shrunk_x = dict(zip(row["airports"], row["x"], strict=True))
+        if row["variant"] == STANDARDISED:
+            standardised_x = dict(zip(row["airports"], row["x"], strict=True))
     points = []
     for gap in gaps:
         enough = (
@@ -218,6 +263,7 @@ def analyse(
                 "x": -float(gap.estimate or 0.0) if enough else None,
                 "x_se": gap.se if enough else None,
                 "x_shrunk": shrunk_x.get(gap.icao),
+                "x_standardised": standardised_x.get(gap.icao),
                 "n_treated": gap.n_treated,
                 "y": ratios.get("ratio_baseline"),
                 "y_2018": ratios.get("ratio_2018"),
@@ -232,4 +278,9 @@ def analyse(
         "points": points,
         "stats": rows,
         "verdict": rows[0]["verdict"],
+        # A row keeps the sign of its r whatever its verdict. The result has a
+        # direction only when the deciding row can be read.
+        "direction": (
+            rows[0]["direction"] if rows[0]["verdict"] != "not_assessable" else None
+        ),
     }

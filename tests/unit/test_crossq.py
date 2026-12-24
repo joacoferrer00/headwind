@@ -105,12 +105,63 @@ def test_a_smaller_gap_with_a_faster_recovery_is_a_positive_r() -> None:
         inference.shrink(estimates, [0.05] * 20).reliability
     )
     assert row["verdict"] == result["verdict"] == "yes"
+    assert row["direction"] == result["direction"] == "as_asked"
 
     point = result["points"][0]
     assert point["x"] == -1.0 and point["y"] == pytest.approx(0.95)
     assert point["y_2018"] == pytest.approx(0.95 / 0.8)
     assert point["y_mean"] == pytest.approx(0.95 / 0.9)
     assert result["window"] == RULE["window"]
+
+
+def test_a_yes_on_a_negative_r_names_the_opposite_direction() -> None:
+    estimates = [1.0 + 0.2 * index for index in range(20)]
+    # Airports with a larger gap stand higher: the reverse of what Q asks.
+    ratios = [0.75 + 0.01 * index + 0.004 * (index % 3) for index in range(20)]
+    result = crossq.analyse(world(ratios), gaps(estimates), PREREG)
+    assert result["stats"][0]["r"] < -0.9
+    assert (result["verdict"], result["direction"]) == ("yes", "opposite")
+    assert crossq.direction(0.2) == "as_asked"
+    assert crossq.direction(-0.2) == "opposite"
+    assert crossq.direction(0.0) is None and crossq.direction(float("nan")) is None
+
+
+def test_the_class_standardised_row_is_reported_when_its_gaps_are_passed() -> None:
+    estimates = [1.0 + 0.2 * index for index in range(20)]
+    ratios = [0.95 - 0.01 * index + 0.004 * (index % 3) for index in range(20)]
+    # The standardised gaps turn the order round at the first three airports,
+    # and one airport is under the minimum in one of its classes.
+    other = [*reversed(estimates[:3]), *estimates[3:]]
+    standardised = gaps(other)
+    standardised[19] = crossq.AirportGap(
+        "A019", True, other[19], 0.05, RULE["min_treated"] - 1
+    )
+    reserve = crossq.AirportGap("A020", False, 9.0, 0.05, 400.0)
+    result = crossq.analyse(
+        world([*ratios, 0.99]),
+        [*gaps(estimates), reserve],
+        PREREG,
+        [*standardised, reserve],
+    )
+    assert [row["variant"] for row in result["stats"]] == [
+        RULE["x"],
+        *RULE["reported"],
+        crossq.STANDARDISED,
+    ]
+    row = stat(result, crossq.STANDARDISED)
+    assert not row["decides"] and row["n_airports"] == 19  # study airports only
+    x = -np.asarray(other[:19])
+    assert row["r"] == pytest.approx(
+        stats.pearsonr(x, np.asarray(ratios[:19])).statistic
+    )
+    assert row["verdict"] in verdicts.Q_VERDICTS
+    # The answer to Q is the registered row, whatever the added row reads.
+    assert result["verdict"] == stat(result, RULE["x"])["verdict"]
+    assert result["points"][0]["x_standardised"] == pytest.approx(-other[0])
+    assert result["points"][19]["x_standardised"] is None
+    assert result["points"][20]["x_standardised"] is None  # reserve
+    plain = crossq.analyse(world(ratios), gaps(estimates), PREREG)
+    assert all(point["x_standardised"] is None for point in plain["points"])
 
 
 def test_reported_rows_follow_the_registered_list() -> None:
@@ -163,6 +214,10 @@ def test_too_few_airports_or_noisy_estimates_are_not_assessable(
     result = crossq.analyse(world(ratios), gaps(estimates, se=se), PREREG)
     assert result["verdict"] == expected
     assert result["stats"][0]["r"] > 0.9  # r is reported whatever the verdict
+    # The row keeps the sign of its r. The result names a direction only when
+    # the deciding row can be read.
+    assert result["stats"][0]["direction"] == "as_asked"
+    assert result["direction"] == (None if expected == "not_assessable" else "as_asked")
 
 
 def test_airports_under_the_treated_minimum_drop_out() -> None:

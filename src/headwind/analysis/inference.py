@@ -2,6 +2,8 @@
 
 - Cluster-robust variance by week: ``V = G / (G - 1) * sum_g(psi_g^2)``.
 - t interval with degrees of freedom from treated weeks.
+- Correlation between the scores of adjacent clusters, the check on the
+  assumption that clusters are independent.
 - Linear combinations of estimates: the per-week scores of all terms are
   combined over the union of their weeks before the variance is taken, because
   one week can feed several terms.
@@ -65,6 +67,27 @@ def cluster_variance(scores: ArrayLike) -> float:
     if weeks < 2:
         return float("nan")
     return weeks / (weeks - 1) * float((psi**2).sum())
+
+
+def lag1_correlation(positions: ArrayLike, scores: ArrayLike) -> tuple[float, int]:
+    """Correlation between the scores of adjacent clusters, with the number of pairs.
+
+    ``positions`` numbers the clusters on a line (consecutive weeks differ by
+    one); two clusters are adjacent when their positions differ by one. The
+    variance formula above treats the clusters as independent, so a value well
+    above zero says that the interval is too narrow. NaN under three pairs or
+    when one side of the pairs does not vary.
+    """
+    place = np.asarray(positions, dtype=np.int64)
+    psi = np.asarray(scores, dtype=np.float64)
+    order = np.argsort(place, kind="stable")
+    place, psi = place[order], psi[order]
+    adjacent = np.diff(place) == 1
+    first, second = psi[:-1][adjacent], psi[1:][adjacent]
+    pairs = int(adjacent.sum())
+    if pairs < 3 or float(np.ptp(first)) == 0.0 or float(np.ptp(second)) == 0.0:
+        return float("nan"), pairs
+    return float(np.corrcoef(first, second)[0, 1]), pairs
 
 
 def t_quantile(level: float, df: int) -> float:

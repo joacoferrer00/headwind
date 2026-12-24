@@ -15,6 +15,12 @@ the registered plan:
 6. Per-airport gaps (H), the input of the cross-airport question (Q, in
    ``crossq.py``) and the capture summary (C).
 
+Readings added after the first full run are listed in ``docs/deviations.md``
+and computed by the same functions: the placebo in the other load bands,
+wider clusters for P and L, the period split of the high band, and the
+per-airport gap standardised by weather class. Their rows carry
+``registered: false`` and no decision rule reads them.
+
 No flight row reaches Python. One read of ``main.mart_flights_at_hub`` returns
 a panel: one row per cell (directed route x year-month x 6-hour block), ISO
 week and side, with the number of flights and the sum of their minutes, for
@@ -37,12 +43,13 @@ import re
 import sys
 import time
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Final
 
 import duckdb
 import numpy as np
 from numpy.typing import NDArray
+from scipy import stats
 
 from headwind import config
 from headwind.analysis import crossq, estimator, inference, official, verdicts
@@ -285,6 +292,37 @@ def month_number(month: str) -> int:
     return int(year) * 100 + int(number)
 
 
+def next_month(month: int) -> int:
+    """The month after ``year * 100 + month``."""
+    return month + 89 if month % 100 == 12 else month + 1
+
+
+def week_number(week: IntArray) -> IntArray:
+    """ISO week labels (``iso_year * 100 + iso_week``) as consecutive integers.
+
+    Two labels that follow each other in the calendar differ by one, across a
+    year end too.
+    """
+
+    def ordinal(label: int) -> int:
+        monday = dt.date.fromisocalendar(label // 100, label % 100, 1)
+        return (monday.toordinal() - 1) // 7
+
+    labels, inverse = np.unique(week, return_inverse=True)
+    numbers = np.asarray([ordinal(int(label)) for label in labels], dtype=np.int64)
+    found: IntArray = numbers[inverse.reshape(-1)]
+    return found
+
+
+def enough_flights(n_treated: float, n_control: float, minimum: int) -> bool:
+    """The publication rule: both sides hold at least ``minimum`` flights.
+
+    One definition for the analysis (``publishable``, which also picks the
+    airports of H) and for the export (which empties the estimate).
+    """
+    return min(n_treated, n_control) >= minimum
+
+
 def _adverse_classes(prereg: dict[str, Any]) -> tuple[str, ...]:
     classes = tuple(str(name) for name in prereg["weather"]["adverse_classes"])
     for name in classes:
@@ -399,7 +437,8 @@ def block(
 
     ``estimable`` is false when a term has no contributing cell or the
     combination has fewer than two treated weeks; the reason is recorded.
-    ``publishable`` is false under ``min_flights_published`` treated flights.
+    ``publishable`` is false when either side holds fewer than
+    ``min_flights_published`` flights (``enough_flights``).
     Counts are summed over the terms, ``treated_weeks`` is the smallest among
     them (the one behind the degrees of freedom). With ``bootstrap`` the
     week-block percentile interval is added and the wider interval decides.
@@ -459,7 +498,9 @@ def block(
         ci_method=interval.method,
         df=interval.df,
         estimable=True,
-        publishable=row["n_treated"] >= rules.min_flights,
+        publishable=enough_flights(
+            row["n_treated"], row["n_control"], rules.min_flights
+        ),
         reason=None,
     )
     return row
@@ -470,6 +511,29 @@ def as_estimate(row: dict[str, Any]) -> verdicts.Estimate | None:
     if not row["estimable"]:
         return None
     return float(row["estimate"]), float(row["ci_lo"]), float(row["ci_hi"])
+
+
+def standardised(
+    terms: Sequence[Term | None], weights: Sequence[float], rules: Rules
+) -> dict[str, Any]:
+    """``sum_k(w_k * beta_k)``: one contrast per weather class, fixed weights.
+
+    A weighted sum is only as good as its thinnest class, so it is publishable
+    when every class holds enough flights on both sides.
+    ``min_class_treated`` is the smallest treated count among the classes, 0
+    when a class has no contrast.
+    """
+    row = block(terms, weights, rules)
+    present = [item.fit for item in terms if item is not None]
+    complete = bool(terms) and len(present) == len(terms)
+    row["publishable"] = bool(row["estimable"]) and all(
+        enough_flights(fit.n_treated, fit.n_control, rules.min_flights)
+        for fit in present
+    )
+    row["min_class_treated"] = (
+        min(fit.n_treated for fit in present) if complete else 0.0
+    )
+    return row
 
 
 # --- eligibility ------------------------------------------------------------
@@ -779,13 +843,25 @@ def evaluate(
 
 
 def _variant_row(
-    variant: str, label: str, role: str, test: str, row: dict[str, Any], above: float
+    variant: str,
+    label: str,
+    role: str,
+    test: str,
+    row: dict[str, Any],
+    above: float,
+    registered: bool = True,
 ) -> dict[str, Any]:
+    """One row of the sensitivity table.
+
+    ``registered`` is false for a version added after the first full run
+    (``docs/deviations.md``): it is reported and enters no rule.
+    """
     return {
         "variant": variant,
         "label": label,
         "role": role,
         "test": test,
+        "registered": registered,
         **row,
         "holds": verdicts.holds(as_estimate(row), above),
     }
@@ -804,6 +880,7 @@ def _leave_one_out_row(
         "label": spec["label"],
         "role": "reported",
         "test": test,
+        "registered": True,
         "estimate": None,
         "range_lo": min(estimates) if estimates else None,
         "range_hi": max(estimates) if estimates else None,
@@ -823,6 +900,118 @@ def _leave_one_out_row(
             for icao, row in rows
         ],
     }
+
+
+# --- versions added after the first full run ---------------------------------
+
+# Labels of the versions added after the first full run. They are printed as
+# written, so they use the words of the page (busy months are the high-load
+# band) and say that the version was added.
+ADDED: Final = "Added check: "
+
+# (variant, label). ISO weeks are the registered cluster. Cells are nested in
+# calendar months, so a month is the widest cluster that never splits a cell.
+CLUSTERS: Final = (
+    ("cluster_2week", f"{ADDED}clusters of two weeks in place of one"),
+    ("cluster_month", f"{ADDED}clusters of calendar months in place of weeks"),
+)
+PERIOD_BEFORE: Final = "high_band_before_shock"
+PERIOD_AFTER: Final = "high_band_after_shock"
+PERIOD_DIFFERENCE: Final = "high_band_before_minus_after"
+
+
+def cluster_labels(panel: Panel, variant: str) -> IntArray:
+    """The cluster of every panel row under one of ``CLUSTERS``."""
+    if variant == "cluster_2week":
+        return week_number(panel.week) // 2
+    if variant == "cluster_month":
+        return panel.month
+    raise ValueError(f"unknown cluster variant {variant!r}")
+
+
+def cluster_rows(
+    panel: Panel,
+    eligible_codes: Sequence[int],
+    l_plan: dict[str, Any],
+    codes: dict[str, int],
+    prereg: dict[str, Any],
+    rules: Rules,
+) -> list[dict[str, Any]]:
+    """P and L of the primary specification under wider clusters.
+
+    The estimates are those of the primary specification. Only the variance
+    changes: ``treated_weeks`` then counts treated clusters, and the interval
+    is the t interval (no bootstrap).
+    """
+    rows = []
+    for variant, label in CLUSTERS:
+        wider = replace(panel, week=cluster_labels(panel, variant))
+        p_row, l_row = evaluate(
+            wider, Bands(), wider.study, eligible_codes, l_plan, codes, prereg, rules
+        )
+        for test, row in (("P", p_row), ("L", l_row)):
+            above = float(prereg[test.lower()]["interval_above"])
+            rows.append(
+                _variant_row(variant, label, "reported", test, row, above, False)
+            )
+    return rows
+
+
+def period_rows(
+    panel: Panel,
+    eligible_codes: Sequence[int],
+    l_plan: dict[str, Any],
+    codes: dict[str, int],
+    prereg: dict[str, Any],
+    rules: Rules,
+) -> list[dict[str, Any]]:
+    """The high-load band split at the end of the registered pre-shock window.
+
+    Two pooled gaps (P on the high-band months up to the end of the window,
+    and on those after it) and their class-standardised difference, built as
+    L is: the classes and weights of L, on routes with a contributing cell in
+    both periods. Load band and calendar move together in this data, and this
+    is the one contrast of periods that holds the band fixed.
+    """
+    first, last = (month_number(month) for month in prereg["crossq"]["window"])
+    periods = Bands(
+        {
+            "high": (first, last),
+            "low": (next_month(last), month_number(prereg["period"]["last_month"])),
+        }
+    )
+    high = panel.study & Bands().rows(panel, "high")
+    p_above = float(prereg["p"]["interval_above"])
+    l_above = float(prereg["l"]["interval_above"])
+    start, end = prereg["crossq"]["window"]
+    rows = []
+    for variant, label, period in (
+        (PERIOD_BEFORE, f"{ADDED}busy months from {start} to {end} only", "high"),
+        (PERIOD_AFTER, f"{ADDED}busy months after {end} only", "low"),
+    ):
+        found = block(
+            [term(panel, eligible_codes, high & periods.rows(panel, period))],
+            [1.0],
+            rules,
+        )
+        rows.append(
+            _variant_row(variant, label, "reported", "P", found, p_above, False)
+        )
+    _, difference = evaluate(
+        panel, periods, high, eligible_codes, l_plan, codes, prereg, rules
+    )
+    rows.append(
+        _variant_row(
+            PERIOD_DIFFERENCE,
+            f"{ADDED}inside busy months, {start} to {end} minus later months",
+            "reported",
+            "L",
+            difference,
+            l_above,
+            False,
+        )
+    )
+    return rows
 
 
 # --- counts and capture -----------------------------------------------------
@@ -948,29 +1137,54 @@ def analyse(
     # 2. P, with the week bootstrap.
     p_band = prereg["p"]["band"]
     p_rows = arrivals.study & by_ratio.rows(arrivals, p_band)
-    p_row = block([term(arrivals, eligible_codes, p_rows)], [1.0], rules, True)
+    p_term = term(arrivals, eligible_codes, p_rows)
+    p_row = block([p_term], [1.0], rules, True)
+    # The variance treats ISO weeks as independent. The correlation between
+    # the scores of adjacent weeks is reported beside P as the check on that.
+    lag1_r, lag1_pairs = (
+        (float("nan"), 0)
+        if p_term is None
+        else inference.lag1_correlation(
+            week_number(p_term.fit.weeks), p_term.fit.scores
+        )
+    )
+    clustering = {
+        "cluster": str(prereg["inference"]["cluster"]),
+        "weeks": 0 if p_term is None else len(p_term.fit.weeks),
+        "week_lag1_r": lag1_r,
+        "week_lag1_pairs": lag1_pairs,
+    }
     lap("p")
 
     # 3. Placebo among control flights, and the gaps per class, band and role.
     lag = int(prereg["placebo"]["lag_days"])
     shifted = panel_of(Sample(exposure=f"exposure_plus{lag}d", placebo=True))
-    placebo = block(
-        [
-            term(
-                shifted,
-                eligible_codes,
-                shifted.study & by_ratio.rows(shifted, p_band),
-                rest_is_control=True,
-            )
-        ],
-        [1.0],
-        rules,
-    )
+    shifted_terms = {
+        band: term(
+            shifted,
+            eligible_codes,
+            shifted.study & by_ratio.rows(shifted, band),
+            rest_is_control=True,
+        )
+        for band in BANDS
+    }
+    placebo = block([shifted_terms[p_band]], [1.0], rules)
     placebo["passes"] = bool(p_row["estimable"]) and verdicts.placebo_passes(
         float(p_row["estimate"] or 0.0),
         as_estimate(placebo),
         bound=prereg["placebo"]["bound"],
         min_margin=prereg["placebo"]["min_margin"],
+    )
+    # The registered placebo is the one above, in the band of P, and it alone
+    # enters the rule of P. The same contrast in the other bands, and high
+    # minus low, are reported beside the comparison of busy and quiet months.
+    placebo_bands = {
+        band: block([shifted_terms[band]], [1.0], rules)
+        for band in BANDS
+        if band != p_band
+    }
+    placebo_bands["difference"] = block(
+        [shifted_terms["high"], shifted_terms["low"]], [1.0, -1.0], rules
     )
     gaps = []
     scopes = [("pooled", eligible_codes), *((name, (codes[name],)) for name in classes)]
@@ -1069,6 +1283,11 @@ def analyse(
         )
         lap(f"variant {spec['id']}")
 
+    # Versions added after the first full run, outside every rule.
+    variants += cluster_rows(arrivals, eligible_codes, l_out, codes, prereg, rules)
+    variants += period_rows(arrivals, eligible_codes, l_out, codes, prereg, rules)
+    lap("added variants")
+
     # 6. Verdicts of the two confirmatory tests, in their fixed order.
     p_rule, l_rule = prereg["p"], prereg["l"]
     n_hold_p = verdicts.count_holding(decision_p, p_above)
@@ -1106,8 +1325,13 @@ def analyse(
     ledger_codes = tuple(codes.values())
     first_month, last_month = prereg["crossq"]["window"]
     window = Bands({"high": (month_number(first_month), month_number(last_month))})
+    # The pooled gap of an airport mixes its kinds of weather in the shares
+    # they have there. The standardised gap gives every airport the classes
+    # and weights of L, so that airports are compared on one mix.
+    mix = l_out["weights"] if l_out["assessable"] else {}
     airports: list[dict[str, Any]] = []
     pre_shock: list[crossq.AirportGap] = []
+    pre_shock_mix: list[crossq.AirportGap] = []
     for hub, (icao, role) in enumerate(hubs):
         here = arrivals.hub == hub
         gap = block(
@@ -1140,6 +1364,24 @@ def analyse(
                 n_treated=float(before["n_treated"]),
             )
         )
+        gap_mix, before_mix = (
+            standardised(
+                [term(arrivals, [codes[name]], here & rows) for name in mix],
+                list(mix.values()),
+                rules,
+            )
+            for rows in (by_ratio.rows(arrivals, "high"), window.rows(arrivals, "high"))
+        )
+        # The registered minimum of Q, asked of every class of the mix.
+        pre_shock_mix.append(
+            crossq.AirportGap(
+                icao=icao,
+                study=role == "study",
+                estimate=before_mix["estimate"],
+                se=before_mix["se"],
+                n_treated=float(before_mix["min_class_treated"]),
+            )
+        )
         airports.append(
             {
                 "icao": icao,
@@ -1147,6 +1389,7 @@ def analyse(
                 "n_arrivals": arrivals_per_airport.get(icao, 0),
                 "penalty": gap,
                 "penalty_shrunk": None,
+                "penalty_standardised": gap_mix,
                 "air_day": day_gap,
             }
         )
@@ -1163,6 +1406,19 @@ def analyse(
     )
     for row, value in zip(ranked, shrinkage.shrunk, strict=True):
         row["penalty_shrunk"] = float(value)
+    # How much of the ranking is the mix of weather: the airports with both
+    # gaps, the reliability of the standardised one and the rank correlation
+    # between the two.
+    both = [
+        row
+        for row in ranked
+        if row["penalty_standardised"]["estimable"]
+        and row["penalty_standardised"]["publishable"]
+    ]
+    pooled_gaps = [row["penalty"]["estimate"] for row in both]
+    mix_gaps = [row["penalty_standardised"]["estimate"] for row in both]
+    mix_errors = [row["penalty_standardised"]["se"] for row in both]
+    comparable = len(both) >= 3 and len(set(pooled_gaps)) > 1 and len(set(mix_gaps)) > 1
     h_out = {
         "n_airports": len(ranked),
         "mean": shrinkage.mean,
@@ -1171,10 +1427,20 @@ def analyse(
         "ranking_published": bool(
             shrinkage.reliability >= float(prereg["h"]["reliability"])
         ),
+        "standardised": {
+            "weights": dict(mix),
+            "n_airports": len(both),
+            "reliability": inference.shrink(mix_gaps, mix_errors).reliability,
+            "rank_correlation": float(stats.spearmanr(pooled_gaps, mix_gaps).statistic)
+            if comparable
+            else float("nan"),
+        },
     }
     lap("airports")
 
-    q_out = crossq.analyse(connection, pre_shock, prereg)
+    q_out = crossq.analyse(
+        connection, pre_shock, prereg, pre_shock_mix if mix else None
+    )
     capture_out = capture(connection, prereg, study)
     lap("crossq_and_capture")
 
@@ -1191,7 +1457,9 @@ def analyse(
             "eligibility": classes_out,
             "eligible_classes": list(eligible),
             "p": p_row,
+            "clustering": clustering,
             "placebo": placebo,
+            "placebo_bands": placebo_bands,
             "gaps": gaps,
             "l": l_out,
             "variants": variants,
@@ -1200,6 +1468,7 @@ def analyse(
                 "p_reason": p_reason,
                 "l": l_verdict,
                 "q": q_out["verdict"],
+                "q_direction": q_out["direction"],
                 "n_holding_p": n_hold_p,
                 "n_holding_l": n_hold_l,
             },
