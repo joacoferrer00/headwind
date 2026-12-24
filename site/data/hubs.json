@@ -555,6 +555,7 @@
  "standardised": {
   "n_airports": 20,
   "rank_correlation": 0.9534,
+  "registered": false,
   "reliability": 0.8509,
   "weights": {
    "low_visibility": 0.7626,

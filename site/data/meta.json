@@ -2,11 +2,12 @@
  "bootstrap_draws": 500,
  "clustering": {
   "cluster": "iso_week",
+  "registered": false,
   "week_lag1_pairs": 116,
   "week_lag1_r": 0.3103,
   "weeks": 120
  },
- "code_hash": "14cf9e891ab1b92950585d013b6902fd97dc606e889864bc7210291333349db3",
+ "code_hash": "0386c77508924aaf21ed40c3ec8ff5e5eeb0a35c66dc35c9ca592822d165f6cb",
  "counts": {
   "arrivals_analysed": 4631433,
   "arrivals_compared": 942212,
