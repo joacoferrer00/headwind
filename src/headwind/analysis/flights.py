@@ -17,8 +17,10 @@ the registered plan:
 
 Readings added after the first full run are listed in ``docs/deviations.md``
 and computed by the same functions: the placebo in the other load bands,
-wider clusters for P and L, the period split of the high band, and the
-per-airport gap standardised by weather class. Their rows carry
+wider clusters and more bootstrap draws for P and L, the period split of the
+high band and each period against the low band, L net of its placebo, the other
+readings of the sample rules, and the per-airport gap standardised by weather
+class. Their rows carry
 ``registered: false`` and no decision rule reads them.
 
 No flight row reaches Python. One read of ``main.mart_flights_at_hub`` returns
@@ -216,13 +218,16 @@ class Sample:
     on a day with no adverse hour, primary scheme, the registered control),
     ``any_benign`` or ``benign_day`` (day class benign). With ``placebo`` the
     sample is the registered control flights and every flight that is not
-    treated by ``exposure`` stays on the control side.
+    treated by ``exposure`` stays on the control side; ``placebo_benign_only``
+    reads as control only those whose ``exposure`` is benign, and its contrast
+    is taken without ``rest_is_control``.
     """
 
     hub_role: str = "arrival"
     exposure: str = "exposure_primary"
     control: str = "benign_clear_day"
     placebo: bool = False
+    placebo_benign_only: bool = False
     dropped_dates: tuple[str, ...] = ()
 
 
@@ -358,7 +363,12 @@ def _panel_sql(prereg: dict[str, Any], sample: Sample) -> str:
         for code, name in enumerate(_adverse_classes(prereg), start=1)
     )
     if sample.placebo:
-        side = f"case f.{sample.exposure} {whens} else {CONTROL} end"
+        rest = (
+            f"when 'benign' then {CONTROL}"
+            if sample.placebo_benign_only
+            else f"else {CONTROL}"
+        )
+        side = f"case f.{sample.exposure} {whens} {rest} end"
         where = f"{clear} and f.{sample.exposure} <> 'unknown'"
     else:
         side = (
@@ -613,13 +623,8 @@ def eligibility(
 # --- L ----------------------------------------------------------------------
 
 
-def l_terms(
-    panel: Panel, code: int, bands: Bands, rows: BoolArray
-) -> tuple[dict[str, Term | None], int]:
-    """One class on the routes with a contributing cell of it in both bands.
-
-    Returns the contrast per band on those routes, and the number of routes.
-    """
+def l_routes(panel: Panel, code: int, bands: Bands, rows: BoolArray) -> IntArray:
+    """The routes with a contributing cell of one class in both bands."""
     use = rows & ((panel.side == code) | (panel.side == CONTROL))
     size = panel.n_cells
     treated = np.bincount(
@@ -631,10 +636,20 @@ def l_terms(
         minlength=size,
     )  # fmt: skip
     contributing = use & ((treated > 0) & (control > 0))[panel.cell]
-    routes = np.intersect1d(
+    return np.intersect1d(
         np.unique(panel.route[contributing & bands.rows(panel, "high")]),
         np.unique(panel.route[contributing & bands.rows(panel, "low")]),
     )
+
+
+def l_terms(
+    panel: Panel, code: int, bands: Bands, rows: BoolArray
+) -> tuple[dict[str, Term | None], int]:
+    """One class on the routes with a contributing cell of it in both bands.
+
+    Returns the contrast per band on those routes, and the number of routes.
+    """
+    routes = l_routes(panel, code, bands, rows)
     on_routes = rows & np.isin(panel.route, routes)
     return (
         {
@@ -721,6 +736,21 @@ def l_combined(
         "low": block(low, share, rules),
         "mid": block(mid, share, rules),
     }
+
+
+def l_contrast(
+    panel: Panel,
+    bands: Bands,
+    rows: BoolArray,
+    weights: dict[str, float],
+    codes: dict[str, int],
+) -> tuple[list[Term | None], list[float]]:
+    """The terms of D with their coefficients: high, then low with a minus sign."""
+    terms_of = {name: l_terms(panel, codes[name], bands, rows)[0] for name in weights}
+    return (
+        [terms_of[name][band] for band in ("high", "low") for name in weights],
+        [sign * share for sign in (1.0, -1.0) for share in weights.values()],
+    )
 
 
 def _require(item: Term | None) -> Term:
@@ -826,19 +856,7 @@ def evaluate(
         l_row = block([], [], rules)
         l_row["reason"] = "l_not_assessable"
         return p_row, l_row
-    terms_of = {
-        name: l_terms(panel, codes[name], bands, rows)[0] for name in l_plan["classes"]
-    }
-    weights = l_plan["weights"]
-    names = list(weights)
-    l_row = block(
-        [
-            *(terms_of[name]["high"] for name in names),
-            *(terms_of[name]["low"] for name in names),
-        ],
-        [*(weights[name] for name in names), *(-weights[name] for name in names)],
-        rules,
-    )
+    l_row = block(*l_contrast(panel, bands, rows, l_plan["weights"], codes), rules)
     return p_row, l_row
 
 
@@ -910,7 +928,9 @@ def _leave_one_out_row(
 ADDED: Final = "Added check: "
 
 # (variant, label). ISO weeks are the registered cluster. Cells are nested in
-# calendar months, so a month is the widest cluster that never splits a cell.
+# calendar months, so a month is the narrowest cluster that never splits a cell.
+# A week cuts across cells, and its variance leaves out what the weeks of a cell
+# share through their common control flights.
 CLUSTERS: Final = (
     ("cluster_2week", f"{ADDED}clusters of two weeks in place of one"),
     ("cluster_month", f"{ADDED}clusters of calendar months in place of weeks"),
@@ -918,6 +938,24 @@ CLUSTERS: Final = (
 PERIOD_BEFORE: Final = "high_band_before_shock"
 PERIOD_AFTER: Final = "high_band_after_shock"
 PERIOD_DIFFERENCE: Final = "high_band_before_minus_after"
+BEFORE_LOW: Final = "high_before_shock_minus_low"
+# Busy and quiet months of the same years: the contrast that leaves out the
+# busy months from before the shock.
+SAME_ERA: Final = "high_after_shock_minus_low"
+SAME_ERA_MONTH: Final = "high_after_shock_minus_low_cluster_month"
+NET_OF_PLACEBO: Final = "difference_net_of_placebo"
+SAME_ERA_NET: Final = "high_after_shock_minus_low_net_of_placebo"
+MORE_DRAWS: Final = "more_bootstrap_draws"
+DRAWS_FACTOR: Final = 10
+COMMON_ROUTES: Final = "routes_common_to_classes"
+ALL_ROUTE_WEIGHTS: Final = "weights_on_all_routes"
+# How a class is named in a label.
+CLASS_WORDS: Final = {
+    "thunderstorm": "thunderstorms",
+    "snow_ice": "snow or ice",
+    "low_visibility": "low visibility",
+    "strong_wind": "strong wind",
+}
 
 
 def cluster_labels(panel: Panel, variant: str) -> IntArray:
@@ -1012,6 +1050,164 @@ def period_rows(
         )
     )
     return rows
+
+
+def high_band_only(panel: Panel, prereg: dict[str, Any], after: bool) -> Panel:
+    """The panel with the high band cut to one side of the shock.
+
+    ``after`` keeps the high-band months after the registered pre-shock window,
+    otherwise those up to its end. The other high-band rows lose their band.
+    The low band is untouched.
+    """
+    end = month_number(prereg["crossq"]["window"][1])
+    other = (panel.month <= end) if after else (panel.month > end)
+    dropped = Bands().rows(panel, "high") & other
+    return replace(panel, band=np.where(dropped, -1, panel.band))
+
+
+def pooled_placebo_sides(shifted: Panel, eligible_codes: Sequence[int]) -> Panel:
+    """The placebo panel with every side outside the pool on the control side.
+
+    This is what ``rest_is_control`` does for the pooled placebo, written into
+    the panel so that a contrast per class keeps the same control flights and
+    leaves the other pooled class out.
+    """
+    inside = np.isin(shifted.side, list(eligible_codes))
+    return replace(shifted, side=np.where(inside, shifted.side, CONTROL))
+
+
+def contrast_rows(
+    panel: Panel,
+    shifted: Panel,
+    eligible_codes: Sequence[int],
+    l_plan: dict[str, Any],
+    codes: dict[str, int],
+    prereg: dict[str, Any],
+    rules: Rules,
+) -> list[dict[str, Any]]:
+    """D read in other ways, with the classes and weights of L.
+
+    - The busy months of each side of the shock against the quiet months. The
+      later ones share their years with the quiet months, so that row holds the
+      era fixed; it is also given with month clusters and per class.
+    - D, and the same-era contrast, minus the same contrast of the placebo
+      flights (``shifted``), with one variance from the combined week scores.
+    - The two sample choices the plan leaves open: routes common to every
+      class, and weights counted on all routes.
+    - P and D with ``DRAWS_FACTOR`` times the registered bootstrap draws.
+    """
+    above = {test: float(prereg[test.lower()]["interval_above"]) for test in "PL"}
+    end = str(prereg["crossq"]["window"][1])
+    bands = Bands()
+    out: list[dict[str, Any]] = []
+
+    def add(variant: str, label: str, row: dict[str, Any], test: str = "L") -> None:
+        out.append(
+            _variant_row(
+                variant, ADDED + label, "reported", test, row, above[test], False
+            )
+        )
+
+    more = replace(rules, draws=rules.draws * DRAWS_FACTOR)
+    draws = f"{more.draws:,} bootstrap draws in place of {rules.draws:,}"
+    p_rows = panel.study & bands.rows(panel, prereg["p"]["band"])
+    add(
+        MORE_DRAWS,
+        draws,
+        block([term(panel, eligible_codes, p_rows)], [1.0], more, True),
+        "P",
+    )
+    if not l_plan["assessable"]:
+        return out
+    weights = l_plan["weights"]
+    placebo = pooled_placebo_sides(shifted, eligible_codes)
+
+    def contrast(
+        of: Panel, mix: dict[str, float] = weights, rows: BoolArray | None = None
+    ) -> tuple[list[Term | None], list[float]]:
+        return l_contrast(of, bands, of.study if rows is None else rows, mix, codes)
+
+    def net(of: Panel, minus: Panel) -> dict[str, Any]:
+        terms, shares = contrast(of)
+        null_terms, null_shares = contrast(minus)
+        return block(
+            [*terms, *null_terms], [*shares, *(-value for value in null_shares)], rules
+        )
+
+    later = high_band_only(panel, prereg, after=True)
+    same_era = f"busy months after {end} minus quiet months"
+    add(MORE_DRAWS, draws, block(*contrast(panel), more, True))
+    add(
+        BEFORE_LOW,
+        f"busy months up to {end} minus quiet months",
+        block(*contrast(high_band_only(panel, prereg, after=False)), rules),
+    )
+    add(SAME_ERA, same_era, block(*contrast(later), rules))
+    by_month = replace(later, week=cluster_labels(later, "cluster_month"))
+    add(
+        SAME_ERA_MONTH,
+        f"{same_era}, clusters of calendar months",
+        block(*contrast(by_month), rules),
+    )
+    for name in weights:
+        add(
+            f"{SAME_ERA}_{name}",
+            f"{same_era}, {CLASS_WORDS.get(name, name)} alone",
+            block(*contrast(later, {name: 1.0}), rules),
+        )
+    add(
+        NET_OF_PLACEBO,
+        "the difference minus the same difference of the placebo",
+        net(panel, placebo),
+    )
+    add(
+        SAME_ERA_NET,
+        f"{same_era}, minus the same difference of the placebo",
+        net(later, high_band_only(placebo, prereg, after=True)),
+    )
+    routes = [l_routes(panel, codes[name], bands, panel.study) for name in weights]
+    common = routes[0]
+    for found in routes[1:]:
+        common = np.intersect1d(common, found)
+    add(
+        COMMON_ROUTES,
+        "only routes that serve every kind of weather",
+        block(*contrast(panel, rows=panel.study & np.isin(panel.route, common)), rules),
+    )
+    treated = {
+        name: _require(
+            term(panel, [codes[name]], panel.study & bands.rows(panel, "high"))
+        ).fit.n_treated
+        for name in weights
+    }
+    total = sum(treated.values())
+    add(
+        ALL_ROUTE_WEIGHTS,
+        "weights of the kinds of weather counted on every route",
+        block(
+            *contrast(panel, {name: count / total for name, count in treated.items()}),
+            rules,
+        ),
+    )
+    return out
+
+
+def l_placebo(
+    shifted: Panel,
+    eligible_codes: Sequence[int],
+    l_plan: dict[str, Any],
+    codes: dict[str, int],
+    rules: Rules,
+) -> dict[str, Any]:
+    """The placebo built as L is: classes and weights of L, routes in both bands."""
+    if not l_plan["assessable"]:
+        return {}
+    placebo = pooled_placebo_sides(shifted, eligible_codes)
+    terms_of = {
+        name: l_terms(placebo, codes[name], Bands(), placebo.study)[0]
+        for name in l_plan["weights"]
+    }
+    return l_combined(terms_of, l_plan["weights"], rules)
 
 
 # --- counts and capture -----------------------------------------------------
@@ -1186,6 +1382,22 @@ def analyse(
     placebo_bands["difference"] = block(
         [shifted_terms["high"], shifted_terms["low"]], [1.0, -1.0], rules
     )
+    # The other reading of its control side: only flights whose later weather is
+    # benign. Reported, outside the rule.
+    benign_only = panel_of(
+        Sample(exposure=f"exposure_plus{lag}d", placebo=True, placebo_benign_only=True)
+    )
+    placebo_benign = block(
+        [
+            term(
+                benign_only,
+                eligible_codes,
+                benign_only.study & by_ratio.rows(benign_only, p_band),
+            )
+        ],
+        [1.0],
+        rules,
+    )
     gaps = []
     scopes = [("pooled", eligible_codes), *((name, (codes[name],)) for name in classes)]
     for scope, scope_codes in scopes:
@@ -1204,6 +1416,7 @@ def analyse(
 
     # 4. L on the primary specification.
     l_out = l_primary(prereg, arrivals, eligible, codes, rules)
+    placebo_l = l_placebo(shifted, eligible_codes, l_out, codes, rules)
     lap("l")
 
     # 5. Registered variants.
@@ -1286,6 +1499,9 @@ def analyse(
     # Versions added after the first full run, outside every rule.
     variants += cluster_rows(arrivals, eligible_codes, l_out, codes, prereg, rules)
     variants += period_rows(arrivals, eligible_codes, l_out, codes, prereg, rules)
+    variants += contrast_rows(
+        arrivals, shifted, eligible_codes, l_out, codes, prereg, rules
+    )
     lap("added variants")
 
     # 6. Verdicts of the two confirmatory tests, in their fixed order.
@@ -1460,6 +1676,8 @@ def analyse(
             "clustering": clustering,
             "placebo": placebo,
             "placebo_bands": placebo_bands,
+            "placebo_benign_only": placebo_benign,
+            "placebo_l": placebo_l,
             "gaps": gaps,
             "l": l_out,
             "variants": variants,

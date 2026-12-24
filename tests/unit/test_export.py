@@ -56,6 +56,13 @@ def results(**changes: Any) -> dict[str, Any]:
             "low": block(-0.4, n_treated=900.0, n_control=5000.0),
             "difference": block(0.45),
         },
+        "placebo_benign_only": block(-0.05),
+        "placebo_l": {
+            "high": block(0.1),
+            "mid": block(-0.4),
+            "low": block(-0.5),
+            "difference": block(0.6),
+        },
         "gaps": [
             {"scope": "pooled", "band": "high", "role": "arrival", **block(3.0)},
             {"scope": "pooled", "band": "low", "role": "arrival", **block(1.0)},
@@ -268,6 +275,22 @@ def test_penalty_rows() -> None:
         for row in rows
         if (row["scope"], row["role"]) == ("pooled", "placebo")
     ] == [("high", 0.05), ("mid", -0.3), ("low", -0.4), ("difference", 0.45)]
+    # Every row added after the first full run says so.
+    assert {
+        (row["scope"], row["role"], row["band"])
+        for row in rows
+        if not row["registered"]
+    } == {
+        ("pooled", "placebo", "mid"),
+        ("pooled", "placebo", "low"),
+        ("pooled", "placebo", "difference"),
+        ("pooled", "placebo_benign_only", "high"),
+        *(("l_standardised", "placebo", band) for band in export.L_BANDS),
+    }
+    assert (
+        one(rows, scope="l_standardised", role="placebo", band="difference")["estimate"]
+        == 0.6
+    )
     fog = one(rows, scope="low_visibility", band="high")
     assert fog["eligible"] is True and fog["eligibility"]["wind"] is True
     snow = one(rows, scope="snow_ice", band="high")
@@ -275,16 +298,19 @@ def test_penalty_rows() -> None:
     assert snow["eligible"] is False and snow["eligibility"]["treated_weeks"] is False
     assert one(rows, scope="AAAA")["estimate"] == 2.5
     assert one(rows, scope="BBBB")["estimate"] is None
-    assert [row["band"] for row in rows if row["scope"] == "l_standardised"] == list(
-        export.L_BANDS
-    )
+    assert [row["band"] for row in rows if row["scope"] == "l_standardised"] == [
+        *export.L_BANDS,
+        *export.L_BANDS,
+    ]
     by_class = one(rows, scope="l_class:low_visibility", band="difference")
     assert (by_class["estimate"], by_class["weight"]) == (2.5, 0.7654)
     assert pooled["weight"] is None and pooled["eligible"] is None
 
 
 def test_penalty_has_no_standardised_row_when_l_is_not_assessable() -> None:
-    rows = export.penalty(results(l={"assessable": False, "class_rows": []}), PREREG)
+    rows = export.penalty(
+        results(l={"assessable": False, "class_rows": []}, placebo_l={}), PREREG
+    )
     assert not [row for row in rows if row["scope"].startswith("l_")]
 
 
@@ -354,6 +380,7 @@ def test_hub_rows() -> None:
     )
     assert second["penalty_standardised_estimate"] is None
     assert found["standardised"] == {
+        "registered": False,
         "weights": {"low_visibility": 0.7654, "thunderstorm": 0.2346},
         "n_airports": 1,
         "reliability": 0.6123,

@@ -285,6 +285,29 @@ def test_the_busy_month_gap_is_the_same_before_and_after_the_shock(
     assert difference["ci_lo"] <= 0.0 <= difference["ci_hi"]
 
 
+def test_same_era_and_net_contrasts_recover_the_planted_difference(
+    results: dict[str, Any],
+) -> None:
+    """The world plants one gap per class and band and no week-later pattern.
+
+    Each busy period against the quiet months, and D minus its placebo, read the
+    planted difference at the weights of L.
+    """
+    weights = results["l"]["weights"]
+    planted = sum(weights[name] * planted_difference(name) for name in POOLED)
+    placebo = results["placebo_l"]["difference"]
+    assert placebo["ci_lo"] <= 0.0 <= placebo["ci_hi"]
+    for name in (flights.BEFORE_LOW, flights.SAME_ERA, flights.NET_OF_PLACEBO):
+        row = variant(results, name, "L")
+        assert not row["registered"]
+        assert row["estimate"] == pytest.approx(planted, abs=TOLERANCE_MINUTES), name
+        assert row["ci_lo"] > 0, name
+    same_era = variant(results, flights.SAME_ERA, "L")
+    by_month = variant(results, flights.SAME_ERA_MONTH, "L")
+    assert by_month["estimate"] == pytest.approx(same_era["estimate"], abs=1e-9)
+    assert by_month["treated_weeks"] < same_era["treated_weeks"]
+
+
 def test_airport_gaps_standardised_by_class_recover_the_planted_gap(
     results: dict[str, Any],
 ) -> None:

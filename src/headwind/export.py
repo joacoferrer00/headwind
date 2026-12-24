@@ -42,7 +42,7 @@ from typing import Any, Final
 import duckdb
 
 from headwind import config
-from headwind.analysis import flights, official
+from headwind.analysis import crossq, flights, official
 from headwind.checks import stale
 
 Row = dict[str, Any]
@@ -326,7 +326,10 @@ def penalty(results: Results, prereg: Prereg) -> list[Row]:
     band of P is P itself, with the interval that decides. The placebo is the
     pooled row with role ``placebo``: the registered one in the band of P,
     and the same contrast in the other bands and as high minus low (band
-    ``difference``), which enter no rule.
+    ``difference``), which enter no rule. ``placebo_benign_only`` is the
+    registered placebo with only later-benign flights as control, and the
+    placebo of scope ``l_standardised`` is built as L is. ``registered`` is
+    false on every row added after the first full run (``docs/deviations.md``).
     """
     minimum = int(prereg["inference"]["min_flights_published"])
     p_band = str(prereg["p"]["band"])
@@ -338,12 +341,14 @@ def penalty(results: Results, prereg: Prereg) -> list[Row]:
         role: str,
         block: Mapping[str, Any],
         weight: float | None = None,
+        registered: bool = True,
     ) -> Row:
         flags = classes.get(scope)
         return {
             "scope": scope,
             "band": band,
             "role": role,
+            "registered": registered,
             **reading(block, minimum),
             "weight": _number(weight),
             "eligible": bool(flags["eligible"]) if flags else None,
@@ -357,7 +362,15 @@ def penalty(results: Results, prereg: Prereg) -> list[Row]:
         rows.append(row(*key, block))
     rows.append(row("pooled", p_band, "placebo", results["placebo"]))
     for band, found in results["placebo_bands"].items():
-        rows.append(row("pooled", band, "placebo", found))
+        rows.append(row("pooled", band, "placebo", found, registered=False))
+    benign_only = results["placebo_benign_only"]
+    rows.append(
+        row("pooled", p_band, "placebo_benign_only", benign_only, registered=False)
+    )
+    for band in L_BANDS:
+        if band in results["placebo_l"]:
+            found = results["placebo_l"][band]
+            rows.append(row("l_standardised", band, "placebo", found, registered=False))
     for airport in results["airports"]:
         rows.append(row(airport["icao"], "high", "arrival", airport["penalty"]))
     standardised = results["l"]
@@ -386,8 +399,9 @@ def sensitivity(results: Results, prereg: Prereg) -> list[Row]:
     ``estimate`` is the estimate of the primary specification that the range
     surrounds, and the two counts are the smallest among the runs.
     ``registered`` is false on a version added after the first full run
-    (``docs/deviations.md``). On the two cluster versions ``treated_weeks``
-    counts treated clusters.
+    (``docs/deviations.md``). On the versions with wider clusters
+    ``treated_weeks`` counts treated clusters. On the versions net of the placebo
+    ``n_treated`` adds the arrivals treated in both contrasts.
     """
     minimum = int(prereg["inference"]["min_flights_published"])
     primary = {
@@ -441,7 +455,8 @@ def hubs(results: Results, airports: Sequence[Row], prereg: Prereg) -> dict[str,
     on one mix of weather classes (the weights of L), and ``standardised``
     says how the ranking fares under it: the airports with both gaps, the
     reliability of the standardised one and the rank correlation between the
-    two.
+    two. Its ``registered`` is false and speaks for the
+    ``penalty_standardised_*`` columns too.
     """
     minimum = int(prereg["inference"]["min_flights_published"])
     analysed = {row["icao"]: row for row in results["airports"]}
@@ -489,6 +504,7 @@ def hubs(results: Results, airports: Sequence[Row], prereg: Prereg) -> dict[str,
         "airports": rows,
         "reliability": _number(results["h"]["reliability"]),
         "standardised": {
+            "registered": False,
             "weights": {name: _number(share) for name, share in mix["weights"].items()},
             "n_airports": _count(mix["n_airports"]),
             "reliability": _number(mix["reliability"]),
@@ -498,7 +514,11 @@ def hubs(results: Results, airports: Sequence[Row], prereg: Prereg) -> dict[str,
 
 
 def original_question(results: Results) -> dict[str, list[Row]]:
-    """Q: one point per airport and one row of statistics per variant."""
+    """Q: one point per airport and one row of statistics per variant.
+
+    ``registered`` is false on the class-standardised row, added after the
+    first full run (``docs/deviations.md``).
+    """
     source = results["crossq"]
     points = [
         {
@@ -520,6 +540,7 @@ def original_question(results: Results) -> dict[str, list[Row]]:
             for key, value in row.items()
             if key not in ("airports", "decides")
         }
+        | {"registered": row["variant"] != crossq.STANDARDISED}
         for row in source["stats"]
     ]
     return {"points": points, "stats": stats}
@@ -762,6 +783,7 @@ def build(
         },
         "bootstrap_draws": _count(results["specification"]["bootstrap_draws"]),
         "clustering": {
+            "registered": False,
             "cluster": clustering["cluster"],
             "weeks": _count(clustering["weeks"]),
             "week_lag1_r": _number(clustering["week_lag1_r"]),

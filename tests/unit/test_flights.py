@@ -192,6 +192,22 @@ def test_placebo_sample_is_the_control_flights_split_by_later_weather() -> None:
     assert found.fit.n_control == 3  # benign, strong wind and marginal a week later
     assert found.fit.beta == pytest.approx(11.0 - 12.0)
 
+    strict = flights.load_panel(
+        connection,
+        PREREG,
+        flights.Sample(
+            exposure="exposure_plus7d", placebo=True, placebo_benign_only=True
+        ),
+    )
+    found = flights.term(
+        strict,
+        [CODE["low_visibility"]],
+        np.ones(len(strict.cell), dtype=bool),
+    )
+    assert found is not None
+    assert found.fit.n_control == 1  # only the flight with a benign hour later
+    assert found.fit.beta == pytest.approx(11.0 - 10.0)
+
 
 def test_dropped_dates_leave_the_sample() -> None:
     connection = hand_world(HAND_ROWS)
@@ -744,6 +760,17 @@ def test_every_registered_variant_has_its_rows(results: dict[str, Any]) -> None:
         (flights.PERIOD_BEFORE, "P"),
         (flights.PERIOD_AFTER, "P"),
         (flights.PERIOD_DIFFERENCE, "L"),
+        (flights.MORE_DRAWS, "P"),
+        (flights.MORE_DRAWS, "L"),
+        (flights.BEFORE_LOW, "L"),
+        (flights.SAME_ERA, "L"),
+        (flights.SAME_ERA_MONTH, "L"),
+        (f"{flights.SAME_ERA}_thunderstorm", "L"),
+        (f"{flights.SAME_ERA}_low_visibility", "L"),
+        (flights.NET_OF_PLACEBO, "L"),
+        (flights.SAME_ERA_NET, "L"),
+        (flights.COMMON_ROUTES, "L"),
+        (flights.ALL_ROUTE_WEIGHTS, "L"),
     }
     assert {row["role"] for row in added} == {"reported"}
     assert results["verdicts"]["n_holding_p"] == sum(
@@ -842,6 +869,83 @@ def test_the_high_band_is_split_at_the_end_of_the_pre_shock_window(
     assert difference["estimate"] == pytest.approx(expected, abs=1e-9)
     # The effects of this world do not change inside the busy period.
     assert abs(difference["estimate"]) < 0.5
+
+
+def test_each_busy_period_is_set_against_the_quiet_months(
+    world: duckdb.DuckDBPyConnection, results: dict[str, Any]
+) -> None:
+    weights = results["l"]["weights"]
+    for name, where in (
+        (flights.BEFORE_LOW, "year_month <= '2020-02'"),
+        (flights.SAME_ERA, "year_month > '2020-02'"),
+    ):
+        # Every route of the two study airports flies in both bands.
+        expected = 0.0
+        for kind, weight in weights.items():
+            treated = f"exposure_primary = '{kind}'"
+            busy = by_rows(world, treated, f"{STUDY_HIGH} and {where}")
+            quiet = by_rows(world, treated, STUDY_HIGH.replace("'high'", "'low'"))
+            assert busy is not None and quiet is not None
+            expected += weight * (busy.beta - quiet.beta)
+            if name == flights.SAME_ERA:
+                alone = variant(results, f"{name}_{kind}", "L")
+                assert alone["estimate"] == pytest.approx(busy.beta - quiet.beta)
+        assert variant(results, name, "L")["estimate"] == pytest.approx(expected)
+    # One busy month after the shock in this world: a cluster count of one gives
+    # no interval, and the row says so.
+    by_month = variant(results, flights.SAME_ERA_MONTH, "L")
+    assert not by_month["estimable"]
+    assert by_month["reason"] == "under_two_treated_weeks"
+
+
+def test_the_placebo_difference_is_built_as_l_is_and_taken_off_d(
+    world: duckdb.DuckDBPyConnection, results: dict[str, Any]
+) -> None:
+    # One class a week later against the flights the pooled placebo calls control:
+    # benign, marginal, strong wind and snow or ice, never the other pooled class.
+    clear = "exposure_primary = 'benign' and hub_day_adverse_hours = 0"
+    expected = 0.0
+    for kind, weight in results["l"]["weights"].items():
+        other = next(name for name in results["l"]["weights"] if name != kind)
+        for sign, band in ((1.0, "high"), (-1.0, "low")):
+            rows = world.execute(
+                f"""
+                select
+                    tracked_minutes_wins,
+                    exposure_plus7d = '{kind}',
+                    route_key || '|' || year_month || '|' || block_6h,
+                    iso_year_week
+                from mart_flights_at_hub
+                where hub_role = 'arrival' and hub_icao in ('AAAA', 'BBBB')
+                    and load_band = '{band}' and {clear}
+                    and exposure_plus7d not in ('unknown', '{other}')
+                order by 3, 4, 1
+                """
+            ).fetchall()
+            direct = estimator.within_cell(*zip(*rows, strict=True))
+            assert direct is not None
+            expected += sign * weight * direct.beta
+    placebo = results["placebo_l"]["difference"]
+    assert placebo["estimate"] == pytest.approx(expected, abs=1e-9)
+    net = variant(results, flights.NET_OF_PLACEBO, "L")
+    assert net["estimate"] == pytest.approx(
+        results["l"]["difference"]["estimate"] - expected, abs=1e-9
+    )
+    assert net["se"] > 0
+
+
+def test_the_other_readings_of_l_and_more_draws(results: dict[str, Any]) -> None:
+    # Both classes fly on every route here: the two readings change nothing.
+    assert results["l"]["difference"]["estimate"] == pytest.approx(
+        variant(results, flights.COMMON_ROUTES, "L")["estimate"]
+    )
+    assert results["l"]["difference"]["estimate"] == pytest.approx(
+        variant(results, flights.ALL_ROUTE_WEIGHTS, "L")["estimate"]
+    )
+    for test, registered in (("P", results["p"]), ("L", results["l"]["difference"])):
+        row = variant(results, flights.MORE_DRAWS, test)
+        assert row["estimate"] == registered["estimate"]
+        assert row["bootstrap_draws"] == registered["bootstrap_draws"] * 10
 
 
 def test_calendar_variant_reads_its_windows(
