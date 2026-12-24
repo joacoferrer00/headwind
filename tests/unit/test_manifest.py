@@ -214,7 +214,9 @@ def test_every_source_has_a_converter_hash() -> None:
     assert len(set(hashes.values())) == len(hashes) - 1
 
 
-def test_verify_compares_the_bronze_file_with_its_recorded_size(tmp_path: Path) -> None:
+def test_verify_compares_the_bronze_file_with_its_recorded_checksum(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     entry = _entry(tmp_path)
     output = tmp_path / "bronze" / "eurocontrol" / "airport_traffic.parquet"
     record = manifest.Manifest.load(tmp_path / "manifest.json")
@@ -226,6 +228,17 @@ def test_verify_compares_the_bronze_file_with_its_recorded_size(tmp_path: Path) 
     output.write_bytes(b"PAR1 and something else")
     assert record.bronze_is_current("airport_traffic", output, [entry])
     assert not record.bronze_is_current("airport_traffic", output, [entry], verify=True)
+    # An edit that keeps the size is found too.
+    output.write_bytes(b"PAR2")
+    assert not record.bronze_is_current("airport_traffic", output, [entry], verify=True)
+    output.write_bytes(b"PAR1")
+    assert record.bronze_is_current("airport_traffic", output, [entry], verify=True)
+    # Another DuckDB version converts again, with or without --verify.
+    versions = manifest.tool_versions()
+    monkeypatch.setattr(
+        manifest, "tool_versions", lambda: versions | {"duckdb": "0.0.0"}
+    )
+    assert not record.bronze_is_current("airport_traffic", output, [entry])
 
 
 def test_schema_hash_follows_names_types_and_null_markers() -> None:

@@ -212,7 +212,7 @@ def test_verify_rebuilds_a_bronze_file_that_was_replaced(
     assert ingest.ingest_reference("demo", verify=False) == 0
     converted = demo.bronze_metar.read_bytes()
     # A shorter file under the same name. Without --verify the manifest record
-    # is taken at its word; with it the size on disk is compared.
+    # is taken at its word; with it the file on disk is compared.
     demo.bronze_metar.write_bytes(converted[: len(converted) // 2])
     capsys.readouterr()
     assert ingest.ingest_reference("demo", verify=False) == 0

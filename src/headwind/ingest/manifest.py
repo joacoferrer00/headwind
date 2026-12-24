@@ -390,11 +390,12 @@ class Manifest:
         verify: bool = False,
     ) -> bool:
         """True when the bronze file exists and was built from exactly these
-        inputs, with the current spec and the current converter code.
+        inputs, with the current spec, the current converter code and the
+        installed DuckDB version.
 
-        With ``verify`` the file on disk must also have the byte size recorded
-        when it was converted, so a file that was replaced or cut short is
-        converted again.
+        With ``verify`` the file on disk must also have the sha256 recorded
+        when it was converted, so a file that was edited, replaced or cut short
+        is converted again.
         """
         record = self.bronze.get(name)
         if not (
@@ -403,9 +404,13 @@ class Manifest:
             and record.get("inputs") == _inputs(entries)
             and record.get("schema_hash") == _schema_hashes(entries)
             and record.get("converter_hash") == _converter_hashes(entries)
+            and record.get("tools", {}).get("duckdb") == tool_versions()["duckdb"]
         ):
             return False
-        return not verify or record.get("bytes") == output.stat().st_size
+        return not verify or (
+            record.get("bytes") == output.stat().st_size
+            and record.get("sha256") == digest(output).sha256
+        )
 
     def record_bronze(
         self,
@@ -424,6 +429,7 @@ class Manifest:
             "converter_hash": _converter_hashes(entries),
             "rows": rows,
             "bytes": output.stat().st_size,
+            "sha256": digest(output).sha256,
             "converted_at": _now(),
             "tools": tool_versions(),
         }
