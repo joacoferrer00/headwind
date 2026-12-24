@@ -1,33 +1,53 @@
 {
-  "built_at": "2026-12-24T21:57:21Z",
-  "code_hash": "0386c77508924aaf21ed40c3ec8ff5e5eeb0a35c66dc35c9ca592822d165f6cb",
+  "built_at": "2026-12-24T22:53:04Z",
+  "code_hash": "3923856682fd15559cc6c3119c085e78d93f4fc80ffcef16de3b35f6c649cd7d",
   "database_gb": 4.0,
   "dbt": {
     "data_tests": 158,
     "error": 0,
-    "pass": 188,
+    "pass": 189,
     "skip": 0,
-    "unit_tests": 6,
-    "warn": 1
+    "unit_tests": 7,
+    "warn": 1,
+    "warnings": [
+      {
+        "rows": 9,
+        "test": "mart_capture_month_capture_ratio_within_band"
+      }
+    ]
   },
   "dirty": true,
-  "git_sha": "95a06c9bb4234d100e99b0bd39cf2343ce87a149",
+  "git_sha": "9a3d08dbd565b7193147660eea8eac79e1de1c5f",
   "machine": {
     "cpu_count": 8,
     "os": "Windows",
     "ram_gb": 15.7
   },
   "minutes": {
-    "analyse": 0.939,
-    "build": 2.978,
-    "code_tests": 0.937,
-    "export": 0.003,
-    "ingest": 6.344,
+    "analyse": 1.047,
+    "build": 2.711,
+    "code_tests": 1.329,
+    "export": 0.004,
+    "ingest": 6.043,
+    "recalculate": 0.466,
     "site": 0.007
+  },
+  "outputs": {
+    "capture.json": "3a2d8a296d49b63ffb96b5d562f9c4c07d5ecab6cc928d4f606e4e27337fd9f3",
+    "funnel.json": "2ec330d63767b8e1ad8e5b062a4d06d35bfe031b6c811394f5ea458bed93bbc7",
+    "ground.json": "cd44f9e8bac0ca2b2b67a1b2d475c5a038becd2ce07d15ca196f87f8db07e44b",
+    "hubs.json": "59f25c85a6fdc3f538597b279ae2f5840821ca0eff336c558d0a0b81088e83af",
+    "meta.json": "b08f57c4b360678a79ec64d4657b89a550799b6c4b75d4b9294bf073df667750",
+    "original_question.json": "2a36e26f484cc9ef6d3681e5ac6d68e4e774c0c235b859efc094585efcbc35df",
+    "penalty.json": "d54b015573c6a8e5879fda1f338ac34451c22a82331eeaf0031fd9905f6bfd02",
+    "recovery.json": "16e76f07527f6e6780c650395b5072c7e04b755dcd931cea72a77709d19e31c9",
+    "selection.json": "6edb36a1a4eda131d836b490b81f943ad1ac38b9f73984ac288e07fef77b1604",
+    "sensitivity.json": "0e8dc4a564bb16629a045dcb8ba19a13705258bc21e81de478f9ed757ba484ec",
+    "validation.json": "995822333ac6db5b630c5e3c6838d6271d1a0fbbc891a7229eef2ba3fc5ced0a"
   },
   "parquet_gb": 2.2,
   "pytest": {
-    "passed": 377
+    "passed": 379
   },
   "rows": {
     "analysed": {
