@@ -2,7 +2,8 @@
 
 Two rules: no em-dash or en-dash, and no contrast construction ("not only", "not
 just", "not X, but Y"). Lines of one paragraph are joined before matching, so a
-sentence wrapped over two lines is still caught.
+sentence wrapped over two lines is still caught. Both are house style for public
+copy: say what a thing is, in plain punctuation.
 """
 
 from __future__ import annotations
