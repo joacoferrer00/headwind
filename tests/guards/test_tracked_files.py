@@ -41,6 +41,19 @@ def test_large_files_pass_only_on_the_allowlist(tmp_path: Path) -> None:
     assert [problem.split(":")[0] for problem in problems] == ["docs/big.svg"]
 
 
+@pytest.mark.parametrize(
+    "name",
+    ["planted.bin", "src/headwind/site/approach/assets/airliner.glb"],
+)
+def test_a_two_megabyte_file_is_caught(tmp_path: Path, name: str) -> None:
+    path = tmp_path / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"x" * (2 * export_guard.MAX_TRACKED_BYTES))
+    assert export_guard.tracked_problems(tmp_path, [name]) == [
+        f"{name}: over 1 MB and not on the allowlist"
+    ]
+
+
 def test_repository_holds_no_forbidden_file() -> None:
     names = export_guard.repository_files(ROOT)
     assert "pyproject.toml" in names
