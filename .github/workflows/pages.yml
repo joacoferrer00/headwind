@@ -1,0 +1,67 @@
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  UV_FROZEN: "true"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Publish only the exports of a full run
+        run: |
+          python3 - <<'PY'
+          import json
+          import sys
+
+          kind = json.load(open("site/data/meta.json", encoding="utf-8"))["data_kind"]
+          if kind != "full":
+              sys.exit(f"site/data/meta.json has data_kind {kind!r}, expected 'full'")
+          PY
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.30"
+      - run: uv sync --frozen
+      - name: Build the demo database for dbt docs
+        run: uv run headwind demo
+      - name: Generate the static dbt docs
+        run: >-
+          uv run python -m dbt.cli.main docs generate --static --target demo
+          --project-dir headwind_dbt --profiles-dir headwind_dbt
+      - name: Build the site from the committed exports
+        run: uv run headwind site
+      - name: Add the dbt docs and the approach page
+        run: |
+          mkdir -p site/dist/dbt-docs site/dist/approach
+          cp headwind_dbt/target/static_index.html site/dist/dbt-docs/index.html
+          rsync -a --exclude tools --exclude README.md src/headwind/site/approach/ site/dist/approach/
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
