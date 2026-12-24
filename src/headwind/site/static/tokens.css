@@ -28,7 +28,7 @@
 .chart .h { fill: var(--paper); stroke: currentColor; stroke-width: 2.25; }
 .chart .w { stroke: currentColor; stroke-width: 1.75; }
 .chart .t { stroke: currentColor; stroke-width: 5; stroke-linecap: butt; }
-.chart .m { stroke: currentColor; stroke-width: 2; }
+.chart .m { stroke: currentColor; stroke-width: 2.5; stroke-linecap: butt; }
 .chart .l { stroke: var(--ink-soft); stroke-width: 1; }
 .chart .g { stroke: var(--rule); stroke-width: 1; }
 .chart .z { stroke: var(--ink); stroke-width: 1; }

@@ -1,5 +1,5 @@
-/* Two optional layers over a page that is complete without them: the airport
-   picker, and the 3D scene in the opening block. */
+/* Optional layers over a page that is complete without them: the airport picker,
+   the 3D scene in the opening block, and fewer tab stops. */
 (function () {
   'use strict';
 
@@ -11,17 +11,12 @@
   function picker() {
     var select = document.getElementById('airport');
     var text = document.getElementById('picker-text');
-    var row = document.getElementById('picker-row');
     var data = json('picker-data');
     var marks = document.querySelectorAll('[data-hub]');
 
     function show(icao) {
       var entry = data.airports[icao] || data.all;
       text.textContent = entry.text;
-      row.cells[0].textContent = entry.name;
-      entry.cells.forEach(function (value, i) {
-        row.cells[i + 1].textContent = value;
-      });
       marks.forEach(function (mark) {
         mark.classList.toggle('on', mark.getAttribute('data-hub') === icao);
       });
@@ -91,6 +86,18 @@
     observer.observe(slot);
   }
 
+  /* ---- tables ------------------------------------------------------------- */
+  /* A table that fits its box does not scroll, so it needs no tab stop. */
+  function stops() {
+    document.querySelectorAll('.scroll').forEach(function (box) {
+      if (box.scrollWidth > box.clientWidth) box.setAttribute('tabindex', '0');
+      else box.removeAttribute('tabindex');
+    });
+  }
+
   picker();
   scene();
+  stops();
+  window.addEventListener('resize', stops);
+  document.addEventListener('toggle', stops, true);
 }());

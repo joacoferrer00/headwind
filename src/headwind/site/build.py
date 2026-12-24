@@ -28,6 +28,7 @@ from headwind.site.approach.tools import render_static
 
 HERE: Final = Path(__file__).resolve().parent
 REPO_URL: Final = "https://github.com/joacoferrer00/headwind"
+SITE_URL: Final = "https://joacoferrer00.github.io/headwind/"
 RESULTS: Final = (
     "meta",
     "selection",
@@ -45,7 +46,16 @@ RESULTS: Final = (
 # file and ``plan`` is analysis/prereg.toml. Every key of ``view`` names its
 # result files in ``view.SOURCES``.
 STRUCTURAL: Final = frozenset(
-    {"meta", "plan", "view", "repo", "approach_json", "picker_json", "anchor"}
+    {
+        "meta",
+        "plan",
+        "view",
+        "repo",
+        "site_url",
+        "approach_json",
+        "picker_json",
+        "anchor",
+    }
 )
 # Addresses of the first version of the site and the section that replaced each.
 STUBS: Final = {
@@ -142,6 +152,7 @@ def run(tier: str) -> int:
         plan=plan,
         view=page,
         repo=REPO_URL,
+        site_url=SITE_URL,
         approach_json=_script_json(payload),
         picker_json=_script_json(page["picker"]),
     )
