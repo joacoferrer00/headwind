@@ -70,6 +70,8 @@ jobs:
       - run: uv sync --frozen
       # Writes the demo data and installs the dbt packages in its own copy.
       - run: uv run headwind mutate
+      - name: The committed receipt is the one this run wrote
+        run: git diff --exit-code -- site/receipts/mutations.json
 
   guards:
     runs-on: ubuntu-latest
