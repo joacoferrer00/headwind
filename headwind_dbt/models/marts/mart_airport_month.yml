@@ -1,0 +1,213 @@
+version: 2
+
+models:
+  - name: mart_airport_month
+    description: >
+      Official IFR movements of every study and reserve airport in every month of 2019 to 2022, with
+      the ratio to the same calendar month of the baseline year and the load band that follows from
+      it. The baseline year is 2019, except where the seed `baseline_overrides` names another year.
+      The ratio is unrounded and NULL in 2019. The load band is high at a ratio of 0.80 or more, low
+      under 0.50 and mid between, and every month of 2019 is high. Annual ratios are sums over
+      months, for example `sum(official_movements) / sum(baseline_movements)`.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - exact_row_count:
+          name: mart_airport_month_spine_is_complete
+          arguments:
+            expected: "({{ var('n_study') }} + {{ var('n_reserve') }}) * 48"
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [icao, month_start]
+      - dbt_utils.expression_is_true:
+          name: mart_airport_month_ratio_is_null_in_2019
+          arguments:
+            expression: >-
+              ratio_to_baseline is null and ratio_vs_2018 is null
+              and ratio_vs_mean_2018_2019 is null and load_band = 'high'
+          config:
+            where: "year = 2019"
+      - dbt_utils.expression_is_true:
+          name: mart_airport_month_ratio_is_filled_after_2019
+          arguments:
+            expression: "ratio_to_baseline is not null and load_band is not null"
+          config:
+            where: "year > 2019"
+    columns:
+      - name: icao
+        description: Airport ICAO code.
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null
+      - name: month_start
+        description: First day of the month.
+        data_type: date
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null
+      - name: year_month
+        description: Month as YYYY-MM.
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: year
+        description: Calendar year.
+        data_type: integer
+        constraints:
+          - type: not_null
+      - name: month_num
+        description: Calendar month, 1 to 12.
+        data_type: integer
+        constraints:
+          - type: not_null
+      - name: days_reported
+        description: Days of the month with a row in the official file.
+        data_type: integer
+        constraints:
+          - type: not_null
+      - name: official_movements
+        description: Official IFR movements of the month. 0 when no day reports.
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: official_arrivals
+        description: Official IFR arrivals of the month.
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: official_departures
+        description: Official IFR departures of the month.
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: movements_2018
+        description: Official movements of the same calendar month of 2018. NULL when 2018 has no row.
+        data_type: bigint
+      - name: movements_2019
+        description: Official movements of the same calendar month of 2019.
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: baseline_year
+        description: 2019, or the year that the seed `baseline_overrides` names for the airport and month.
+        data_type: integer
+        constraints:
+          - type: not_null
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [2018, 2019]
+                quote: false
+      - name: baseline_movements
+        description: Official movements of the same calendar month of the baseline year.
+        data_type: bigint
+        constraints:
+          - type: not_null
+        data_tests:
+          - dbt_utils.expression_is_true:
+              name: mart_airport_month_baseline_is_positive
+              arguments:
+                expression: "> 0"
+      - name: ratio_to_baseline
+        description: >
+          `official_movements / baseline_movements`, unrounded. NULL on every 2019 row.
+        data_type: double
+      - name: load_band
+        description: >
+          high on every 2019 row. Otherwise high at a ratio of 0.80 or more, low under 0.50, mid
+          between, computed on the unrounded ratio.
+        data_type: varchar
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["high", "mid", "low"]
+      - name: ratio_vs_2018
+        description: >
+          `official_movements / movements_2018`. NULL in 2019 and on a zero or missing denominator.
+        data_type: double
+      - name: ratio_vs_mean_2018_2019
+        description: >
+          Official movements over the mean of the same month of 2018 and 2019. NULL in 2019 and on a
+          zero or missing denominator.
+        data_type: double
+
+unit_tests:
+  - name: recovery_ratio_baseline_rules
+    description: >
+      The ratio is NULL in the baseline year and the month is high by definition. After it, the
+      ratio divides by the same calendar month of 2019, and an airport-month listed in the override
+      seed divides by the year the seed names.
+    model: mart_airport_month
+    overrides:
+      vars:
+        period_start: "2019-12-01"
+        period_end: "2020-01-31"
+    given:
+      - input: ref('int_airports_ranked')
+        rows:
+          - {icao: ZZAA, role: study}
+          - {icao: ZZAB, role: reserve}
+          - {icao: ZZZZ, role: none}
+      - input: ref('baseline_overrides')
+        rows:
+          - {icao: ZZAB, month_num: 1, baseline_year: 2018}
+      - input: ref('stg_eurocontrol__airport_traffic')
+        format: csv
+        rows: |
+          icao,flight_date,movements,arrivals,departures
+          ZZAA,2018-01-10,500,250,250
+          ZZAA,2019-01-10,600,300,300
+          ZZAA,2019-01-11,400,200,200
+          ZZAA,2019-12-10,900,450,450
+          ZZAA,2020-01-10,700,350,350
+          ZZAB,2018-01-10,400,200,200
+          ZZAB,2019-01-10,800,400,400
+          ZZAB,2019-12-10,300,150,150
+          ZZAB,2020-01-10,300,150,150
+          ZZZZ,2020-01-10,999,499,500
+    expect:
+      rows:
+        - {icao: ZZAA, year_month: "2019-12", baseline_year: 2019, baseline_movements: 900, ratio_to_baseline: null, load_band: high}
+        - {icao: ZZAA, year_month: "2020-01", baseline_year: 2019, baseline_movements: 1000, ratio_to_baseline: 0.7, load_band: mid}
+        - {icao: ZZAB, year_month: "2019-12", baseline_year: 2019, baseline_movements: 300, ratio_to_baseline: null, load_band: high}
+        - {icao: ZZAB, year_month: "2020-01", baseline_year: 2018, baseline_movements: 400, ratio_to_baseline: 0.75, load_band: mid}
+
+  - name: load_band_cut_offs
+    description: >
+      The band is read on the unrounded ratio. Exactly 0.80 is high and just under it is mid,
+      exactly 0.50 is mid and just under it is low, and a month without a baseline has no band.
+    model: mart_airport_month
+    overrides:
+      vars:
+        period_start: "2020-01-01"
+        period_end: "2020-05-31"
+    given:
+      - input: ref('int_airports_ranked')
+        rows:
+          - {icao: ZZAA, role: study}
+      - input: ref('baseline_overrides')
+        rows: []
+      - input: ref('stg_eurocontrol__airport_traffic')
+        format: csv
+        rows: |
+          icao,flight_date,movements,arrivals,departures
+          ZZAA,2019-01-10,10000,5000,5000
+          ZZAA,2019-02-10,10000,5000,5000
+          ZZAA,2019-03-10,10000,5000,5000
+          ZZAA,2019-04-10,10000,5000,5000
+          ZZAA,2020-01-10,8000,4000,4000
+          ZZAA,2020-02-10,7999,4000,3999
+          ZZAA,2020-03-10,5000,2500,2500
+          ZZAA,2020-04-10,4999,2500,2499
+          ZZAA,2020-05-10,4000,2000,2000
+    expect:
+      rows:
+        - {icao: ZZAA, year_month: "2020-01", official_movements: 8000, ratio_to_baseline: 0.8, load_band: high}
+        - {icao: ZZAA, year_month: "2020-02", official_movements: 7999, ratio_to_baseline: 0.7999, load_band: mid}
+        - {icao: ZZAA, year_month: "2020-03", official_movements: 5000, ratio_to_baseline: 0.5, load_band: mid}
+        - {icao: ZZAA, year_month: "2020-04", official_movements: 4999, ratio_to_baseline: 0.4999, load_band: low}
+        - {icao: ZZAA, year_month: "2020-05", official_movements: 4000, ratio_to_baseline: null, load_band: null}

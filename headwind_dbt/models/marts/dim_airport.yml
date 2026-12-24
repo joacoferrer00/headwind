@@ -1,0 +1,84 @@
+version: 2
+
+models:
+  - name: dim_airport
+    description: >
+      The study and reserve airports, one row each, with the labels and the reference point that
+      the site and the analysis use.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: icao
+        description: Airport ICAO code.
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+          - not_null
+      - name: iata
+        description: IATA code from OurAirports.
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null
+      - name: city_label
+        description: City name for labels, from the seed `airport_labels` or else the municipality.
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null
+      - name: airport_name
+        description: Airport name from OurAirports.
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: country
+        description: State of the airport as the official traffic file names it.
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: iso_country
+        description: ISO 3166 alpha-2 country code from OurAirports.
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: role
+        description: study or reserve.
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["study", "reserve"]
+      - name: rank_eligible
+        description: Rank by 2019 official movements among eligible airports. 1 is the largest.
+        data_type: integer
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+      - name: movements_2019
+        description: Official IFR movements in 2019.
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: elevation_m
+        description: Airport elevation in metres.
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: latitude_deg
+        description: Latitude of the airport reference point.
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: longitude_deg
+        description: Longitude of the airport reference point.
+        data_type: double
+        constraints:
+          - type: not_null
