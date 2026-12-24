@@ -329,8 +329,8 @@ def run_mutation(base: Path, copy: Path, mutation: Mutation) -> bool:
     return caught
 
 
-def write_receipt(results: list[tuple[Mutation, bool]]) -> None:
-    rows = [
+def receipt_rows(results: list[tuple[Mutation, bool]]) -> list[dict[str, object]]:
+    return [
         {
             "id": mutation.id,
             "break": mutation.breaks,
@@ -340,9 +340,16 @@ def write_receipt(results: list[tuple[Mutation, bool]]) -> None:
         }
         for mutation, caught in results
     ]
+
+
+def write_receipt(results: list[tuple[Mutation, bool]]) -> None:
     path = config.mutations_receipt()
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8", newline="\n")
+    path.write_text(
+        json.dumps(receipt_rows(results), indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
 
 
 def run(only: str | None) -> int:
