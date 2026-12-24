@@ -477,6 +477,17 @@ def test_ground_by_hand_and_against_one_row_per_arrival(
     assert row["n_adverse_days"] == 2
     assert row["n_benign_days"] == 3  # the benign day of March has no adverse day
     assert row["weather_weeks"] == 2
+    # A day counts for its arrivals: the units of both sides are published.
+    assert (row["n_adverse_arrivals"], row["n_benign_arrivals"]) == (
+        fit.n_treated,
+        fit.n_control,
+    )
+    assert row["n_adverse_arrivals"] > row["n_adverse_days"]
+    # One observation per day would give another number. January: 7.0 against
+    # the mean of 1.0 and 0.0, w = 2/3. February: 2.5 against 0.5, w = 1/2.
+    per_day = (2 / 3 * 6.5 + 1 / 2 * 2.0) / (2 / 3 + 1 / 2)
+    assert per_day == pytest.approx(4.5714, abs=1e-4)
+    assert row["estimate"] != pytest.approx(per_day, abs=0.5)
     # Every day with arrivals: 13,800 minutes over 1,100 arrivals, 6 of 8 days.
     assert row["delay_per_arrival_all_days"] == pytest.approx(13800 / 1100)
     assert row["share_days_with_delay"] == pytest.approx(6 / 8)
@@ -505,6 +516,8 @@ def test_ground_rows_by_scope_and_band(connection: duckdb.DuckDBPyConnection) ->
         "ci_hi": None,
         "n_adverse_days": 0,
         "n_benign_days": 0,
+        "n_adverse_arrivals": 0,
+        "n_benign_arrivals": 0,
         "weather_weeks": 0,
         "delay_per_arrival_all_days": None,
         "share_days_with_delay": None,
@@ -658,6 +671,8 @@ KEYS = {
         "ci_hi",
         "n_adverse_days",
         "n_benign_days",
+        "n_adverse_arrivals",
+        "n_benign_arrivals",
         "weather_weeks",
         "delay_per_arrival_all_days",
         "share_days_with_delay",

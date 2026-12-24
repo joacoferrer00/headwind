@@ -16,6 +16,8 @@ reference files.
 - G, ground delay: the within-cell estimator of ``estimator.py`` with unit =
   arrival carrying the all-cause delay per arrival of its airport-day, cell =
   airport x year-month, adverse against benign days, clusters = ISO weeks.
+  A day is weighted by its arrivals. Adverse days are those of all four
+  adverse classes, eligible for the pooled flight estimates or not.
   Pooled over the study airports and per airport, by load band.
 
 Airport-years outside the weather analysis (too many hours without a report)
@@ -497,6 +499,9 @@ def _ground_row(
         "ci_hi": interval.hi if published and interval else None,
         "n_adverse_days": int(day_counts.n1.sum()),
         "n_benign_days": int(day_counts.n0.sum()),
+        # The units behind the estimate: arrivals on those days.
+        "n_adverse_arrivals": 0 if fit is None else int(round(fit.n_treated)),
+        "n_benign_arrivals": 0 if fit is None else int(round(fit.n_control)),
         "weather_weeks": 0 if fit is None else fit.treated_weeks,
         # Every day with arrivals, whatever its weather class.
         "delay_per_arrival_all_days": _ratio(
@@ -512,7 +517,10 @@ def ground(days: Days, prereg: Prereg) -> list[Row]:
     """G: all-cause delay per arrival, adverse against benign days.
 
     Rows: pooled over the study airports, then one airport at a time, each for
-    all months and for the months of each load band. An estimate with fewer
+    all months and for the months of each load band. A day counts for its
+    arrivals: the unit is the arrival, and every arrival carries the delay
+    per arrival of its airport-day. The rows give the days and the arrivals
+    of the cells that hold both an adverse and a benign day. An estimate with fewer
     than two weeks holding an adverse day, or with fewer adverse-day arrivals
     than the registered minimum, is left empty.
     """
