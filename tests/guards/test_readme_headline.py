@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any
 
@@ -31,8 +32,9 @@ def _row(name: str, **match: str) -> dict[str, Any]:
 
 
 def _number(value: float, digits: int) -> str:
-    text = f"{value:.{digits}f}"
-    return text.removeprefix("-") if float(text) == 0 else text
+    """Halves round away from zero, as on the page: 0.745 prints as 0.75."""
+    step = Decimal(1).scaleb(-digits)
+    return str(Decimal(str(value)).quantize(step, ROUND_HALF_UP))
 
 
 def _interval(row: dict[str, Any], digits: int) -> str:
@@ -60,7 +62,11 @@ def test_readme_limits_and_scale_follow_the_exports() -> None:
         return f"{_number(row['estimate'], digits)} ({_interval(row, digits)})"
 
     era = "high_after_shock_minus_low"
-    quiet = pooled("low", "placebo")
+    own_low, own = (
+        _row("penalty", scope="l_standardised", band=band, role="placebo")
+        for band in ("low", "difference")
+    )
+    storm = _row("penalty", scope="thunderstorm", band="high", role="departure")
     before, after = busy("P", "before_shock"), busy("P", "after_shock")
     gap = pooled("high", "arrival")
     hours = {
@@ -69,10 +75,12 @@ def test_readme_limits_and_scale_follow_the_exports() -> None:
     }
     readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
     for text in (
-        f"the interval widens to {_interval(wide('P'), 1)}",
-        f"{_interval(wide('L'), 1)} with month clusters",
-        f"reads {_number(pooled('high', 'placebo')['estimate'], 2)} in busy months "
-        f"and {_number(quiet['estimate'], 2)} ({_interval(quiet, 2)}) in quiet ones",
+        f"they are {_interval(wide('P'), 1)} for the first gap and "
+        f"{_interval(wide('L'), 1)} for the difference",
+        f"narrowly, at {_number(storm['estimate'], 2)} ({_interval(storm, 2)})",
+        f"reads {_number(own_low['estimate'], 2)} ({_interval(own_low, 2)}) in quiet "
+        f"months and {_number(own['estimate'], 2)} ({_interval(own, 2)}) as busy minus",
+        f"Subtracting it leaves {added('difference_net_of_placebo')}",
         f"the difference is then {added(f'{era}_net_of_placebo')}",
         f"about {hours['estimate']} aircraft-hours in the air "
         f"(95% CI {hours['ci_lo']} to {hours['ci_hi']})",
@@ -91,6 +99,10 @@ def test_readme_limits_and_scale_follow_the_exports() -> None:
         added(f"{era}_low_visibility", 1),
         added("difference_net_of_placebo", 1),
         added(f"{era}_net_of_placebo", 1),
+        added("difference_net_of_placebo_thunderstorm", 1),
+        added("difference_net_of_placebo_low_visibility", 1),
+        added(f"{era}_net_of_placebo_thunderstorm", 1),
+        added(f"{era}_net_of_placebo_low_visibility", 1),
     ):
         assert text in method, text
 
@@ -101,11 +113,23 @@ def test_readme_airport_table_follows_the_exports() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for name, icao in (("Lisbon", "LPPT"), ("Dublin", "EIDW"), ("Milan", "LIMC")):
         found = next(row for row in hubs if row["icao"] == icao)
-        air = {key: found[f"penalty_{key}"] for key in ("estimate", "ci_lo", "ci_hi")}
-        ground = _row("ground", scope=icao, band="high")
-        cells = [
-            f"{_number(row['estimate'], 1)} ({_interval(row, 1)})"
-            for row in (air, ground)
-        ]
+        cells = [str(found["n_pooled_days"])]
+        for side in ("air", "ground"):
+            row = {
+                key: found[f"{side}_day_pooled_{key}"]
+                for key in ("estimate", "ci_lo", "ci_hi")
+            }
+            cells.append(f"{_number(row['estimate'], 1)} ({_interval(row, 1)})")
         line = next(x for x in readme.splitlines() if x.startswith(f"| {name}"))
-        assert line.endswith(f"| {cells[0]} | {cells[1]} |"), line
+        assert line.endswith(f"| {' | '.join(cells)} |"), line
+
+
+def test_readme_counts_follow_the_receipts() -> None:
+    receipts = config.paths("full").site_receipts
+    recalculated, mutations = (
+        json.loads((receipts / name).read_text(encoding="utf-8"))
+        for name in ("recalculation.json", "mutations.json")
+    )
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert readme.count(f"{len(recalculated['rows'])} published gaps") == 2
+    assert f"{len(mutations)} rules are broken" in readme
