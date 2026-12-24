@@ -219,7 +219,51 @@ def test_verify_rebuilds_a_bronze_file_that_was_replaced(
     assert "bronze converted 0, current 4" in capsys.readouterr().out
     assert ingest.ingest_reference("demo", verify=True) == 0
     assert "bronze converted 1, current 3" in capsys.readouterr().out
-    assert len(demo.bronze_metar.read_bytes()) == len(converted)
+    # Rows are written in a fixed order, so the rebuilt file has the same bytes.
+    assert demo.bronze_metar.read_bytes() == converted
+
+
+def test_the_same_inputs_give_the_same_bytes_on_every_conversion(
+    demo: config.TierPaths,
+) -> None:
+    # The sessions run on four threads without insertion order. Enough rows for
+    # several threads to take part, from files whose order the scheduler decides.
+    with config.connect() as connection:
+        connection.execute(
+            "create temporary table many as "
+            + " union all ".join(
+                f"select {part} as part, range as n, hash(range) % 97 as value "
+                "from range(60000)"
+                for part in range(5)
+            )
+        )
+        seen = set()
+        for attempt in range(4):
+            output = demo.data_root / f"many_{attempt}.parquet"
+            manifest.write_parquet(
+                connection, "select value, part, n from many", output
+            )
+            seen.add(hashlib.sha256(output.read_bytes()).hexdigest())
+    assert len(seen) == 1
+    rows = _rows(demo.data_root / "many_0.parquet", "count(*), sum(n)")
+    assert rows == [(300000, 5 * sum(range(60000)))]
+
+
+def test_a_changed_converter_converts_its_file_again(
+    demo: config.TierPaths,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert ingest.ingest_reference("demo", verify=False) == 0
+    original = manifest.converter_hash
+
+    def edited(source: str) -> str:
+        return "edited" if source == schemas.METAR.name else original(source)
+
+    monkeypatch.setattr(manifest, "converter_hash", edited)
+    capsys.readouterr()
+    assert ingest.ingest_reference("demo", verify=False) == 0
+    assert "bronze converted 1, current 3" in capsys.readouterr().out
 
 
 def test_changed_file_fails_with_a_non_zero_exit_and_keeps_bronze(

@@ -265,6 +265,33 @@ def schema_hash(spec: schemas.SourceSpec) -> str:
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 
+# Source spec name -> the module of this package that converts its files.
+CONVERTERS: Final = {
+    schemas.AIRPORT_TRAFFIC.name: "eurocontrol.py",
+    schemas.AIRPORT_DELAY.name: "eurocontrol.py",
+    schemas.METAR.name: "metar.py",
+    schemas.OURAIRPORTS.name: "ourairports.py",
+    schemas.FLIGHTS.name: "opensky.py",
+}
+
+
+def converter_hash(source: str) -> str:
+    """A short hash of the code that turns the files of a source into bronze.
+
+    Covers the converter module, this module (the shared reader and writer) and
+    the column specs, with LF line endings. Any edit there converts again.
+    """
+    here = Path(__file__).resolve().parent
+    found = hashlib.sha256()
+    for path in (
+        here / CONVERTERS[source],
+        here / "manifest.py",
+        Path(schemas.__file__),
+    ):
+        found.update(path.read_bytes().replace(b"\r\n", b"\n") + b"\0")
+    return found.hexdigest()[:16]
+
+
 def tool_versions() -> dict[str, str]:
     return {
         "python": platform.python_version(),
@@ -363,12 +390,11 @@ class Manifest:
         verify: bool = False,
     ) -> bool:
         """True when the bronze file exists and was built from exactly these
-        inputs, with the current spec.
+        inputs, with the current spec and the current converter code.
 
         With ``verify`` the file on disk must also have the byte size recorded
         when it was converted, so a file that was replaced or cut short is
-        converted again. The converter code is outside this key: after a
-        change to a converter, delete the bronze file it writes.
+        converted again.
         """
         record = self.bronze.get(name)
         if not (
@@ -376,6 +402,7 @@ class Manifest:
             and output.is_file()
             and record.get("inputs") == _inputs(entries)
             and record.get("schema_hash") == _schema_hashes(entries)
+            and record.get("converter_hash") == _converter_hashes(entries)
         ):
             return False
         return not verify or record.get("bytes") == output.stat().st_size
@@ -394,6 +421,7 @@ class Manifest:
             "path": output.resolve().relative_to(data_root.resolve()).as_posix(),
             "inputs": _inputs(entries),
             "schema_hash": _schema_hashes(entries),
+            "converter_hash": _converter_hashes(entries),
             "rows": rows,
             "bytes": output.stat().st_size,
             "converted_at": _now(),
@@ -410,6 +438,12 @@ def _inputs(entries: Sequence[LockEntry]) -> dict[str, str]:
 def _schema_hashes(entries: Sequence[LockEntry]) -> str:
     sources = sorted({entry.source for entry in entries})
     return ",".join(schema_hash(schemas.SPECS[source]) for source in sources)
+
+
+def _converter_hashes(entries: Sequence[LockEntry]) -> str:
+    return ",".join(
+        converter_hash(source) for source in sorted({entry.source for entry in entries})
+    )
 
 
 # --- bronze conversion helpers, shared by the source modules ---------------
@@ -463,11 +497,16 @@ def scalar(connection: duckdb.DuckDBPyConnection, sql: str) -> int:
 def write_parquet(
     connection: duckdb.DuckDBPyConnection, select_sql: str, output: Path
 ) -> None:
-    """COPY a query to ``<output>.tmp`` as zstd Parquet and move it into place."""
+    """COPY a query to ``<output>.tmp`` as zstd Parquet and move it into place.
+
+    Rows are sorted by every column. The sessions run on several threads with
+    ``preserve_insertion_order`` off, so without a sort the row order, and with
+    it the bytes of the file, would change between two conversions.
+    """
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_name(output.name + ".tmp")
     connection.execute(
-        f"copy ({select_sql}) to '{temporary.as_posix()}' "
+        f"copy ({select_sql} order by all) to '{temporary.as_posix()}' "
         "(format parquet, compression zstd)"
     )
     os.replace(temporary, output)

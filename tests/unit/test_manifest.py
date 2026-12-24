@@ -208,6 +208,12 @@ def test_bronze_is_current_only_for_the_same_inputs(tmp_path: Path) -> None:
     assert not record.bronze_is_current("airport_traffic", output, [entry])
 
 
+def test_every_source_has_a_converter_hash() -> None:
+    hashes = {source: manifest.converter_hash(source) for source in schemas.SPECS}
+    # The two EUROCONTROL sources share one module.
+    assert len(set(hashes.values())) == len(hashes) - 1
+
+
 def test_verify_compares_the_bronze_file_with_its_recorded_size(tmp_path: Path) -> None:
     entry = _entry(tmp_path)
     output = tmp_path / "bronze" / "eurocontrol" / "airport_traffic.parquet"
