@@ -1,0 +1,23 @@
+version: 2
+
+exposures:
+  - name: headwind_site
+    label: Headwind site
+    type: application
+    maturity: high
+    url: https://joacoferrer00.github.io/headwind/
+    description: >
+      The published page. `headwind export` reads these marts and the analysis results into the
+      result files under `site/data/`, and `headwind site` renders the page from those files. The
+      flight mart is read by the analysis only: no flight row and no aircraft identifier reaches an
+      export.
+    owner:
+      name: Joaquin Ferrer
+    depends_on:
+      - ref('dim_airport')
+      - ref('mart_airport_day')
+      - ref('mart_airport_month')
+      - ref('mart_weather_coverage')
+      - ref('mart_capture_month')
+      - ref('mart_flights_at_hub')
+      - ref('audit_arrival_funnel')
