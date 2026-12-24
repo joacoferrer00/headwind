@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: stg_opensky__flights
+    description: >
+      Flight list rows as published, renamed. Timestamps keep their time zone and every derived date
+      is taken in a UTC session. An empty endpoint is NULL. No test scans this view: its checks run
+      on the monthly profile, which reads the files once.
+    columns:
+      - name: icao24
+        description: Transponder address. Used for the flight key only and dropped after deduplication.
+      - name: callsign
+        description: Callsign. Used for the flight key only and dropped after deduplication.
+      - name: origin_icao
+        description: Origin airport as estimated by the publisher. NULL when the source is empty.
+      - name: destination_icao
+        description: Destination airport as estimated by the publisher. NULL when the source is empty.
+      - name: first_seen_at
+        description: First message received from the aircraft.
+      - name: last_seen_at
+        description: Last message received from the aircraft.
+      - name: arrival_date
+        description: The source column `day`, which is the UTC day of last contact.
+      - name: altitude_first_m
+        description: Altitude at first contact, in metres.
+      - name: altitude_last_m
+        description: Altitude at last contact, in metres.
+      - name: file_month
+        description: Month of the source file as YYYY-MM, from the folder name.

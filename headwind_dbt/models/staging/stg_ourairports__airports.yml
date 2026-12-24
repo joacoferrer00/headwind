@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: stg_ourairports__airports
+    description: >
+      Airport reference from OurAirports: one row per identifier, with the elevation that the
+      complete-track rule compares altitudes with.
+    columns:
+      - name: icao
+        description: OurAirports identifier. The ICAO code for airports that have one.
+        data_tests:
+          - unique
+          - not_null
+      - name: airport_type
+        description: OurAirports type, for example large_airport or heliport.
+      - name: airport_name
+        description: Airport name.
+      - name: municipality
+        description: Municipality served. Often the suburb the airport stands in.
+      - name: iso_country
+        description: ISO 3166 alpha-2 country code.
+      - name: iata
+        description: IATA code. NULL when the airport has none.
+      - name: elevation_m
+        description: Elevation in metres (feet x 0.3048). NULL when unknown.
+      - name: latitude_deg
+        description: Latitude of the airport reference point.
+      - name: longitude_deg
+        description: Longitude of the airport reference point.

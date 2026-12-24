@@ -1,0 +1,53 @@
+version: 2
+
+models:
+  - name: stg_iem__metar
+    description: >
+      METAR reports of the study and reserve airports, one row per station and report time, with
+      the present-weather field parsed into flags. Report times are UTC. Visibility is converted
+      from statute miles to metres and rounded to the nearest 50 m, so that 0.93 miles reads as
+      1,500 m and 6.21 miles as 10,000 m.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [icao, report_at]
+      - dbt_utils.expression_is_true:
+          name: stg_metar_gust_at_least_mean_wind
+          arguments:
+            expression: "gust_kt >= wind_kt"
+          config:
+            where: "gust_kt is not null and wind_kt is not null"
+    columns:
+      - name: icao
+        description: Station, the airport ICAO code.
+        data_tests:
+          - not_null
+      - name: report_at
+        description: Report time in UTC.
+        data_tests:
+          - not_null
+      - name: visibility_m
+        description: Horizontal visibility in metres. The archive caps it near 10,000 m.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 20000
+      - name: gust_kt
+        description: Wind gust in knots. NULL when the report has none.
+      - name: wind_kt
+        description: Mean wind speed in knots.
+      - name: wx_codes
+        description: Present-weather tokens as reported. NULL when the report has none.
+      - name: has_thunderstorm
+        description: A token holds `TS` and does not start with the vicinity prefix `VC`.
+      - name: has_vicinity_thunderstorm
+        description: A vicinity token holds `TS` (`VCTS`).
+      - name: has_snow
+        description: >
+          A token without a light or vicinity prefix holds `SN`: moderate or heavy snow. Drifting and
+          blowing snow (`DRSN`, `BLSN`) do not count.
+      - name: has_light_snow
+        description: A token with the light prefix `-` holds `SN`.
+      - name: has_freezing_precipitation
+        description: A token holds `FZRA` or `FZDZ`, at any intensity.

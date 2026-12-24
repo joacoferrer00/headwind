@@ -1,0 +1,58 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: >
+      Parquet files written by `headwind ingest` under the data root of the tier. Every column type
+      comes from the typed source specification, and each file is checked against the source lock
+      before it is converted.
+    tables:
+      - name: flights
+        description: >
+          OpenSky flight list, one file per month, 9 of the 16 published columns. The folder name
+          adds the column `month`. Present in the demo tier (synthetic) and the full tier (local
+          only, the rows are not redistributed).
+        config:
+          meta:
+            external_location: >-
+              read_parquet('{{ var("data_root") }}/bronze/flights/*/flights.parquet',
+              hive_partitioning = true)
+      - name: airport_traffic
+        description: EUROCONTROL daily IFR movements per airport, 2018 to 2022.
+        config:
+          meta:
+            external_location: >-
+              read_parquet('{{ var("data_root") }}/bronze/eurocontrol/airport_traffic.parquet')
+      - name: airport_delay
+        description: EUROCONTROL daily arrival ATFM delay per airport, 2019 to 2022.
+        config:
+          meta:
+            external_location: >-
+              read_parquet('{{ var("data_root") }}/bronze/eurocontrol/airport_delay.parquet')
+      - name: metar
+        description: METAR reports of the study and reserve airports from the IEM archive, 2019 to 2022.
+        config:
+          meta:
+            external_location: >-
+              read_parquet('{{ var("data_root") }}/bronze/metar/metar.parquet')
+      - name: airports
+        description: OurAirports airport list, pinned to one commit.
+        config:
+          meta:
+            external_location: >-
+              read_parquet('{{ var("data_root") }}/bronze/ourairports/airports.parquet')
+
+  - name: ingest
+    description: Records that `headwind ingest` keeps about the files it verified.
+    tables:
+      - name: manifest
+        description: >
+          The local manifest: one record per verified source file, with its checksum and row count.
+          The explicit column list keeps the reader stable when a tier holds no flight file.
+        config:
+          meta:
+            formatter: template
+            external_location: >-
+              read_json('{{ var("data_root") }}/manifest.json', columns = {files: 'struct(name varchar,
+              source varchar, path varchar, bytes bigint, hashed varchar, checksum varchar,
+              "rows" bigint, "month" varchar, distinct_days bigint)[]'})

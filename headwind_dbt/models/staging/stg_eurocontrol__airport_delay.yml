@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: stg_eurocontrol__airport_delay
+    description: >
+      Arrival ATFM delay per airport and day from the EUROCONTROL network manager, 2019 to 2022.
+      A day without a regulation has every delay cell blank in the source. With arrivals on the day
+      a blank cell is read as zero minutes; without arrivals it stays NULL.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [icao, flight_date]
+      - dbt_utils.expression_is_true:
+          name: stg_airport_delay_filled_when_arrivals_exist
+          arguments:
+            expression: "delay_total_min is not null"
+          config:
+            where: "arrivals > 0"
+      - dbt_utils.expression_is_true:
+          name: stg_airport_delay_weather_minutes_within_total
+          arguments:
+            expression: "delay_weather_min <= delay_total_min"
+      - dbt_utils.expression_is_true:
+          name: stg_airport_delay_causes_sum_to_total
+          arguments:
+            expression: "abs(delay_all_causes_min - delay_total_min) <= 1"
+          config:
+            severity: warn
+    columns:
+      - name: icao
+        description: Airport ICAO code (`APT_ICAO`).
+        data_tests:
+          - not_null
+      - name: flight_date
+        description: UTC day, parsed from the first 10 characters of `FLT_DATE`.
+        data_tests:
+          - not_null
+      - name: arrivals
+        description: IFR arrivals (`FLT_ARR_1`), equal to the traffic file.
+      - name: is_regulated
+        description: True when the source holds a delay value for the airport-day.
+      - name: delay_total_min
+        description: All-cause arrival ATFM delay in minutes (`DLY_APT_ARR_1`), blank read as 0.
+      - name: delay_weather_min
+        description: Minutes coded to weather, causes W and D, blank read as 0.
+      - name: delay_all_causes_min
+        description: Sum of the 16 cause columns, blank read as 0. Compared with the total by a test.
+      - name: delayed_arrivals
+        description: Arrivals with ATFM delay (`FLT_ARR_1_DLY`), blank read as 0.
+      - name: delayed_arrivals_15
+        description: Arrivals delayed by more than 15 minutes (`FLT_ARR_1_DLY_15`), blank read as 0.
