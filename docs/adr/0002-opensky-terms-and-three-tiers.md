@@ -23,7 +23,7 @@ Published outputs are aggregates with at least 30 flights per estimate and no `i
 
 ## Cost
 
-- Flight-based numbers rest on one local run. Their provenance is the receipt of that run (commit, code hash, tool versions, rows per layer), which a guard compares with the result files (ADR 0007). No text claims that one command reproduces them.
+- Flight-based numbers rest on one local run. Their provenance is the receipt of that run (commit, code hash, tool versions, rows per layer, checksum of every result file), which a guard compares with the result files (ADR 0007). No text claims that one command reproduces them.
 - A synthetic world can drift from the real schema. A schema contract is asserted on the generator output and on every real file header.
 - The terms add duties outside the code: send OpenSky a link to the publication, and delete the raw files when the project ends.
 - Three tiers are more surface to explain than one.

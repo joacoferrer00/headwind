@@ -101,6 +101,8 @@ The files are read with empty cells as NULL, and the staging model turns NULL in
 
 Coverage of the flight list differs by airport and year. The capture ratio (flight-list movements over official movements) is published per airport and month in `site/data/capture.json`. Palma (LEPA) is barely seen before September 2019: monthly ratios from January to August 2019 run from 0.0007 to 0.065, and the 2019 ratio is 0.22, the lowest airport-year of the 25. Palma is a reserve airport, used only in the top-25 check.
 
+One dbt test of the full tier ends in a warning, and the run receipt counts it: `mart_capture_month_capture_ratio_within_band` expects a monthly ratio between 0.2 and 1.3. Nine airport-months fall below 0.2: those eight months of Palma, and Athens (LGAV) in January 2021 at 0.19. Both are reserve airports, outside every headline figure.
+
 ## Rows per layer
 
 Counts of the full tier, built on 2026-12-24. The rows per year of the bronze, scoped and analysed layers are in the run receipt that `headwind full` writes to `site/receipts/run.json`.
