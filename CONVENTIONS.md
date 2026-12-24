@@ -33,10 +33,10 @@ Ruff, mypy, sqlfluff and the text lint enforce the mechanical part. `uv run head
 
 - English. No em-dashes or en-dashes.
 - State what is, without setting it against what it is not.
-- No number typed into a page or a document when an export holds it.
+- No number typed into the page: every figure there comes from an export or the plan. A number typed into a document names its export, and `tests/guards/test_readme_headline.py` checks the headline sentences and the main figures of the README.
 
 ## Data
 
 - No OpenSky row in a tracked file, fixture, log or report, and no aircraft identifier in an export.
 - `uv run headwind full` is the only way to publish results: it writes `site/data/` and, at the end, `site/receipts/run.json` with the code hash of the same run and the checksum of every result file. An `export` on its own leaves that receipt behind, and the gate fails. Run it from a clean tree.
-- The analysis plan and `analysis/prereg.toml` are frozen. A change is a new `analysis/prereg.lock` and a dated entry in `docs/deviations.md` that quotes the first 12 characters of the new checksum. An entry is committed and pushed before the run it refers to.
+- The analysis plan and `analysis/prereg.toml` are frozen. A change is a new `analysis/prereg.lock` and a dated entry in `docs/deviations.md` that quotes the first 12 characters of the new checksum. An entry for a change to either frozen file is committed and pushed before the run it refers to. An entry written after a run says so.

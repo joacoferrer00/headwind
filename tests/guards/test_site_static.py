@@ -871,7 +871,10 @@ def test_page_with_a_null_in_every_nullable_place(tmp_path: Path) -> None:
         row |= {"share_days_with_delay": None}
     text = page_of(files, tmp_path)
     assert "too few flights" in text
-    assert "no official level for 2022, no level by raw track counts" in text
+    assert (
+        "no official level for 2022, no level by a raw count of tracked aircraft"
+        in text
+    )
     assert "Too few days allow the same comparison on the ground" in text
 
 
@@ -1041,7 +1044,10 @@ def test_the_weak_points_of_busy_against_quiet_stand_beside_it(tmp_path: Path) -
     opening = next(n for n in page.all("section") if n.attrs.get("id") == "finding")
     first = " ".join(opening.text().split())
     assert "added checks cannot separate a traffic effect from that period" in first
-    assert f"in quiet months it reads {view.MINUS}0.54 ({view.MINUS}1.04 to" in first
+    assert (
+        "in quiet months on the routes flown in both periods it reads "
+        f"{view.MINUS}0.54 ({view.MINUS}1.04 to"
+    ) in first
     assert f"the difference is {view.MINUS}0.1 ({view.MINUS}1.1 to 1.0)" in first
     design = next(n for n in page.all("article") if n.attrs.get("id") == "design")
     assert "Yes by the rule of the plan; the added checks cannot" in design.text()

@@ -51,7 +51,7 @@ The portal defines [ATFM delay](https://ansperformance.eu/definition/atfm-delay/
 
 > The duration between the last take-off time requested by the aircraft operator and the take-off slot allocated by the Network Manager following a regulation communicated by the FMP, in relation to an airport (airport delay) or sector (en-route delay) location.
 
-So the delay is minutes held on the ground at the departure airport, attributed to the arrival airport that asked for the regulation. It is a ground measure, and the site words it as "flow-management delay attributed to the arrival airport".
+So the delay is minutes held on the ground at the departure airport, attributed to the arrival airport that asked for the regulation. It is a ground measure. The site calls it ground delay: the minutes a flight is held at its origin because of the arrival airport.
 
 ### Empty delay cells
 

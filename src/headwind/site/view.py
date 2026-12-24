@@ -162,7 +162,7 @@ SOURCES: Final[dict[str, tuple[str, ...]]] = {
     "caution": ("penalty", "meta", "sensitivity", "plan"),
     "clusters": ("sensitivity", "meta"),
     "base": ("penalty", "meta"),
-    "scale": ("penalty", "meta", "plan"),
+    "scale": ("penalty", "meta"),
     "hero": ("penalty", "meta"),
     "chart1": ("penalty",),
     "gap": ("penalty", "meta", "sensitivity", "plan"),
@@ -426,20 +426,16 @@ def _verdicts(results: Results) -> Data:
 
 
 def _scale(results: Results) -> Data | None:
-    """The gap of the headline as aircraft-hours, in the units of the plan."""
+    """The gap of the headline as aircraft-hours, over the arrivals behind it."""
     row = results.gap("pooled", "high")
     if results.data["meta"]["verdicts"]["p"] != "yes" or row is None or not known(row):
         return None
-    arrivals = results.plan["operations"]["arr_ref"]
 
     def hours(value: float) -> str:
         """Three significant figures are more than the interval supports."""
         return count(int(round(value * row["n_treated"] / 60, -1)))
 
     return {
-        "gap": minutes(row["estimate"], False),
-        "arrivals": count(arrivals),
-        "hours": f"{row['estimate'] * arrivals / 60:.0f}",
         "total": hours(row["estimate"]),
         "total_interval": f"{hours(row['ci_lo'])} to {hours(row['ci_hi'])}",
     }
@@ -522,8 +518,45 @@ def _clusters(results: Results) -> Data | None:
     return {"r": _signed(link), **wider}
 
 
+def _baseline_limit(results: Results) -> str:
+    """The baseline year, and the study airports the plan gives another one."""
+    baseline = results.plan["baseline"]
+    text = (
+        f"Traffic levels compare each month with the same month of {baseline['year']}."
+    )
+    names = {hub["icao"]: name_of(hub) for hub in results.study}
+    for change in baseline.get("overrides", []):
+        if change["icao"] not in names:
+            continue
+        year = change["year"]
+        first, last = (
+            month_name(f"{year}-{month:02d}").rsplit(" ", 1)[0]
+            for month in (min(change["months"]), max(change["months"]))
+        )
+        text += (
+            f" {names[change['icao']]} takes {first} to {last} from {year}: "
+            f"{change['reason'][0].lower()}{change['reason'][1:]}"
+        )
+    return text
+
+
+def _landing_hour_limit(results: Results) -> str:
+    """Exposure is read at the actual landing, which the outcome itself can move."""
+    text = (
+        "The weather hour is the hour of the actual landing. A flight that spends "
+        "longer in the air lands later, so its own delay can change the weather it is "
+        "matched to."
+    )
+    day = results.variant("day_exposure", "P")
+    if day is not None and known(day):
+        text += (
+            " The whole-day version depends least on that hour and reads "
+            f"{_with_interval(day)}; it also counts the clear hours of bad days."
+        )
+    return text
+
+
 def _limits(results: Results) -> list[str]:
-    plan = results.plan
     clusters = _clusters(results)
     apart = _calendar(results)["limit"]
     return [
@@ -531,6 +564,7 @@ def _limits(results: Results) -> list[str]:
         "so the gap leaves out part of what bad weather costs.",
         "Tracked time runs from the first to the last message received. Where "
         "receivers hear the airport surface it can include taxi or de-icing time.",
+        _landing_hour_limit(results),
         "Weather at the origin and upper winds are only partly controlled.",
         "A low cloud base with good visibility counts as clear weather, because "
         "clear hours are defined by visibility, weather codes and wind.",
@@ -548,8 +582,7 @@ def _limits(results: Results) -> list[str]:
         ),
         "Airports in one country shared travel rules, so the airports are fewer "
         "independent points than their count suggests.",
-        f"Traffic levels compare each month with the same month of {plan['baseline']['year']}, "
-        "except where a neighbouring closure had moved traffic that year.",
+        _baseline_limit(results),
     ]
 
 
@@ -991,12 +1024,13 @@ def _caution(results: Results) -> str | None:
             "traffic effect from that period."
         )
     low = results.gap("l_standardised", "low", "placebo")
+    where = " on the routes flown in both periods"
     if low is None or not known(low):
-        low = results.gap("pooled", "low", "placebo")
+        low, where = results.gap("pooled", "low", "placebo"), ""
     if low is not None and known(low) and not _within_bound(results, low):
         parts.append(
             f"A rerun with the weather of {results.plan['placebo']['lag_days']} days "
-            "later should read zero, and in quiet months it reads "
+            f"later should read zero, and in quiet months{where} it reads "
             f"{_with_interval(low, CHECK_PLACES)}."
         )
         net = results.variant(SAME_ERA_NET, "L")
@@ -1440,7 +1474,7 @@ def _levels(name: str, official: str, raw: str, year: int, baseline: int) -> str
         text = f"{name}: no official level for {year}"
     else:
         text = f"{name}: {official} of {baseline} traffic in {year} by official counts"
-    return f"{text}, {'no level' if raw == 'n/a' else raw} by raw track counts."
+    return f"{text}, {'no level' if raw == 'n/a' else raw} by a raw count of tracked aircraft."
 
 
 def _picker(results: Results, air: Row | None, ground: Row | None) -> Data:
