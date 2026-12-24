@@ -1,0 +1,140 @@
+version: 2
+
+models:
+  - name: int_flights_scoped
+    description: >
+      One row per flight with a study or reserve airport at either end, deduplicated on aircraft,
+      callsign and first contact (the longest track wins). Each flight carries the flags of the
+      registered sample rule: both endpoints resolved, self-loop, complete track, duration in
+      bounds. The marts and the funnel read these flags, so the rule is written once. Aircraft
+      identifiers stop at this model.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          name: int_flights_scoped_last_contact_not_before_first
+          arguments:
+            expression: "last_seen_at >= first_seen_at"
+    columns:
+      - name: flight_id
+        description: md5 of aircraft address, callsign and first contact. Join key only.
+        data_tests:
+          - unique
+          - not_null
+      - name: icao24
+        description: Transponder address. Never selected by a mart.
+      - name: callsign
+        description: Callsign. Never selected by a mart.
+      - name: origin_icao
+        description: Origin airport. NULL when unresolved.
+      - name: destination_icao
+        description: Destination airport. NULL when unresolved.
+      - name: first_seen_at
+        description: First message received from the aircraft.
+      - name: last_seen_at
+        description: Last message received from the aircraft.
+      - name: arrival_date
+        description: UTC day of last contact.
+      - name: altitude_first_m
+        description: Altitude at first contact, in metres.
+      - name: altitude_last_m
+        description: Altitude at last contact, in metres.
+      - name: tracked_minutes
+        description: Minutes from first to last contact.
+      - name: has_both_endpoints
+        description: Origin and destination are both resolved.
+      - name: is_self_loop
+        description: Origin and destination are the same airport.
+      - name: has_complete_track
+        description: >
+          Both endpoints are in OurAirports with an elevation, and the first and last altitude lie
+          within 1,000 m of the respective elevation.
+      - name: route_median_minutes
+        description: >
+          Median tracked minutes of the directed route over its complete tracks. NULL for a route
+          without one.
+      - name: is_duration_in_bounds
+        description: >
+          Tracked minutes between 15 minutes and 16 hours, and between 0.6 times the route median and
+          the larger of 1.8 times the median and the median plus 60 minutes.
+
+unit_tests:
+  - name: dedupe_keeps_the_longest_track
+    description: >
+      Rows that share aircraft, callsign and first contact are one flight. The longest track wins,
+      a resolved origin wins a tie on length, and two equal rows collapse into one. A row with
+      another first contact is another flight.
+    model: int_flights_scoped
+    given:
+      - input: ref('stg_ourairports__airports')
+        rows:
+          - {icao: ZZAA, elevation_m: 100}
+          - {icao: ZZBA, elevation_m: 50}
+      - input: ref('int_flights_touching_hubs')
+        format: csv
+        rows: |
+          icao24,callsign,origin_icao,destination_icao,first_seen_at,last_seen_at,arrival_date,altitude_first_m,altitude_last_m
+          000001,ZZT0001,ZZBA,ZZAA,2019-03-01 10:00:00+00,2019-03-01 11:00:00+00,2019-03-01,60,110
+          000001,ZZT0001,ZZBA,ZZAA,2019-03-01 10:00:00+00,2019-03-01 10:45:00+00,2019-03-01,60,9000
+          000002,ZZT0002,,ZZAA,2019-03-01 12:00:00+00,2019-03-01 13:00:00+00,2019-03-01,60,110
+          000002,ZZT0002,ZZBA,ZZAA,2019-03-01 12:00:00+00,2019-03-01 13:00:00+00,2019-03-01,60,110
+          000003,ZZT0003,ZZBA,ZZAA,2019-03-01 14:00:00+00,2019-03-01 15:00:00+00,2019-03-01,60,110
+          000003,ZZT0003,ZZBA,ZZAA,2019-03-01 14:00:00+00,2019-03-01 15:00:00+00,2019-03-01,60,110
+          000003,ZZT0003,ZZBA,ZZAA,2019-03-01 16:00:00+00,2019-03-01 17:00:00+00,2019-03-01,60,110
+    expect:
+      format: csv
+      rows: |
+        icao24,origin_icao,first_seen_at,last_seen_at,tracked_minutes,has_complete_track
+        000001,ZZBA,2019-03-01 10:00:00+00,2019-03-01 11:00:00+00,60,true
+        000002,ZZBA,2019-03-01 12:00:00+00,2019-03-01 13:00:00+00,60,true
+        000003,ZZBA,2019-03-01 14:00:00+00,2019-03-01 15:00:00+00,60,true
+        000003,ZZBA,2019-03-01 16:00:00+00,2019-03-01 17:00:00+00,60,true
+
+  - name: complete_track_rule
+    description: >
+      Altitudes are compared with the airport elevation, so a negative last altitude at an airport
+      below sea level is a complete track and a missing one is not. On a route with a median of 45
+      minutes the upper bound is the median plus 60: a flight of 85 minutes (a 40-minute hold) and
+      one of 105 stay, one of 106 leaves, and one under 0.6 times the median leaves. Under 15
+      minutes a flight leaves on the absolute bound.
+    model: int_flights_scoped
+    given:
+      - input: ref('stg_ourairports__airports')
+        rows:
+          - {icao: ZZAF, elevation_m: -3}
+          - {icao: ZZBA, elevation_m: 50}
+          - {icao: ZZNE, elevation_m: null}
+      - input: ref('int_flights_touching_hubs')
+        format: csv
+        rows: |
+          icao24,callsign,origin_icao,destination_icao,first_seen_at,last_seen_at,arrival_date,altitude_first_m,altitude_last_m
+          000001,ZZT0001,ZZBA,ZZAF,2019-03-01 10:00:00+00,2019-03-01 10:45:00+00,2019-03-01,60,-30
+          000002,ZZT0002,ZZBA,ZZAF,2019-03-02 10:00:00+00,2019-03-02 10:45:00+00,2019-03-02,60,10
+          000003,ZZT0003,ZZBA,ZZAF,2019-03-03 10:00:00+00,2019-03-03 10:45:00+00,2019-03-03,60,10
+          000004,ZZT0004,ZZBA,ZZAF,2019-03-04 10:00:00+00,2019-03-04 10:45:00+00,2019-03-04,60,
+          000005,ZZT0005,ZZBA,ZZAF,2019-03-05 10:00:00+00,2019-03-05 10:45:00+00,2019-03-05,60,997
+          000006,ZZT0006,ZZBA,ZZAF,2019-03-06 10:00:00+00,2019-03-06 10:45:00+00,2019-03-06,1051,10
+          000007,ZZT0007,ZZBA,ZZAF,2019-03-07 10:00:00+00,2019-03-07 11:25:00+00,2019-03-07,60,10
+          000008,ZZT0008,ZZBA,ZZAF,2019-03-08 10:00:00+00,2019-03-08 11:45:00+00,2019-03-08,60,10
+          000009,ZZT0009,ZZBA,ZZAF,2019-03-09 10:00:00+00,2019-03-09 11:46:00+00,2019-03-09,60,10
+          000010,ZZT0010,ZZBA,ZZAF,2019-03-10 10:00:00+00,2019-03-10 10:26:00+00,2019-03-10,60,10
+          000011,ZZT0011,ZZBA,ZZAF,2019-03-11 10:00:00+00,2019-03-11 10:14:00+00,2019-03-11,60,10
+          000012,ZZT0012,ZZAF,ZZAF,2019-03-12 10:00:00+00,2019-03-12 10:45:00+00,2019-03-12,10,10
+          000013,ZZT0013,,ZZAF,2019-03-13 10:00:00+00,2019-03-13 10:45:00+00,2019-03-13,60,10
+          000014,ZZT0014,ZZNE,ZZAF,2019-03-14 10:00:00+00,2019-03-14 10:45:00+00,2019-03-14,60,10
+    expect:
+      format: csv
+      rows: |
+        icao24,tracked_minutes,has_both_endpoints,is_self_loop,has_complete_track,route_median_minutes,is_duration_in_bounds
+        000001,45,true,false,true,45,true
+        000002,45,true,false,true,45,true
+        000003,45,true,false,true,45,true
+        000004,45,true,false,false,45,true
+        000005,45,true,false,true,45,true
+        000006,45,true,false,false,45,true
+        000007,85,true,false,true,45,true
+        000008,105,true,false,true,45,true
+        000009,106,true,false,true,45,false
+        000010,26,true,false,true,45,false
+        000011,14,true,false,true,45,false
+        000012,45,true,true,true,,false
+        000013,45,false,false,false,,false
+        000014,45,true,false,false,,false

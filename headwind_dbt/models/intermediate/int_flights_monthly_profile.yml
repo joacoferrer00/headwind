@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: int_flights_monthly_profile
+    description: >
+      One row per month of the flight list: rows, distinct days and the rows that touch a study or
+      reserve airport. The structural checks on the flight files run here, against the manifest and
+      against the calendar minus the days listed in the seed `known_source_gaps`.
+    data_tests:
+      - exact_row_count:
+          name: int_flights_monthly_profile_has_48_months
+          arguments:
+            expected: "48"
+      - dbt_utils.expression_is_true:
+          name: int_flights_monthly_profile_every_day_inside_its_file_month
+          arguments:
+            expression: "rows_outside_month = 0"
+    columns:
+      - name: year_month
+        description: Month of the source file as YYYY-MM.
+        data_tests:
+          - unique
+          - not_null
+      - name: file_rows
+        description: Rows in the file of the month.
+      - name: distinct_days
+        description: Distinct UTC days of last contact in the file.
+      - name: first_day
+        description: Earliest day in the file.
+      - name: last_day
+        description: Latest day in the file.
+      - name: rows_outside_month
+        description: Rows whose day is missing or falls outside the month of the file.
+      - name: rows_touching_hubs
+        description: Rows with a study or reserve airport as origin or destination.
