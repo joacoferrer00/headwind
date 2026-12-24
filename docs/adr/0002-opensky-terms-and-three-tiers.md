@@ -15,7 +15,7 @@ The flight data is Zenodo record 7923702, licence `other-nc`, governed by the Op
 
 Option 4, with three tiers named on every surface:
 
-- **Demo.** A seeded generator writes all sources in their real file formats under fictitious airport codes, with planted answers (known capture, recovery and weather effects, plus a composition trap). One command, any clone, under 5 minutes. Its site output carries a "synthetic data" banner.
+- **Demo.** A seeded generator writes all sources in their real file formats under fictitious airport codes, with planted answers (known capture, recovery and weather effects, plus a composition trap). One command, any clone, no download. Its site output carries a "synthetic data" banner.
 - **Official.** Real EUROCONTROL and METAR files are committed. CI rebuilds airport selection, official recovery, event validation and the ground-delay estimate from them and compares the result with the committed exports.
 - **Full.** The user downloads the 48 flight files under the OpenSky terms. Checksums are verified against a lock file.
 
@@ -23,7 +23,7 @@ Published outputs are aggregates with at least 30 flights per estimate and no `i
 
 ## Cost
 
-- Flight-based numbers rest on one local run. They carry provenance and a staleness guard (ADR 0007), and no text claims that one command reproduces them.
+- Flight-based numbers rest on one local run. Their provenance is the receipt of that run (commit, code hash, tool versions, rows per layer), which a guard compares with the result files (ADR 0007). No text claims that one command reproduces them.
 - A synthetic world can drift from the real schema. A schema contract is asserted on the generator output and on every real file header.
 - The terms add duties outside the code: send OpenSky a link to the publication, and delete the raw files when the project ends.
 - Three tiers are more surface to explain than one.

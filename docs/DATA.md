@@ -103,7 +103,7 @@ Coverage of the flight list differs by airport and year. The capture ratio (flig
 
 ## Rows per layer
 
-Counts of the full tier, built on 2026-12-24.
+Counts of the full tier, built on 2026-12-24. The rows per year of the bronze, scoped and analysed layers are in the run receipt that `headwind full` writes to `site/receipts/run.json`.
 
 | Layer | Table | Rows |
 |---|---|---:|

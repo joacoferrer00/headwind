@@ -21,5 +21,5 @@ Option 5. Raw files are converted once to typed Parquet, one file per month. dbt
 - No shared SQL endpoint. A reader who wants to query real flights has to download 8.15 GB.
 - CI never sees real flights. ADR 0002 and ADR 0007 describe how that gap is covered.
 - The project no longer shows warehouse features such as partitioning, clustering, byte caps and keyless CI authentication.
-- Scale now depends on query discipline on one node. Measured rows per layer and minutes per stage are published in a run receipt, with no scale claim beyond them.
+- Scale now depends on query discipline on one node. `headwind full` measures rows per layer and minutes per stage and writes them to `site/receipts/run.json`, and no scale claim goes beyond them.
 - dbt docs are generated from the synthetic demo database, so their catalog statistics describe synthetic data.

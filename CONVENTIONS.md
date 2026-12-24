@@ -27,7 +27,7 @@ Ruff, mypy, sqlfluff and the text lint enforce the mechanical part. `uv run head
 
 - `tests/unit/`: one behaviour per test, no network.
 - `tests/planted/`: the demo tier recovers the answers planted in the synthetic data.
-- `tests/guards/`: properties of the repository and of its published files. A guard that needs results skips with its reason while they are absent.
+- `tests/guards/`: properties of the repository and of its published files. A guard on committed results fails when a file is absent. A guard on the demo or official tier skips while that tier is not built.
 
 ## Text
 
@@ -38,4 +38,5 @@ Ruff, mypy, sqlfluff and the text lint enforce the mechanical part. `uv run head
 ## Data
 
 - No OpenSky row in a tracked file, fixture, log or report, and no aircraft identifier in an export.
-- The analysis plan and `analysis/prereg.toml` are frozen. A change is a dated entry in `docs/deviations.md` with a new `analysis/prereg.lock`.
+- `uv run headwind full` is the only way to publish results: it writes `site/data/` and, at the end, `site/receipts/run.json` with the code hash of the same run. Run it from a clean tree.
+- The analysis plan and `analysis/prereg.toml` are frozen. A change is a new `analysis/prereg.lock` and a dated entry in `docs/deviations.md` that quotes the first 12 characters of the new checksum. An entry is committed and pushed before the run it refers to.

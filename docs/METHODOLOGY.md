@@ -2,6 +2,12 @@
 
 How the numbers are computed, in plain language. The binding definitions and decision rules are in the [analysis plan](analysis-plan.md), changes to it in [deviations.md](deviations.md), and source facts in [DATA.md](DATA.md).
 
+## Order of the plan and the results
+
+All times are local (UTC+1) on 2026-12-24. The analysis plan was committed at 13:50 and tagged with its mirror `prereg.toml` at 15:05. The full database was built at 17:16, the code that reads it reached GitHub at 18:06, and the first full result files were written at 18:15. The rows then in the deviations log were written at 18:11, and committed and pushed together with the results at 20:20.
+
+What a reader can check: neither the plan nor its mirror has changed since the tag, and GitHub shows the push of 18:06. The rest rests on commit times and file times of one machine, by one author. The plan itself lists what had been seen before it was written.
+
 ## What is measured
 
 The outcome is tracked time: minutes from the first to the last message received from an aircraft. The site calls it time in the air. It can include some time on the surface where receivers hear it, and it cannot show flights that were cancelled or held on the ground.
@@ -9,6 +15,8 @@ The outcome is tracked time: minutes from the first to the last message received
 ## What a cell is
 
 A cell is one route in one direction, in one month, arriving in the same 6-hour block of the day (UTC). Inside a cell, some flights landed in bad weather (treated) and others landed in clear weather on a day with no bad weather at that airport (control). Only cells that hold both kinds take part. Arrivals in marginal weather, and clear-hour arrivals on a bad day, sit on neither side.
+
+Of 4,631,433 filtered arrivals at the study airports, 942,212 sit in a cell that holds both kinds and enter a pooled comparison. `meta.json` `sample_by_band` counts every group per load band: treated by class, control, marginal, and clear-hour arrivals on a bad day.
 
 ## The estimate
 
@@ -20,16 +28,24 @@ gap = sum_c w_c * (mean_treated_c - mean_control_c) / sum_c w_c,    w_c = n1_c *
 
 where `n1_c` and `n0_c` are the treated and control flights of cell `c`. A cell counts for more when it holds many flights of both kinds. The result equals a regression of time on a bad-weather indicator with one fixed effect per cell, so route length, season and time of day cancel inside each cell. It is computed in numpy and checked against a single SQL query.
 
-The comparison between busy and quiet months is standardised by weather class: each class difference gets a fixed weight, its share of the treated busy-month arrivals, and only routes with a contributing cell in both periods take part.
+The comparison between busy and quiet months is standardised by weather class: each class difference gets a fixed weight, its share of the treated busy-month arrivals, and only routes with a contributing cell in both periods take part. The routes are chosen per class (a route needs a cell with that class and a control flight in both periods), and the weights are counted on those routes: low visibility 0.76, thunderstorm 0.24.
+
+Busy months lie before the pandemic and after it, and quiet months inside it, so the difference D compares periods that differ in traffic and in calendar time. Split at February 2020, the busy-month gap is 3.1 minutes before (95% interval 2.6 to 3.6) and 2.2 after (1.6 to 2.9). On routes flown in both, the class-standardised difference between the two busy periods is 0.8 (0.1 to 1.5), about half the size of D. This split was added after the first results and has no role in a rule.
 
 ## Why weeks are the cluster
 
 One weather system reaches several airports in the same days, so flights are not independent observations. ISO weeks, pooled across all airports, are treated as the independent unit: the variance comes from the contribution of each week, and the interval uses a t distribution with degrees of freedom taken from the number of weeks that had a treated flight. A sum or difference of estimates combines the weekly contributions of all its terms before the variance is taken. The two confirmatory estimates are also resampled week by week, and the wider interval decides.
 
+Independence between weeks is an assumption. The weekly scores of the busy-month gap correlate 0.31 with those of the following week (116 pairs of consecutive weeks), so the registered intervals are somewhat too narrow. With calendar months as the cluster, the widest unit that never splits a cell, the busy-month gap is 2.8 (2.2 to 3.4) and D is 1.5 (0.7 to 2.3): wider, and still above 0. These rows were added after the first results (`sensitivity.json`, `registered: false`). The registered intervals remain the ones that decide.
+
 ## Two checks on the weather reading
 
-- **Placebo.** The same contrast among control flights, with treatment set by the weather at the same airport and hour 7 days later. It passes when its 95% interval lies inside -0.5 to 0.5 minutes and the estimate exceeds the placebo by 0.5 minutes or more.
+- **Placebo.** The same contrast among control flights, with treatment set by the weather at the same airport and hour 7 days later. A control flight whose later weather is marginal, snow or ice, or strong wind stays on the control side, and one whose later hour has no report is dropped. It passes when its 95% interval lies inside -0.5 to 0.5 minutes and the estimate exceeds the placebo by 0.5 minutes or more.
 - **Departure check.** The same estimator on departures from the airport, per weather class. A value of 0.5 minutes or more in absolute terms points to upper winds, or to ground time inside the tracked time, and the class is left out of the pooled estimate and shown as descriptive.
+
+What the two checks can show. The placebo catches anything that repeats at the same airport and hour a week apart: a weekly schedule, a seasonal pattern inside the month, a route mix that the cells miss. It is blind to whatever travels with the weather of the day itself, such as upper winds or a storm at the origin. The departure check looks at that second kind, on flights that leave the airport in the same weather.
+
+Both have a soft edge here. The departure rule reads the point estimate. Thunderstorm departures came out at 0.47 minutes (0.19 to 0.75) in busy months, under the bound of 0.5 with an interval that crosses it, and at 0.66 in quiet months. Had the class failed, one eligible class would remain and L would be not assessable. The registered placebo covers busy months. The same contrast in quiet months, added after the first results, is -0.42 minutes (-0.85 to -0.00). In the months in between it is -0.38 (-0.61 to -0.15), so outside busy months it does not read zero. Busy minus quiet is 0.42 (-0.08 to 0.92): the interval includes 0, and its upper end is 0.9 against a D of 1.5. Part of D may come from that pattern.
 
 A class also has to pass a validation on official weather-coded delay and to hold at least 20 treated weeks. Strong wind is descriptive by design.
 
@@ -39,13 +55,21 @@ A class also has to pass a validation on official weather-coded delay and to hol
 |---|---|---|
 | P | Is there a pooled gap in busy months? | Yes: 0.5 minutes or more, interval above 0, placebo passes, and it holds in at least 3 of 4 alternative definitions. Negligible: interval inside -0.5 to 0.5. Otherwise inconclusive, with one recorded reason |
 | L | Is the gap smaller in quiet months? Read only if P is yes | Not assessable with fewer than two eligible classes. Yes: difference of 0.5 minutes or more, interval above 0, holds in at least 3 of 4 alternatives. No: interval inside -0.5 to 0.5. Otherwise inconclusive |
-| G | Ground delay on adverse against benign days | Descriptive |
+| G | Ground delay on adverse against benign days | Descriptive. An adverse day is one classed adverse for any of the four classes, snow or ice and strong wind included, and a day counts in proportion to its arrivals. It covers more weather than P |
 | H | Gap per airport | Ranking published only if reliability is 0.5 or more |
-| Q | Did airports with a smaller pre-2020 gap recover more traffic by 2022? | Yes: Fisher 95% interval of r excludes 0 and every leave-one-out r keeps the sign with size 0.3 or more. Either sign counts, and the page names the direction. No: 90% interval inside -0.3 to 0.3. Otherwise inconclusive |
+| Q | Did airports with a smaller pre-2020 gap recover more traffic by 2022? | Yes: Fisher 95% interval of r excludes 0 and every leave-one-out r keeps the sign with size 0.3 or more. Either sign counts, and the result names the direction (`as_asked` or `opposite`). No: 90% interval inside -0.3 to 0.3. Otherwise inconclusive. Descriptive: one test outside the two confirmatory ones, with no adjustment for the rows reported beside it |
 | R | Official traffic recovery | Descriptive |
 | C | Share of official movements seen in the flight list | Descriptive |
 
 A busy month has 0.80 or more of the baseline traffic (every month of 2019 counts); a quiet month has under 0.50.
+
+A figure is published when both sides hold 30 flights or more. For a class-standardised figure, every class term has to meet that.
+
+## Comparing airports
+
+The pooled gap of an airport mixes two things: how often it gets fog or thunderstorms, and how many minutes each costs there. `hubs.json` also gives the gap of each airport at the class weights of L, which holds the mix fixed. The two rankings agree (Spearman 0.95 over the 20 study airports, reliability 0.85).
+
+Q correlates the pre-2020 gap with the level of 2022 traffic over 2019. It measures where traffic stood in 2022, with no measure of how fast it came back. The registered row gives r = -0.46 with the sign opposite to the question: airports with a smaller gap stood lower in 2022. With the class-standardised gap as X the correlation is -0.36 (-0.70 to 0.11) on 19 airports, which the same rule reads as inconclusive. The plan gives this test 25% power for a true correlation of 0.3 at 20 airports, which is why it cannot lead.
 
 ## Where each number comes from
 
@@ -72,7 +96,7 @@ Each placeholder of the registered sentences is filled from a value in a result 
 | `r_lo` | `recovery.json` | `summary.ratio_2022` | official.recovery, R: smallest annual ratio among the study airports (mart_airport_month), as a percentage |
 | `r_hi` | `recovery.json` | `summary.ratio_2022` | official.recovery, R: largest annual ratio among the study airports, as a percentage |
 | `k_raw` | `hubs.json` | `airports.ratio_opensky_raw_2022` | flights.capture, C: study airports whose raw 2022 count is above their 2019 count (mart_capture_month) |
-| `n_arrivals` | `meta.json` | `counts.arrivals_analysed` | flights.sample_counts: arrivals at the study airports in mart_flights_at_hub |
+| `n_arrivals` | `meta.json` | `counts.arrivals_compared` | export.arrivals_compared: treated plus control arrivals of the pooled rows of penalty.json, summed over the three load bands (cells that hold both sides) |
 | `min_effect` | `meta.json` | `operations_line` | analysis/prereg.toml [operations] |
 | `ac_hours` | `meta.json` | `operations_line` | analysis/prereg.toml [operations] |
 | `arr_ref` | `meta.json` | `operations_line` | analysis/prereg.toml [operations] |
