@@ -7,6 +7,8 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from headwind import cli, config
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -44,6 +46,22 @@ def test_passed_tests_leave_out_failed_and_skipped(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     assert cli._passed_tests(path) == 4
+
+
+def test_a_full_run_hashes_every_source_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[dict[str, Any]] = []
+
+    def failing_stage(stage: str, **kwargs: Any) -> int:
+        calls.append({"stage": stage, **kwargs})
+        return 1
+
+    monkeypatch.setenv("HEADWIND_ROOT", str(tmp_path))
+    monkeypatch.setattr(cli, "_source_state", dict)
+    monkeypatch.setattr(cli, "_call", failing_stage)
+    assert cli.main(["full"]) == 1
+    assert calls == [{"stage": "ingest", "tier": "full", "only": None, "verify": True}]
 
 
 def test_an_edit_during_the_run_voids_the_receipt() -> None:

@@ -348,6 +348,10 @@ def _source_state() -> dict[str, Any]:
     }
 
 
+def _parquet_bytes(folder: Path) -> int:
+    return sum(path.stat().st_size for path in folder.rglob("*.parquet"))
+
+
 def _publish_run_receipt(source_state: dict[str, Any]) -> int:
     """Copy the full-tier run receipt to the committed one, with run identity.
 
@@ -367,6 +371,7 @@ def _publish_run_receipt(source_state: dict[str, Any]) -> int:
             "built_at": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
             **source_state,
             "database_gb": round(config.paths("full").database.stat().st_size / 1e9, 1),
+            "parquet_gb": round(_parquet_bytes(config.paths("full").bronze) / 1e9, 1),
             "machine": {
                 "cpu_count": os.cpu_count(),
                 "ram_gb": _ram_gb(),
@@ -422,7 +427,8 @@ def _cmd_full(args: argparse.Namespace) -> int:
     code = _chain(
         tier,
         [
-            ("ingest", lambda: _ingest(tier)),
+            # A published run hashes every source file again.
+            ("ingest", lambda: _ingest(tier, verify=True)),
             ("build", lambda: _build(tier)),
             ("analyse", lambda: _analyse(tier)),
             ("export", lambda: _export(tier)),
