@@ -1,0 +1,26 @@
+{
+ "code_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+ "counts": {
+  "arrivals_analysed": 412806,
+  "cells": 9120,
+  "n_reserve": 2,
+  "n_study": 6,
+  "scoped_flights": 1106244,
+  "source_rows": 1284310,
+  "treated_weeks": 141
+ },
+ "data_kind": "demo",
+ "headline": "Flights landing in bad weather at a busy European hub spent 3.4 more minutes in the air than the same route in clear weather that month (95% CI 2.9 to 3.9). On routes flown in both periods the gap was 3.5 minutes in busy months and 1.6 in months below half of baseline traffic (difference 1.9, 95% CI 0.8 to 3.0).",
+ "lock_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+ "operations_line": "0.5 minutes per arrival in bad weather is 5 aircraft-hours for every 600 arrivals that land in it.",
+ "plan_commit": "1c81865",
+ "prereg_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+ "second_line": "In 2022 the 6 airports stood at 64% to 93% of their pre-shock baseline by official counts. Raw crowdsourced counts would have put 4 of them above their 2019 level.",
+ "subhead": "412,806 arrivals at 6 airports, 2019 to 2022, compared within the same route, month and time of day.",
+ "verdicts": {
+  "l": "yes",
+  "p": "yes",
+  "p_reason": null,
+  "q": "not_assessable"
+ }
+}
