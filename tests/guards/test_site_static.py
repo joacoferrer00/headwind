@@ -1009,6 +1009,7 @@ def test_the_weak_points_of_busy_against_quiet_stand_beside_it(tmp_path: Path) -
     added_row(files, "L", "high_after_shock_minus_low", 0.76, 0.07, 1.42)
     added_row(files, "L", "high_after_shock_minus_low_low_visibility", 0.5, -0.4, 1.3)
     added_row(files, "L", "difference_net_of_placebo", 1.1, 0.4, 1.8)
+    added_row(files, "L", view.SAME_ERA_NET, -0.09, -1.13, 0.96)
     page_of(files, tmp_path)
     page = Tree((tmp_path / "out/index.html").read_text("utf-8")).root
     load = next(n for n in page.all("article") if n.attrs.get("id") == "load")
@@ -1020,6 +1021,8 @@ def test_the_weak_points_of_busy_against_quiet_stand_beside_it(tmp_path: Path) -
     assert "start of the pandemic, busy minus quiet is +0.8 (0.1 to 1.4)" in text
     assert f"+0.5 ({view.MINUS}0.4 to 1.3) for low visibility alone" in text
     assert "on its own routes and weights, leaves +1.1 (0.4 to 1.8)" in text
+    assert f"it leaves {view.MINUS}0.1 ({view.MINUS}1.1 to 1.0)" in text
+    assert "cannot separate a traffic effect from the pandemic period" in text
     assert text.count("Added check: ") == 3
     # The split tests another pair of periods, so it claims no "holds".
     chart = next(n for n in page.all("article") if n.attrs.get("id") == "sensitivity")
@@ -1028,6 +1031,12 @@ def test_the_weak_points_of_busy_against_quiet_stand_beside_it(tmp_path: Path) -
     assert split[1].startswith("Added check: ") and split[-1] == "n/a"
     months = next(row for row in rows if "cluster month" in row[1])
     assert months[6].endswith(" calendar months")
+
+
+def test_the_joint_reading_needs_an_interval_with_zero(tmp_path: Path) -> None:
+    files = fixture_files()
+    added_row(files, "L", view.SAME_ERA_NET, 0.9, 0.2, 1.6)
+    assert "cannot separate a traffic effect" not in page_of(files, tmp_path)
 
 
 def test_a_version_of_the_first_question_needs_a_name(tmp_path: Path) -> None:

@@ -102,6 +102,7 @@ Too few kinds of bad weather occurred often enough in quiet months to compare th
 {% if meta.verdicts.l == "not_read" %}
 <p>For the record, on routes flown in both periods the gap was {{ view.shift.high.estimate }} minutes ({{ view.shift.high.interval }}) in busy months and {{ view.shift.low.estimate }} ({{ view.shift.low.interval }}) in quiet ones, a difference of {{ view.shift.difference.estimate }} ({{ view.shift.difference.interval }}).</p>
 {% endif %}
+{% if view.shift.together %}<p>{{ view.shift.together }}</p>{% endif %}
 {% if view.shift.split %}<p>{{ view.shift.split }}</p>{% endif %}
 {% if view.shift.checks %}<p>{{ view.shift.checks }}</p>{% endif %}
 {% if view.shift.wider %}<p>Added check: with calendar months as the independent unit, the interval of the difference becomes {{ view.shift.wider }}.</p>{% endif %}

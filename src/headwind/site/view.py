@@ -128,6 +128,8 @@ CLUSTER_UNITS: Final = {
 SPLIT: Final = "high_band_before_minus_after"
 # Busy months after the shock against quiet months, both inside the pandemic years.
 SAME_ERA: Final = "high_after_shock_minus_low"
+# The same contrast with its own later-weather check taken off.
+SAME_ERA_NET: Final = f"{SAME_ERA}_net_of_placebo"
 
 # A row over all airports that has no figure in one column of the ledger.
 NO_FIGURE: Final = "not computed"
@@ -812,6 +814,7 @@ def _shift(results: Results) -> Data | None:
         "against": _against(results),
         "mid": _with_interval(mid) if mid is not None and known(mid) else None,
         "reading": _shift_reading(results, difference),
+        "together": _joint_reading(results),
         "table": table(
             ["Weather", "Busy minus quiet, min", "Interval", "Weight"],
             rows,
@@ -889,6 +892,23 @@ def _readings(results: Results) -> str | None:
     )
 
 
+def _joint_reading(results: Results) -> str | None:
+    """What the rule and the added checks say as one, beside a claim of yes.
+
+    Printed when the contrast inside the pandemic years, net of its later-weather
+    check, has zero in its interval.
+    """
+    net = results.variant(SAME_ERA_NET, "L")
+    if results.data["meta"]["verdicts"]["l"] != "yes" or net is None or not known(net):
+        return None
+    if not net["ci_lo"] <= 0 <= net["ci_hi"]:
+        return None
+    return (
+        "Read together: the rule of the analysis plan returns yes, and the added "
+        "checks below cannot separate a traffic effect from the pandemic period."
+    )
+
+
 def _shift_checks(results: Results) -> str | None:
     """The rerun with later weather outside busy months, where the export has it."""
     low = results.gap("pooled", "low", "placebo")
@@ -923,6 +943,12 @@ def _shift_checks(results: Results) -> str | None:
         text += (
             " Taking the same check off the difference, on its own routes and weights, "
             f"leaves {_with_interval(net)}."
+        )
+    era_net = results.variant(SAME_ERA_NET, "L")
+    if era_net is not None and known(era_net):
+        text += (
+            " With only the busy months after the start of the pandemic, it leaves "
+            f"{_with_interval(era_net)}."
         )
     if not inside and results.data["meta"]["verdicts"]["l"] == "yes":
         text += " The rule for this comparison holds no such check."
