@@ -43,13 +43,14 @@ jobs:
         run: >-
           uv run python -m dbt.cli.main docs generate --static --target demo
           --project-dir headwind_dbt --profiles-dir headwind_dbt
+      # The site build also copies the approach page and its assets, with this
+      # build's numbers in it.
       - name: Build the site from the committed exports
         run: uv run headwind site
-      - name: Add the dbt docs and the approach page
+      - name: Add the dbt docs
         run: |
-          mkdir -p site/dist/dbt-docs site/dist/approach
+          mkdir -p site/dist/dbt-docs
           cp headwind_dbt/target/static_index.html site/dist/dbt-docs/index.html
-          rsync -a --exclude tools --exclude README.md src/headwind/site/approach/ site/dist/approach/
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
