@@ -5,6 +5,12 @@
 # timestamps carry a zone: under any other session zone, days, hours, 6-hour
 # blocks and ISO weeks would move. Python sessions use the same values through
 # headwind.config.DUCKDB_SETTINGS, and a guard test asserts the two are equal.
+#
+# temp_directory sits under config_options, which dbt-duckdb applies once when
+# it opens the database. It repeats every entry of `settings` on each new
+# cursor, and DuckDB refuses to set the temporary directory again once a query
+# has spilled to it (duckdb 2.0: "Cannot switch temporary directory after the
+# current one has been used").
 headwind_dbt:
   target: demo
   outputs:
@@ -13,21 +19,24 @@ headwind_dbt:
       path: data/demo/headwind.duckdb
       schema: main
       threads: 4
+      config_options: &duckdb_config_options
+        temp_directory: 'data/tmp'
       settings: &duckdb_settings
         TimeZone: 'UTC'
         memory_limit: '3GB'
         threads: 4
-        temp_directory: 'data/tmp'
         preserve_insertion_order: false
     official:
       type: duckdb
       path: data/official/official.duckdb
       schema: main
       threads: 4
+      config_options: *duckdb_config_options
       settings: *duckdb_settings
     full:
       type: duckdb
       path: data/headwind.duckdb
       schema: main
       threads: 1
+      config_options: *duckdb_config_options
       settings: *duckdb_settings

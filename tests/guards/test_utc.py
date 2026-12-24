@@ -66,7 +66,16 @@ def test_every_dbt_target_carries_the_shared_settings() -> None:
     assert set(outputs) == set(config.TIERS)
     for tier, target in outputs.items():
         assert target["settings"]["TimeZone"] == "UTC", tier
-        assert target["settings"] == config.DUCKDB_SETTINGS, tier
+        # dbt-duckdb repeats `settings` on every cursor and applies
+        # `config_options` once at connect. The temporary directory can only be
+        # set before its first use, so it is the one value kept in the latter.
+        assert target["config_options"] == {
+            "temp_directory": config.DUCKDB_SETTINGS["temp_directory"]
+        }, tier
+        assert {
+            **target["config_options"],
+            **target["settings"],
+        } == config.DUCKDB_SETTINGS, tier
         assert target["schema"] == "main", tier
         expected = config.paths(tier).database.relative_to(config.root()).as_posix()
         assert target["path"] == expected, tier
