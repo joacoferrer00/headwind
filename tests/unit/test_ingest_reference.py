@@ -206,6 +206,22 @@ def test_a_deleted_bronze_file_is_rebuilt_alone(
     assert demo.bronze_metar.is_file()
 
 
+def test_verify_rebuilds_a_bronze_file_that_was_replaced(
+    demo: config.TierPaths, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert ingest.ingest_reference("demo", verify=False) == 0
+    converted = demo.bronze_metar.read_bytes()
+    # A shorter file under the same name. Without --verify the manifest record
+    # is taken at its word; with it the size on disk is compared.
+    demo.bronze_metar.write_bytes(converted[: len(converted) // 2])
+    capsys.readouterr()
+    assert ingest.ingest_reference("demo", verify=False) == 0
+    assert "bronze converted 0, current 4" in capsys.readouterr().out
+    assert ingest.ingest_reference("demo", verify=True) == 0
+    assert "bronze converted 1, current 3" in capsys.readouterr().out
+    assert len(demo.bronze_metar.read_bytes()) == len(converted)
+
+
 def test_changed_file_fails_with_a_non_zero_exit_and_keeps_bronze(
     demo: config.TierPaths, capsys: pytest.CaptureFixture[str]
 ) -> None:

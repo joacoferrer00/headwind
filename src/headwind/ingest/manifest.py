@@ -27,6 +27,7 @@ import io
 import json
 import os
 import platform
+import time
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from importlib import metadata
@@ -45,6 +46,10 @@ CHUNK: Final = 1 << 20
 HASHED_FILE: Final = "file"  # the stored file, byte for byte
 HASHED_UNCOMPRESSED: Final = "uncompressed"  # the content inside a gzip container
 HASHED: Final = (HASHED_FILE, HASHED_UNCOMPRESSED)
+
+# Windows refuses to replace a file while another process holds it open, as an
+# antivirus or an indexer does for a moment after each write (WinError 5 or 32).
+REPLACE_WAIT_SECONDS: Final = 5.0
 
 
 class VerificationError(RuntimeError):
@@ -116,6 +121,19 @@ class Planned:
     commit: str | None = None
 
 
+def _replace(temporary: Path, path: Path) -> None:
+    """``os.replace`` that waits a bounded time for another reader to let go."""
+    deadline = time.monotonic() + REPLACE_WAIT_SECONDS
+    while True:
+        try:
+            os.replace(temporary, path)
+            return
+        except PermissionError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(0.05)
+
+
 def write_json(path: Path, payload: Mapping[str, Any]) -> None:
     """Write JSON with sorted keys and LF endings, atomically."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -125,7 +143,7 @@ def write_json(path: Path, payload: Mapping[str, Any]) -> None:
         encoding="utf-8",
         newline="\n",
     )
-    os.replace(temporary, path)
+    _replace(temporary, path)
 
 
 def open_content(path: Path) -> gzip.GzipFile | bz2.BZ2File | io.BufferedReader:
@@ -338,17 +356,29 @@ class Manifest:
         self.files[entry.name] = record
 
     def bronze_is_current(
-        self, name: str, output: Path, entries: Sequence[LockEntry]
+        self,
+        name: str,
+        output: Path,
+        entries: Sequence[LockEntry],
+        verify: bool = False,
     ) -> bool:
         """True when the bronze file exists and was built from exactly these
-        inputs, with the current spec."""
+        inputs, with the current spec.
+
+        With ``verify`` the file on disk must also have the byte size recorded
+        when it was converted, so a file that was replaced or cut short is
+        converted again. The converter code is outside this key: after a
+        change to a converter, delete the bronze file it writes.
+        """
         record = self.bronze.get(name)
-        return bool(
+        if not (
             record is not None
             and output.is_file()
             and record.get("inputs") == _inputs(entries)
             and record.get("schema_hash") == _schema_hashes(entries)
-        )
+        ):
+            return False
+        return not verify or record.get("bytes") == output.stat().st_size
 
     def record_bronze(
         self,

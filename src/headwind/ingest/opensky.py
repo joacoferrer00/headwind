@@ -353,7 +353,7 @@ def _ingest_month(
     }
     bronze = record.bronze.get(name, {})
     current = (
-        record.bronze_is_current(name, output, [entry])
+        record.bronze_is_current(name, output, [entry], verify)
         and all(bronze.get(key) == value for key, value in checked_against.items())
         and (entry.rows is None or bronze.get("rows") == entry.rows)
     )

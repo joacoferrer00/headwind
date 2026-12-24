@@ -7,6 +7,8 @@ import gzip
 import hashlib
 import json
 import os
+import sys
+import threading
 from pathlib import Path
 
 import pytest
@@ -206,6 +208,20 @@ def test_bronze_is_current_only_for_the_same_inputs(tmp_path: Path) -> None:
     assert not record.bronze_is_current("airport_traffic", output, [entry])
 
 
+def test_verify_compares_the_bronze_file_with_its_recorded_size(tmp_path: Path) -> None:
+    entry = _entry(tmp_path)
+    output = tmp_path / "bronze" / "eurocontrol" / "airport_traffic.parquet"
+    record = manifest.Manifest.load(tmp_path / "manifest.json")
+    output.parent.mkdir(parents=True)
+    output.write_bytes(b"PAR1")
+    record.record_bronze("airport_traffic", output, tmp_path, [entry], rows=2)
+    assert record.bronze_is_current("airport_traffic", output, [entry], verify=True)
+    # The file is replaced after its conversion: the record no longer describes it.
+    output.write_bytes(b"PAR1 and something else")
+    assert record.bronze_is_current("airport_traffic", output, [entry])
+    assert not record.bronze_is_current("airport_traffic", output, [entry], verify=True)
+
+
 def test_schema_hash_follows_names_types_and_null_markers() -> None:
     spec = schemas.METAR
     same = schemas.SourceSpec(
@@ -219,3 +235,25 @@ def test_schema_hash_follows_names_types_and_null_markers() -> None:
     assert len({manifest.schema_hash(s) for s in schemas.SPECS.values()}) == len(
         schemas.SPECS
     )
+
+
+def test_a_reader_that_lets_go_does_not_stop_a_write(tmp_path: Path) -> None:
+    """On Windows an open handle makes ``os.replace`` fail while it lasts."""
+    path = tmp_path / "manifest.json"
+    manifest.write_json(path, {"a": 1})
+    reader = path.open("rb")
+    threading.Timer(0.3, reader.close).start()
+    manifest.write_json(path, {"a": 2})
+    assert json.loads(path.read_text(encoding="utf-8")) == {"a": 2}
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="only Windows locks open files")
+def test_a_reader_that_stays_still_fails_the_write(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(manifest, "REPLACE_WAIT_SECONDS", 0.1)
+    path = tmp_path / "manifest.json"
+    manifest.write_json(path, {"a": 1})
+    with path.open("rb"), pytest.raises(PermissionError):
+        manifest.write_json(path, {"a": 2})
+    assert json.loads(path.read_text(encoding="utf-8")) == {"a": 1}

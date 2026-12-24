@@ -221,7 +221,7 @@ def ingest_reference(tier: str, verify: bool) -> int:
                     f"{paths.sources_lock.name}: no file of source {source}"
                 )
             output = bronze_path(paths)
-            if record.bronze_is_current(name, output, inputs):
+            if record.bronze_is_current(name, output, inputs, verify):
                 current += 1
                 continue
             rows = convert(connection, inputs, paths.data_root, output)
