@@ -20,12 +20,13 @@ models:
           name: stg_airport_delay_weather_minutes_within_total
           arguments:
             expression: "delay_weather_min <= delay_total_min"
+      # A cause cell left blank on a regulated day makes the sum of the causes
+      # NULL, which reads as zero: the row then differs from its total and fails
+      # here, before its weather minutes are counted as zero.
       - dbt_utils.expression_is_true:
           name: stg_airport_delay_causes_sum_to_total
           arguments:
-            expression: "abs(delay_all_causes_min - delay_total_min) <= 1"
-          config:
-            severity: warn
+            expression: "delay_all_causes_min = delay_total_min"
     columns:
       - name: icao
         description: Airport ICAO code (`APT_ICAO`).
@@ -36,7 +37,9 @@ models:
         data_tests:
           - not_null
       - name: arrivals
-        description: IFR arrivals (`FLT_ARR_1`), equal to the traffic file.
+        description: >
+          IFR arrivals (`FLT_ARR_1`), equal to the traffic file at the study and reserve airports
+          (`assert_delay_arrivals_equal_traffic_arrivals`).
       - name: is_regulated
         description: True when the source holds a delay value for the airport-day.
       - name: delay_total_min
