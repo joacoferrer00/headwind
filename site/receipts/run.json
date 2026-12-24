@@ -1,0 +1,59 @@
+{
+  "built_at": "2026-12-24T20:30:30Z",
+  "code_hash": "14cf9e891ab1b92950585d013b6902fd97dc606e889864bc7210291333349db3",
+  "database_gb": 4.0,
+  "dbt": {
+    "data_tests": 157,
+    "error": 0,
+    "pass": 187,
+    "skip": 0,
+    "unit_tests": 6,
+    "warn": 1
+  },
+  "dirty": true,
+  "git_sha": "f6e25ae9efa4467af6005eae035783bb342b64ff",
+  "machine": {
+    "cpu_count": 8,
+    "os": "Windows",
+    "ram_gb": 15.7
+  },
+  "minutes": {
+    "analyse": 0.374,
+    "build": 2.407,
+    "code_tests": 0.803,
+    "export": 0.003,
+    "ingest": 0.005,
+    "site": 0.007
+  },
+  "pytest": {
+    "passed": 369
+  },
+  "rows": {
+    "analysed": {
+      "2019": 1466464,
+      "2020": 644880,
+      "2021": 883712,
+      "2022": 1636377
+    },
+    "bronze": {
+      "2019": 31218164,
+      "2020": 22494526,
+      "2021": 28643583,
+      "2022": 34901942
+    },
+    "scoped": {
+      "2019": 5021149,
+      "2020": 2137465,
+      "2021": 2604778,
+      "2022": 4605110
+    }
+  },
+  "versions": {
+    "dbt-core": "1.10.23",
+    "dbt-duckdb": "1.12.0",
+    "duckdb": "2.0.1",
+    "numpy": "2.4.6",
+    "python": "3.11.0",
+    "scipy": "1.17.1"
+  }
+}

@@ -1,7 +1,15 @@
 {
- "code_hash": "612391eab43c57e5b8d89a7b52f2c0ab76cdf2b00f5d33043a14a470d905a36d",
+ "bootstrap_draws": 500,
+ "clustering": {
+  "cluster": "iso_week",
+  "week_lag1_pairs": 116,
+  "week_lag1_r": 0.3103,
+  "weeks": 120
+ },
+ "code_hash": "14cf9e891ab1b92950585d013b6902fd97dc606e889864bc7210291333349db3",
  "counts": {
   "arrivals_analysed": 4631433,
+  "arrivals_compared": 942212,
   "cells": 22687,
   "n_reserve": 5,
   "n_study": 20,
@@ -15,12 +23,43 @@
  "operations_line": "0.5 minutes per arrival in bad weather is 5 aircraft-hours for every 600 arrivals that land in it.",
  "plan_commit": "analysis-plan-v1",
  "prereg_sha256": "30feaf888c93030cf800c767d8ea8e12f81bda56d95c2d1920eeaa140e0f342d",
+ "sample_by_band": {
+  "high": {
+   "benign_on_adverse_day": 179093,
+   "control": 1786776,
+   "low_visibility": 35431,
+   "marginal": 644499,
+   "snow_ice": 5930,
+   "strong_wind": 28248,
+   "thunderstorm": 11874
+  },
+  "low": {
+   "benign_on_adverse_day": 46288,
+   "control": 464772,
+   "low_visibility": 9391,
+   "marginal": 167413,
+   "snow_ice": 2025,
+   "strong_wind": 5241,
+   "thunderstorm": 3961
+  },
+  "mid": {
+   "benign_on_adverse_day": 95609,
+   "control": 807809,
+   "low_visibility": 22936,
+   "marginal": 294336,
+   "snow_ice": 3432,
+   "strong_wind": 11453,
+   "thunderstorm": 4916
+  }
+ },
+ "scope_line": "The first figure covers months in which the airport handled at least 80% of the traffic of the same month of 2019. Bad weather means a thunderstorm at the airport or visibility under 1,500 m; snow or ice and strong wind are reported apart, and rain and other marginal hours are on neither side.",
  "second_line": "In 2022 the 20 airports stood at 62% to 92% of their pre-shock baseline by official counts. Raw crowdsourced counts would have put 7 of them above their 2019 level.",
- "subhead": "4,631,433 arrivals at 20 airports, 2019 to 2022, compared within the same route, month and time of day.",
+ "subhead": "942,212 arrivals at 20 airports, 2019 to 2022, compared within the same route, month and time of day.",
  "verdicts": {
   "l": "yes",
   "p": "yes",
   "p_reason": null,
-  "q": "yes"
+  "q": "yes",
+  "q_direction": "opposite"
  }
 }

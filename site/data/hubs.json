@@ -15,6 +15,9 @@
    "penalty_ci_lo": -0.0092,
    "penalty_estimate": 1.3606,
    "penalty_shrunk": 1.602,
+   "penalty_standardised_ci_hi": 2.3721,
+   "penalty_standardised_ci_lo": -0.2647,
+   "penalty_standardised_estimate": 1.0537,
    "ratio_opensky_raw_2022": 0.9426,
    "reason": null,
    "role": "study"
@@ -34,6 +37,9 @@
    "penalty_ci_lo": 1.7821,
    "penalty_estimate": 3.3734,
    "penalty_shrunk": 3.2926,
+   "penalty_standardised_ci_hi": 5.4753,
+   "penalty_standardised_ci_lo": 2.9081,
+   "penalty_standardised_estimate": 4.1917,
    "ratio_opensky_raw_2022": 0.8409,
    "reason": null,
    "role": "study"
@@ -53,6 +59,9 @@
    "penalty_ci_lo": 0.7866,
    "penalty_estimate": 2.4079,
    "penalty_shrunk": 2.5138,
+   "penalty_standardised_ci_hi": 3.7177,
+   "penalty_standardised_ci_lo": 0.0526,
+   "penalty_standardised_estimate": 1.8851,
    "ratio_opensky_raw_2022": 0.7644,
    "reason": null,
    "role": "study"
@@ -72,6 +81,9 @@
    "penalty_ci_lo": 2.7156,
    "penalty_estimate": 4.2946,
    "penalty_shrunk": 4.0414,
+   "penalty_standardised_ci_hi": 6.0447,
+   "penalty_standardised_ci_lo": 2.7887,
+   "penalty_standardised_estimate": 4.4167,
    "ratio_opensky_raw_2022": 0.7842,
    "reason": null,
    "role": "study"
@@ -91,6 +103,9 @@
    "penalty_ci_lo": 1.487,
    "penalty_estimate": 3.0702,
    "penalty_shrunk": 3.048,
+   "penalty_standardised_ci_hi": 4.4573,
+   "penalty_standardised_ci_lo": 1.2584,
+   "penalty_standardised_estimate": 2.8579,
    "ratio_opensky_raw_2022": 0.6455,
    "reason": null,
    "role": "study"
@@ -110,6 +125,9 @@
    "penalty_ci_lo": -1.6092,
    "penalty_estimate": 0.8472,
    "penalty_shrunk": 1.6204,
+   "penalty_standardised_ci_hi": 3.7728,
+   "penalty_standardised_ci_lo": -1.0423,
+   "penalty_standardised_estimate": 1.3653,
    "ratio_opensky_raw_2022": 0.8184,
    "reason": null,
    "role": "study"
@@ -129,6 +147,9 @@
    "penalty_ci_lo": 1.2499,
    "penalty_estimate": 2.0616,
    "penalty_shrunk": 2.1165,
+   "penalty_standardised_ci_hi": 2.8842,
+   "penalty_standardised_ci_lo": 1.2317,
+   "penalty_standardised_estimate": 2.058,
    "ratio_opensky_raw_2022": 1.0349,
    "reason": null,
    "role": "study"
@@ -148,6 +169,9 @@
    "penalty_ci_lo": 3.771,
    "penalty_estimate": 5.3109,
    "penalty_shrunk": 4.869,
+   "penalty_standardised_ci_hi": 7.4894,
+   "penalty_standardised_ci_lo": 2.9191,
+   "penalty_standardised_estimate": 5.2043,
    "ratio_opensky_raw_2022": 1.0486,
    "reason": null,
    "role": "study"
@@ -167,6 +191,9 @@
    "penalty_ci_lo": 0.0267,
    "penalty_estimate": 0.6283,
    "penalty_shrunk": 0.7089,
+   "penalty_standardised_ci_hi": 1.3962,
+   "penalty_standardised_ci_lo": 0.121,
+   "penalty_standardised_estimate": 0.7586,
    "ratio_opensky_raw_2022": 0.8461,
    "reason": null,
    "role": "study"
@@ -186,6 +213,9 @@
    "penalty_ci_lo": 0.7985,
    "penalty_estimate": 1.347,
    "penalty_shrunk": 1.394,
+   "penalty_standardised_ci_hi": 1.9465,
+   "penalty_standardised_ci_lo": 0.8186,
+   "penalty_standardised_estimate": 1.3825,
    "ratio_opensky_raw_2022": 1.1634,
    "reason": null,
    "role": "study"
@@ -205,6 +235,9 @@
    "penalty_ci_lo": -0.6763,
    "penalty_estimate": 0.056,
    "penalty_shrunk": 0.2021,
+   "penalty_standardised_ci_hi": 0.8701,
+   "penalty_standardised_ci_lo": -0.8536,
+   "penalty_standardised_estimate": 0.0083,
    "ratio_opensky_raw_2022": 0.7475,
    "reason": null,
    "role": "study"
@@ -224,6 +257,9 @@
    "penalty_ci_lo": 4.9336,
    "penalty_estimate": 6.1333,
    "penalty_shrunk": 5.7464,
+   "penalty_standardised_ci_hi": 9.9084,
+   "penalty_standardised_ci_lo": 2.8553,
+   "penalty_standardised_estimate": 6.3818,
    "ratio_opensky_raw_2022": 1.1216,
    "reason": null,
    "role": "study"
@@ -243,6 +279,9 @@
    "penalty_ci_lo": 2.7957,
    "penalty_estimate": 4.3207,
    "penalty_shrunk": 4.0691,
+   "penalty_standardised_ci_hi": 5.7761,
+   "penalty_standardised_ci_lo": 2.3117,
+   "penalty_standardised_estimate": 4.0439,
    "ratio_opensky_raw_2022": 0.9037,
    "reason": null,
    "role": "study"
@@ -262,6 +301,9 @@
    "penalty_ci_lo": 1.477,
    "penalty_estimate": 2.3378,
    "penalty_shrunk": 2.3804,
+   "penalty_standardised_ci_hi": 3.1955,
+   "penalty_standardised_ci_lo": 1.5186,
+   "penalty_standardised_estimate": 2.3571,
    "ratio_opensky_raw_2022": 0.8979,
    "reason": null,
    "role": "study"
@@ -281,6 +323,9 @@
    "penalty_ci_lo": 1.3544,
    "penalty_estimate": 2.8346,
    "penalty_shrunk": 2.8563,
+   "penalty_standardised_ci_hi": 4.4576,
+   "penalty_standardised_ci_lo": 1.1946,
+   "penalty_standardised_estimate": 2.8261,
    "ratio_opensky_raw_2022": 1.1069,
    "reason": null,
    "role": "study"
@@ -300,6 +345,9 @@
    "penalty_ci_lo": 3.7411,
    "penalty_estimate": 4.9365,
    "penalty_shrunk": 4.6889,
+   "penalty_standardised_ci_hi": 5.5162,
+   "penalty_standardised_ci_lo": 3.0791,
+   "penalty_standardised_estimate": 4.2976,
    "ratio_opensky_raw_2022": 1.0136,
    "reason": null,
    "role": "study"
@@ -319,6 +367,9 @@
    "penalty_ci_lo": 2.328,
    "penalty_estimate": 3.9897,
    "penalty_shrunk": 3.7723,
+   "penalty_standardised_ci_hi": 8.3686,
+   "penalty_standardised_ci_lo": 3.8995,
+   "penalty_standardised_estimate": 6.134,
    "ratio_opensky_raw_2022": 0.7158,
    "reason": null,
    "role": "study"
@@ -338,6 +389,9 @@
    "penalty_ci_lo": 0.4806,
    "penalty_estimate": 1.5408,
    "penalty_shrunk": 1.6811,
+   "penalty_standardised_ci_hi": 2.7291,
+   "penalty_standardised_ci_lo": 0.6527,
+   "penalty_standardised_estimate": 1.6909,
    "ratio_opensky_raw_2022": 0.8323,
    "reason": null,
    "role": "study"
@@ -357,6 +411,9 @@
    "penalty_ci_lo": 3.4082,
    "penalty_estimate": 5.1017,
    "penalty_shrunk": 4.6383,
+   "penalty_standardised_ci_hi": 6.9322,
+   "penalty_standardised_ci_lo": 3.5316,
+   "penalty_standardised_estimate": 5.2319,
    "ratio_opensky_raw_2022": 1.2382,
    "reason": null,
    "role": "study"
@@ -376,6 +433,9 @@
    "penalty_ci_lo": 2.3392,
    "penalty_estimate": 3.1926,
    "penalty_shrunk": 3.1766,
+   "penalty_standardised_ci_hi": 3.6818,
+   "penalty_standardised_ci_lo": 1.8063,
+   "penalty_standardised_estimate": 2.7441,
    "ratio_opensky_raw_2022": 0.8645,
    "reason": null,
    "role": "study"
@@ -395,6 +455,9 @@
    "penalty_ci_lo": -0.2685,
    "penalty_estimate": 1.3365,
    "penalty_shrunk": null,
+   "penalty_standardised_ci_hi": 3.1881,
+   "penalty_standardised_ci_lo": -0.4722,
+   "penalty_standardised_estimate": 1.3579,
    "ratio_opensky_raw_2022": 0.823,
    "reason": null,
    "role": "reserve"
@@ -414,6 +477,9 @@
    "penalty_ci_lo": 1.4463,
    "penalty_estimate": 2.9251,
    "penalty_shrunk": null,
+   "penalty_standardised_ci_hi": 6.172,
+   "penalty_standardised_ci_lo": 0.2346,
+   "penalty_standardised_estimate": 3.2033,
    "ratio_opensky_raw_2022": 0.9777,
    "reason": null,
    "role": "reserve"
@@ -433,6 +499,9 @@
    "penalty_ci_lo": 1.0055,
    "penalty_estimate": 1.8548,
    "penalty_shrunk": null,
+   "penalty_standardised_ci_hi": 4.0315,
+   "penalty_standardised_ci_lo": 1.7636,
+   "penalty_standardised_estimate": 2.8975,
    "ratio_opensky_raw_2022": 0.9247,
    "reason": null,
    "role": "reserve"
@@ -452,6 +521,9 @@
    "penalty_ci_lo": 2.2079,
    "penalty_estimate": 4.6842,
    "penalty_shrunk": null,
+   "penalty_standardised_ci_hi": 5.3271,
+   "penalty_standardised_ci_lo": 1.7764,
+   "penalty_standardised_estimate": 3.5517,
    "ratio_opensky_raw_2022": 4.4025,
    "reason": null,
    "role": "reserve"
@@ -471,10 +543,22 @@
    "penalty_ci_lo": 2.7002,
    "penalty_estimate": 4.4088,
    "penalty_shrunk": null,
+   "penalty_standardised_ci_hi": null,
+   "penalty_standardised_ci_lo": null,
+   "penalty_standardised_estimate": null,
    "ratio_opensky_raw_2022": 0.7941,
    "reason": null,
    "role": "reserve"
   }
  ],
- "reliability": 0.8456
+ "reliability": 0.8456,
+ "standardised": {
+  "n_airports": 20,
+  "rank_correlation": 0.9534,
+  "reliability": 0.8509,
+  "weights": {
+   "low_visibility": 0.7626,
+   "thunderstorm": 0.2374
+  }
+ }
 }
