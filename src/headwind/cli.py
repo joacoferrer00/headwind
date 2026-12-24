@@ -1,0 +1,500 @@
+"""The ``headwind`` command line: three tier commands and the stages behind them.
+
+    headwind demo                      synthetic world end to end, with planted tests
+    headwind official [--check]        real official files, no flight rows
+    headwind full                      every published number, from the local flight files
+
+    headwind synth [--seed N]
+    headwind ingest --tier T [--only X] [--verify]
+    headwind build --tier T [--select S]
+    headwind analyse --tier T [--draws N]
+    headwind export --tier T
+    headwind site [--tier T]
+    headwind check [--only NAME]
+    headwind mutate [--only ID]
+
+Each stage is one function in the module that owns it, imported when the
+command runs. Every function returns a process exit code. A stage whose module
+does not exist yet exits with ``NOT_IMPLEMENTED``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import importlib
+import json
+import os
+import platform
+import subprocess
+import sys
+import time
+from collections.abc import Callable, Sequence
+from importlib import metadata
+from pathlib import Path
+from typing import Any
+
+from headwind import __version__, config
+
+NOT_IMPLEMENTED = 2
+DEMO_SEED = 7
+DEMO_BOOTSTRAP_DRAWS = 200
+
+# stage -> (module, function, signature shown in the "not implemented" message)
+OWNERS: dict[str, tuple[str, str, str]] = {
+    "synth": ("headwind.synth.generate", "run", "run(seed: int) -> int"),
+    "ingest": (
+        "headwind.ingest",
+        "run",
+        "run(tier: str, only: str | None, verify: bool) -> int",
+    ),
+    "analyse_official": (
+        "headwind.analysis.official",
+        "run",
+        "run(tier: str, check: bool) -> int",
+    ),
+    "analyse_flights": (
+        "headwind.analysis.flights",
+        "run",
+        "run(tier: str, draws: int | None) -> int",
+    ),
+    "export": ("headwind.export", "run", "run(tier: str) -> int"),
+    "site": ("headwind.site.build", "run", "run(tier: str) -> int"),
+    "check": ("headwind.checks", "run", "run(only: str | None) -> int"),
+    "mutate": ("headwind.checks.mutate", "run", "run(only: str | None) -> int"),
+}
+
+
+def _say(message: str) -> None:
+    print(f"headwind: {message}", file=sys.stderr, flush=True)
+
+
+def _call(stage: str, **kwargs: Any) -> int:
+    """Import the owner of a stage and run it."""
+    module_name, function_name, signature = OWNERS[stage]
+    module: Any = None
+    try:
+        module = importlib.import_module(module_name)
+    except ModuleNotFoundError as exc:
+        missing = exc.name or ""
+        if module_name != missing and not module_name.startswith(missing + "."):
+            raise
+    function = getattr(module, function_name, None)
+    if function is None:
+        _say(f"{stage} is not implemented yet (expected {module_name}.{signature})")
+        return NOT_IMPLEMENTED
+    return int(function(**kwargs))
+
+
+# --- run receipt -----------------------------------------------------------
+
+
+def update_run_receipt(tier: str, patch: dict[str, Any]) -> None:
+    """Merge ``patch`` into the local run receipt of a tier, atomically.
+
+    Dict values are merged one level deep, so ``{"minutes": {"build": 3.1}}``
+    keeps the minutes of the other stages.
+    """
+    path = config.paths(tier).run_receipt
+    receipt: dict[str, Any] = {}
+    if path.exists():
+        receipt = json.loads(path.read_text(encoding="utf-8"))
+    for key, value in patch.items():
+        if isinstance(value, dict) and isinstance(receipt.get(key), dict):
+            receipt[key].update(value)
+        else:
+            receipt[key] = value
+    _write_json(path, receipt)
+
+
+def _write_json(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    os.replace(temporary, path)
+
+
+def _timed(tier: str, stage: str, run: Callable[[], int]) -> int:
+    """Run one stage, print its duration and record its minutes on success."""
+    started = time.perf_counter()
+    code = run()
+    seconds = time.perf_counter() - started
+    _say(f"{stage} ({tier}) exit {code} after {seconds:.1f} s")
+    if code == 0:
+        update_run_receipt(tier, {"minutes": {stage: round(seconds / 60, 3)}})
+    return code
+
+
+def _chain(tier: str, stages: Sequence[tuple[str, Callable[[], int]]]) -> int:
+    """Run stages in order and stop at the first one that fails."""
+    for stage, run in stages:
+        code = _timed(tier, stage, run)
+        if code != 0:
+            return code
+    return 0
+
+
+# --- stages ----------------------------------------------------------------
+
+
+def _synth(seed: int) -> int:
+    return _call("synth", seed=seed)
+
+
+def _ingest(tier: str, only: str | None = None, verify: bool = False) -> int:
+    return _call("ingest", tier=tier, only=only, verify=verify)
+
+
+def _dbt(arguments: Sequence[str]) -> int:
+    """Run dbt from the repository root, where the profile paths resolve."""
+    command = [
+        sys.executable,
+        "-m",
+        "dbt.cli.main",
+        *arguments,
+        "--project-dir",
+        config.DBT_PROJECT_DIR,
+        "--profiles-dir",
+        config.DBT_PROJECT_DIR,
+    ]
+    return subprocess.run(command, cwd=config.root(), check=False).returncode
+
+
+def _dbt_counts() -> dict[str, int]:
+    """Node and test counts of the latest dbt invocation, from its run results."""
+    path = config.root() / config.DBT_PROJECT_DIR / "target" / "run_results.json"
+    counts = {
+        "pass": 0,
+        "warn": 0,
+        "error": 0,
+        "skip": 0,
+        "data_tests": 0,
+        "unit_tests": 0,
+    }
+    if not path.exists():
+        return counts
+    for result in json.loads(path.read_text(encoding="utf-8"))["results"]:
+        status = str(result["status"])
+        if status in ("pass", "success"):
+            counts["pass"] += 1
+        elif status == "warn":
+            counts["warn"] += 1
+        elif status in ("error", "fail", "runtime error"):
+            counts["error"] += 1
+        else:
+            counts["skip"] += 1
+        unique_id = str(result["unique_id"])
+        if unique_id.startswith("test."):
+            counts["data_tests"] += 1
+        elif unique_id.startswith("unit_test."):
+            counts["unit_tests"] += 1
+    return counts
+
+
+def _build(tier: str, select: str | None = None) -> int:
+    paths = config.paths(tier)
+    paths.database.parent.mkdir(parents=True, exist_ok=True)
+    project = config.root() / config.DBT_PROJECT_DIR
+    if not (project / "dbt_packages").is_dir():
+        code = _dbt(["deps"])
+        if code != 0:
+            return code
+    arguments = [
+        "build",
+        "--target",
+        tier,
+        "--vars",
+        json.dumps(config.dbt_vars(tier)),
+    ]
+    if tier == "official":
+        arguments += ["--exclude", "tag:flights"]
+    if select:
+        arguments += ["--select", select]
+    code = _dbt(arguments)
+    update_run_receipt(tier, {"dbt": _dbt_counts()})
+    return code
+
+
+def _analyse(tier: str, draws: int | None = None) -> int:
+    """Official analyses first: the flight analysis reads their validation."""
+    code = _call("analyse_official", tier=tier, check=False)
+    if code != 0 or tier == "official":
+        return code
+    return _call("analyse_flights", tier=tier, draws=draws)
+
+
+def _export(tier: str) -> int:
+    return _call("export", tier=tier)
+
+
+def _site(tier: str) -> int:
+    return _call("site", tier=tier)
+
+
+def _pytest(target: str) -> int:
+    command = [sys.executable, "-m", "pytest", target, "-q"]
+    return subprocess.run(command, cwd=config.root(), check=False).returncode
+
+
+def _git(*arguments: str) -> str:
+    result = subprocess.run(
+        ["git", *arguments],
+        cwd=config.root(),
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    return result.stdout.strip()
+
+
+def _ram_gb() -> float | None:
+    if sys.platform == "win32":
+        import ctypes
+
+        class MemoryStatus(ctypes.Structure):
+            _fields_ = [
+                ("dwLength", ctypes.c_ulong),
+                ("dwMemoryLoad", ctypes.c_ulong),
+                ("ullTotalPhys", ctypes.c_ulonglong),
+                ("ullAvailPhys", ctypes.c_ulonglong),
+                ("ullTotalPageFile", ctypes.c_ulonglong),
+                ("ullAvailPageFile", ctypes.c_ulonglong),
+                ("ullTotalVirtual", ctypes.c_ulonglong),
+                ("ullAvailVirtual", ctypes.c_ulonglong),
+                ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+            ]
+
+        status = MemoryStatus()
+        status.dwLength = ctypes.sizeof(MemoryStatus)
+        if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+            return None
+        total = int(status.ullTotalPhys)
+    else:
+        total = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+    return round(total / 1024**3, 1)
+
+
+def _publish_run_receipt() -> int:
+    """Copy the full-tier run receipt to the committed one, with run identity.
+
+    ``machine`` holds CPU count, RAM and OS name and nothing else: no host name,
+    no user name, no path.
+    """
+    source = config.paths("full").run_receipt
+    receipt: dict[str, Any] = json.loads(source.read_text(encoding="utf-8"))
+    tools = ("duckdb", "dbt-core", "dbt-duckdb", "numpy", "scipy")
+    receipt.update(
+        {
+            "built_at": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "git_sha": _git("rev-parse", "HEAD"),
+            "dirty": bool(_git("status", "--porcelain")),
+            "machine": {
+                "cpu_count": os.cpu_count(),
+                "ram_gb": _ram_gb(),
+                "os": platform.system(),
+            },
+            "versions": {
+                "python": platform.python_version(),
+                **{tool: metadata.version(tool) for tool in tools},
+            },
+        }
+    )
+    _write_json(config.paths("full").site_receipts / "run.json", receipt)
+    return 0
+
+
+# --- commands --------------------------------------------------------------
+
+
+def _cmd_demo(args: argparse.Namespace) -> int:
+    tier = "demo"
+    return _chain(
+        tier,
+        [
+            ("synth", lambda: _synth(DEMO_SEED)),
+            ("ingest", lambda: _ingest(tier)),
+            ("build", lambda: _build(tier)),
+            ("analyse", lambda: _analyse(tier, DEMO_BOOTSTRAP_DRAWS)),
+            ("export", lambda: _export(tier)),
+            ("site", lambda: _site(tier)),
+            ("planted_tests", lambda: _pytest("tests/planted")),
+        ],
+    )
+
+
+def _cmd_official(args: argparse.Namespace) -> int:
+    tier = "official"
+    check = bool(args.check)
+    return _chain(
+        tier,
+        [
+            ("ingest", lambda: _ingest(tier)),
+            ("build", lambda: _build(tier)),
+            ("analyse", lambda: _call("analyse_official", tier=tier, check=check)),
+        ],
+    )
+
+
+def _cmd_full(args: argparse.Namespace) -> int:
+    tier = "full"
+    code = _chain(
+        tier,
+        [
+            ("ingest", lambda: _ingest(tier)),
+            ("build", lambda: _build(tier)),
+            ("analyse", lambda: _analyse(tier)),
+            ("export", lambda: _export(tier)),
+            ("site", lambda: _site(tier)),
+        ],
+    )
+    return code or _publish_run_receipt()
+
+
+def _cmd_synth(args: argparse.Namespace) -> int:
+    return _timed("demo", "synth", lambda: _synth(args.seed))
+
+
+def _cmd_ingest(args: argparse.Namespace) -> int:
+    return _timed(
+        args.tier, "ingest", lambda: _ingest(args.tier, args.only, args.verify)
+    )
+
+
+def _cmd_build(args: argparse.Namespace) -> int:
+    return _timed(args.tier, "build", lambda: _build(args.tier, args.select))
+
+
+def _cmd_analyse(args: argparse.Namespace) -> int:
+    return _timed(args.tier, "analyse", lambda: _analyse(args.tier, args.draws))
+
+
+def _cmd_export(args: argparse.Namespace) -> int:
+    return _timed(args.tier, "export", lambda: _export(args.tier))
+
+
+def _cmd_site(args: argparse.Namespace) -> int:
+    return _timed(args.tier, "site", lambda: _site(args.tier))
+
+
+def _cmd_check(args: argparse.Namespace) -> int:
+    return _call("check", only=args.only)
+
+
+def _cmd_mutate(args: argparse.Namespace) -> int:
+    return _call("mutate", only=args.only)
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="headwind",
+        description=(
+            "Rebuild the Headwind analysis. Tiers: demo (synthetic data), "
+            "official (real EUROCONTROL and METAR files, no flights), "
+            "full (official plus the local OpenSky flight files)."
+        ),
+    )
+    parser.add_argument("--version", action="version", version=__version__)
+    commands = parser.add_subparsers(dest="command", required=True, metavar="command")
+
+    def add(
+        name: str, handler: Callable[[argparse.Namespace], int], summary: str
+    ) -> argparse.ArgumentParser:
+        command = commands.add_parser(name, help=summary, description=summary)
+        command.set_defaults(handler=handler)
+        return command
+
+    def add_tier(command: argparse.ArgumentParser, default: str | None = None) -> None:
+        command.add_argument(
+            "--tier",
+            choices=config.TIERS,
+            required=default is None,
+            default=default,
+            help="data tier" + (f" (default: {default})" if default else ""),
+        )
+
+    add(
+        "demo",
+        _cmd_demo,
+        "Synthetic tier end to end: synth, ingest, build, analyse, export, site, "
+        "planted tests. Writes only under data/demo/.",
+    )
+    official = add(
+        "official",
+        _cmd_official,
+        "Official tier: ingest the committed reference files, build without "
+        "flight models, run the official analyses.",
+    )
+    official.add_argument(
+        "--check",
+        action="store_true",
+        help="compare the result files with the committed ones in site/data",
+    )
+    add(
+        "full",
+        _cmd_full,
+        "Full tier: ingest, build, analyse, export, site, then publish the run "
+        "receipt. Needs the local flight files.",
+    )
+    synth = add(
+        "synth", _cmd_synth, "Write the seeded synthetic world under data/demo/."
+    )
+    synth.add_argument(
+        "--seed", type=int, default=DEMO_SEED, help="default: %(default)s"
+    )
+    ingest = add(
+        "ingest",
+        _cmd_ingest,
+        "Verify source files against the lock and convert them to bronze Parquet.",
+    )
+    add_tier(ingest)
+    ingest.add_argument(
+        "--only", metavar="YYYY-MM", help="flight ingest of a single month"
+    )
+    ingest.add_argument(
+        "--verify",
+        action="store_true",
+        help="rehash every file, including those the manifest already accepts",
+    )
+    build = add("build", _cmd_build, "Run dbt build on the tier's target.")
+    add_tier(build)
+    build.add_argument("--select", metavar="SELECTOR", help="dbt node selector")
+    analyse = add(
+        "analyse", _cmd_analyse, "Run the analyses on the tier's built database."
+    )
+    add_tier(analyse)
+    analyse.add_argument(
+        "--draws",
+        type=int,
+        metavar="N",
+        help="bootstrap draws (default: the registered value)",
+    )
+    export = add(
+        "export", _cmd_export, "Write the result files from marts and analysis results."
+    )
+    add_tier(export)
+    site = add("site", _cmd_site, "Render the static site from result files.")
+    add_tier(site, default="full")
+    check = add("check", _cmd_check, "Run the local quality gate.")
+    check.add_argument("--only", metavar="NAME", help="run a single check")
+    mutate = add(
+        "mutate",
+        _cmd_mutate,
+        "Break one rule at a time on a copy of the demo tier and require the "
+        "named test to fail.",
+    )
+    mutate.add_argument("--only", metavar="ID", help="run a single mutation, e.g. M0")
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = _parser().parse_args(argv)
+    handler: Callable[[argparse.Namespace], int] = args.handler
+    return handler(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
