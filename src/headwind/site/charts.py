@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from decimal import ROUND_HALF_UP, Decimal
 from html import escape
 from itertools import groupby
 from typing import Any, Final
@@ -44,17 +45,25 @@ Row = dict[str, Any]
 def minutes(value: float | None, signed: bool = True, places: int = 1) -> str:
     if value is None:
         return "n/a"
-    text = f"{abs(value):.{places}f}"
+    # Half away from zero on the digits of the result file, so 0.745 reads 0.75.
+    step = Decimal(1).scaleb(-places)
+    text = str(abs(Decimal(repr(value))).quantize(step, ROUND_HALF_UP))
     if float(text) == 0:
         return text
     return (MINUS if value < 0 else "+" if signed else "") + text
+
+
+def _bound(value: float, places: int) -> str:
+    """An end of an interval. One just below zero keeps its sign."""
+    text = minutes(value, False, places)
+    return f"{MINUS}{text}" if value < 0 and not text.startswith(MINUS) else text
 
 
 def interval(row: Row, prefix: str = "", places: int = 1) -> str:
     lo, hi = row[f"{prefix}ci_lo"], row[f"{prefix}ci_hi"]
     if lo is None or hi is None:
         return "n/a"
-    return f"{minutes(lo, False, places)} to {minutes(hi, False, places)}"
+    return f"{_bound(lo, places)} to {_bound(hi, places)}"
 
 
 def percent(value: float | None) -> str:
@@ -165,7 +174,7 @@ def hero(rows: Sequence[HeroRow], title: str, desc: str) -> str:
         ]
         x = linear(values, left, right)
         c.text(value_at, 12, "minutes", anchor="end", soft=True)
-        c.text(flights_at, 12, "flights", anchor="end", soft=True)
+        c.text(flights_at, 12, "arrivals", anchor="end", soft=True)
         if narrow:
             c.tick_labels(x, bottom + 14, ticks)
         else:
@@ -242,7 +251,7 @@ def gap_chart(rows: Sequence[GapRow], title: str, desc: str) -> str:
     foot = head + pitch * len(rows)
     zero_x = min(max(x(0), 206 + 40), 520 - 40)
     wide.text(zero_x, 14, "clear weather", anchor="middle", soft=True)
-    for right, label in ((574, "minutes"), (660, "flights"), (WIDE, "weeks")):
+    for right, label in ((574, "minutes"), (660, "arrivals"), (WIDE, "weeks")):
         wide.text(right, 14, label, anchor="end", soft=True)
     wide.axis_x(x, head - 12, foot, count=8)
     wide.text((206 + 520) / 2, foot + 36, AIR_AXIS, anchor="middle", soft=True)
@@ -295,7 +304,7 @@ def gap_chart(rows: Sequence[GapRow], title: str, desc: str) -> str:
         if counted:
             flights = " / ".join(count(r["n_treated"]) for r in counted)
             weeks = " / ".join(count(r["treated_weeks"]) for r in counted)
-            line = f"flights {flights}; weeks {weeks}"
+            line = f"arrivals {flights}; weeks {weeks}"
             narrow.text(0, y + 91, fit(line, NARROW), soft=True)
         narrow.close()
     narrow.tick_labels(x, foot + 14, 5)
@@ -611,7 +620,7 @@ def question_chart(
         # X is the gap with its sign flipped, so the axis prints the gap itself
         # and runs from large gaps to small ones.
         c.tick_labels(x, foot + 16, 8, flip=True)
-        c.text(0, 14, "official flights in 2022, share of baseline", soft=True)
+        c.text(0, 14, "official count of 2022, share of baseline", soft=True)
         c.text(width, height - 6, "smaller gap \u2192", anchor="end")
         where = window if narrow else f"in bad weather, {window} only"
         c.text(left, height - 6, f"extra minutes {where}")
@@ -777,7 +786,7 @@ def _forest(
 def _forest_value(row: ForestRow, places: int) -> str:
     if row.lo is None or row.hi is None or row.estimate is None:
         return "not estimable"
-    span = f"{minutes(row.lo, False, places)} to {minutes(row.hi, False, places)}"
+    span = f"{_bound(row.lo, places)} to {_bound(row.hi, places)}"
     if row.is_range:
         return f"range {span}"
     value = f"{minutes(row.estimate, places=places)} ({span})"

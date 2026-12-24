@@ -33,13 +33,13 @@
 <div class="stage-text">
 <h1>{{ view.headline_lead }}</h1>
 {% if view.headline_rest %}<p class="rest" data-headline>{{ view.headline_rest }}</p>{% endif %}
-<p class="terms">{% if view.gap.means %}Bad weather here is {{ view.gap.means }}. The first figure counts busy months only: those with{% else %}Busy months had{% endif %} at least {{ view.load.high }} of the traffic of the same month of {{ plan.baseline.year }}. Quiet months had under {{ view.load.low }}{% if view.calendar.quiet %}, mostly {{ view.calendar.quiet }}, in the pandemic{% endif %}.</p>
-<p class="subhead">{{ meta.subhead }}{% if view.base %} Only part of them enter a comparison: the busy-month gap sets {{ view.base.flights }} that landed in bad weather against {{ view.base.compared }} in clear weather.{% endif %}{% if view.scale %} For scale, {{ view.scale.gap }} minutes on each of {{ view.scale.arrivals }} arrivals adds up to {{ view.scale.hours }} aircraft-hours.{% endif %}</p>
+<p class="terms">{% if view.gap.means %}Bad weather here is {{ view.gap.means }}, in the hour of landing or the hour before. The first figure counts busy months only: those with{% else %}Busy months had{% endif %} at least {{ view.load.high }} of the traffic of the same month of {{ plan.baseline.year }}. Quiet months had under {{ view.load.low }}{% if view.calendar.quiet %}, mostly {{ view.calendar.quiet }}, in the pandemic{% endif %}.</p>
+<p class="subhead">{{ meta.subhead }}{% if view.base %} Of these, the busy-month gap sets {{ view.base.flights }} that landed in bad weather against {{ view.base.compared }} in clear weather.{% endif %}{% if view.scale %} For scale, {{ view.scale.gap }} minutes on each of {{ view.scale.arrivals }} arrivals adds up to {{ view.scale.hours }} aircraft-hours.{% endif %}</p>
 <p class="fly"><a href="./approach/">Fly the approach</a> <span>The same numbers as a drawing in three dimensions.</span></p>
 </div>
 <figure class="stage-figure">
 <div class="slot" data-approach-hero>{{ view.hero.svg }}</div>
-<figcaption><span data-still>Dot: extra minutes in the air for arrivals in bad weather, filled in busy months and hollow in quiet ones. Line: its {{ view.level }}% confidence interval (CI).{% if view.hero.same_routes %} Diamond: busy minus quiet.{% endif %}{% if view.hero.descriptive %} Grey rows are descriptive: their kind of weather did not pass the checks before pooling.{% endif %}</span><span data-scene hidden><b data-now></b> One lap of ink round the ruler is one extra minute in the air, and the caliper marks the {{ view.level }}% interval. Dark ink is busy months, diluted ink quiet ones.</span>{% if view.hero.same_routes %} The headline counts every route. The pair behind the difference counts the routes flown in both periods.{% endif %}{% if view.hero.apart %} {{ view.hero.apart|capitalize }} are <a href="#weather">reported apart</a>.{% endif %}</figcaption>
+<figcaption><span data-still>Dot: extra minutes in the air for arrivals in bad weather, filled in busy months and hollow in quiet ones. Line: its {{ view.level }}% confidence interval (CI).{% if view.gap.pooled and view.gap.pooled.several %} Pooled: {{ view.gap.pooled.members }} together.{% endif %}{% if view.hero.same_routes %} Diamond: busy minus quiet.{% endif %}{% if view.hero.descriptive %} Grey rows are descriptive: their kind of weather did not pass the checks before pooling.{% endif %}</span><span data-scene hidden><b data-now></b> One lap of ink round the ruler is one extra minute in the air, and the caliper marks the {{ view.level }}% interval. Dark ink is busy months, diluted ink quiet ones.</span>{% if view.hero.same_routes %} The headline counts every route. The pair behind the difference counts the routes flown in both periods.{% endif %}{% if view.hero.apart %} {{ view.hero.apart|capitalize }} are <a href="#weather">reported apart</a>.{% endif %}</figcaption>
 {% call limit() %}upper winds and weather at the origin are only partly controlled. Cancelled and ground-held flights are invisible.{% endcall %}
 <details class="stage-data">
 <summary>Data table</summary>
@@ -54,7 +54,7 @@
 {% if receipt.date %}<span>Run of {{ receipt.date }}{% if receipt.sha %}, commit <a href="{{ repo }}/commit/{{ receipt.sha }}">{{ receipt.short }}</a>{% if receipt.dirty %} with local changes{% endif %}{% endif %}</span>{% endif %}
 {% if receipt.data_steps is not none %}<span>{{ receipt.data_steps }} data build steps and tests passed{% if receipt.failed %}, {{ receipt.failed }} failed{% endif %}</span>{% endif %}
 {% if receipt.code_tests is not none %}<span>{{ receipt.code_tests }} code tests passed</span>{% endif %}
-<span><a href="{{ repo }}/blob/{{ meta.plan_commit }}/docs/analysis-plan.md">Analysis plan, tagged before the flight results</a></span>
+<span><a href="{{ repo }}/blob/{{ meta.plan_commit }}/docs/analysis-plan.md">Analysis plan, written {% if plan.registered_on == receipt.date %}the same day, {% endif %}before the flight results (author's record)</a></span>
 <span><a href="dbt-docs/">Data model</a></span>
 </p>
 
@@ -67,17 +67,18 @@
 <h3>By kind of weather</h3>
 <div class="body">
 {% if view.gap.pooled %}
-<p class="claim">In busy months the pooled gap is {{ view.gap.pooled.estimate }} minutes ({{ view.level }}% interval {{ view.gap.pooled.interval }}), over {{ view.gap.pooled.flights }} flights in {{ view.gap.pooled.weeks }} different weeks.{% if view.gap.pooled.several %} Its parts are {{ view.gap.pooled.parts }}.{% else %} It holds only {{ view.gap.pooled.members }}.{% endif %}</p>
+<p class="claim">In busy months the pooled gap is {{ view.gap.pooled.estimate }} minutes ({{ view.level }}% interval {{ view.gap.pooled.interval }}), over {{ view.gap.pooled.flights }} arrivals in {{ view.gap.pooled.weeks }} different weeks.{% if view.gap.pooled.several %} Its parts are {{ view.gap.pooled.parts }}.{% else %} It holds only {{ view.gap.pooled.members }}.{% endif %}</p>
+{% if view.gap.pooled.wider %}<p>Added check: with calendar months as the independent unit in place of weeks, the interval becomes {{ view.gap.pooled.wider }}.</p>{% endif %}
 {% if view.gap.pooled.reading %}<p>{{ view.gap.pooled.reading }}</p>{% endif %}
 {% if view.gap.apart %}<p>{{ view.gap.apart }}</p>{% endif %}
-<p>The analysis plan set {{ plan.p.min_estimate }} minutes as the smallest gap of interest. For scale, {{ meta.operations_line }}{% if view.scale %} Over the {{ view.gap.pooled.flights }} flights of this estimate the gap adds up to about {{ view.scale.total }} aircraft-hours.{% endif %}</p>
+<p>The analysis plan set {{ plan.p.min_estimate }} minutes as the smallest gap of interest. For scale, {{ meta.operations_line }}{% if view.scale %} Over the {{ view.gap.pooled.flights }} arrivals of this estimate the gap adds up to about {{ view.scale.total }} aircraft-hours ({{ view.scale.total_interval }}).{% endif %}</p>
 {% elif view.gap.eligible %}
 <p class="claim">The kinds that may be pooled ({{ view.gap.eligible }}) hold too few flights in busy months for a pooled estimate.</p>
 {% else %}
 <p class="claim">No kind of weather passed the checks required before pooling, so every row is descriptive.</p>
 {% endif %}
 <figure>
-<figcaption>{{ view.gap.caption }} <span class="how">Dot: estimate. Line: {{ view.level }}% interval. Small dot: months between {{ view.load.low }} and {{ view.load.high }} of baseline traffic. Flights and weeks count arrivals in bad weather, on every route.</span></figcaption>
+<figcaption>{{ view.gap.caption }} <span class="how">Dot: estimate. Line: {{ view.level }}% interval. Small dot: months between {{ view.load.low }} and {{ view.load.high }} of baseline traffic. Arrivals and weeks count landings in bad weather, on every route.</span></figcaption>
 {{ view.chart1 }}
 {% call limit() %}{% if not view.gap.eligible %}No kind of weather is pooled, so every row is drawn in grey. {% elif view.gap.descriptive %}Grey rows stay outside the pooled estimate. {% endif %}Upper winds and weather at the origin are only partly controlled.{% endcall %}
 {{ details([view.gap.table]) }}
@@ -101,7 +102,9 @@ Too few kinds of bad weather occurred often enough in quiet months to compare th
 {% if meta.verdicts.l == "not_read" %}
 <p>For the record, on routes flown in both periods the gap was {{ view.shift.high.estimate }} minutes ({{ view.shift.high.interval }}) in busy months and {{ view.shift.low.estimate }} ({{ view.shift.low.interval }}) in quiet ones, a difference of {{ view.shift.difference.estimate }} ({{ view.shift.difference.interval }}).</p>
 {% endif %}
-{% if view.shift.plainly %}<p>{{ view.shift.plainly }}</p>{% endif %}
+{% if view.shift.split %}<p>{{ view.shift.split }}</p>{% endif %}
+{% if view.shift.checks %}<p>{{ view.shift.checks }}</p>{% endif %}
+{% if view.shift.wider %}<p>Added check: with calendar months as the independent unit, the interval of the difference becomes {{ view.shift.wider }}.</p>{% endif %}
 <p>The comparison gives each kind of weather the same weight in both periods, so a different mix of kinds does not move the difference. How severe each kind was, and everything else that changed with the pandemic, is not held fixed.{% if view.shift.mid %} In the months in between, the gap was {{ view.shift.mid }}.{% endif %}{% if view.shift.every_route %} The chart above counts every route, so its pooled figure for quiet months is {{ view.shift.every_route }}.{% endif %} Differences are taken before rounding.</p>
 {% if view.shift.against %}<p>Outside the pooled estimate, the gap was larger in quiet months for {{ view.shift.against }}.</p>
 {% endif %}
@@ -109,15 +112,14 @@ Too few kinds of bad weather occurred often enough in quiet months to compare th
 {% else %}
 <p>The chart above shows what each kind of weather has in quiet months.</p>
 {% endif %}
-{% if view.shift and view.shift.checks %}<p>{{ view.shift.checks }}</p>{% endif %}
-{% call limit() %}{{ view.calendar.limit }} This is an association.{% endcall %}
+{% call limit() %}{{ view.calendar.limit }} This is an association.{% if view.shift and view.shift.readings %} {{ view.shift.readings }}{% endif %}{% endcall %}
 </div>
 </article>
 
 <form class="picker" id="picker" aria-label="Highlight one airport">
 <div class="picker-in">
 <h3>Two measures</h3>
-<p class="bridge"><b>By hour of weather</b> counts flights that land in the bad hours{% if view.base %}: the {{ view.base.estimate }} above{% endif %}. <b>By whole day</b> counts every flight that lands on a bad-weather day, its clear hours included{% if view.air_day %}, which brings the same gap to {{ view.air_day.estimate }} ({{ view.air_day.interval }}){% endif %}. Official ground delay is published by day, so the next chart compares air and ground by whole day. The row of that name in the <a href="#sensitivity">sensitivity chart</a> puts the two measures side by side.</p>
+<p class="bridge"><b>By hour of weather</b> counts flights that land in the bad hours{% if view.base %}: the {{ view.base.estimate }} above{% endif %}. <b>By whole day</b> counts every flight that lands on a bad-weather day, its clear hours included{% if view.air_day %}, which brings the same gap to {{ view.air_day.estimate }} ({{ view.air_day.interval }}){% endif %}. Official ground delay, the minutes a flight is held at its origin because of the arrival airport, is published by day, so the next chart compares air and ground by whole day. The row of that name in the <a href="#sensitivity">sensitivity chart</a> puts the two measures side by side.</p>
 <p class="bridge picker-control" hidden>Pick an airport here, or select its row in any chart below.</p>
 <p class="picker-control" hidden><label for="airport">Highlight one airport in the charts below</label>
 <select id="airport"><option value="">{{ view.picker.all.name }}</option>{% for icao, a in view.picker.airports.items() %}<option value="{{ icao }}">{{ a.name }}</option>{% endfor %}</select></p>
@@ -173,10 +175,10 @@ The airports cannot be told apart. Their gaps by hour of weather run from {{ vie
 <h3>Who came back</h3>
 <div class="body">
 <p class="claim">{{ meta.second_line }}</p>
-<p>The shock is the pandemic, and the baseline is {{ plan.baseline.year }}. {% if view.recovery.low %}The lowest level is {{ view.recovery.low }} and the highest {{ view.recovery.high }}.{% else %}No airport has a full official count for {{ view.recovery.year }}.{% endif %}{% if view.recovery.widest %} Raw tracks put {{ view.recovery.widest.airport }} at {{ view.recovery.widest.raw }}, against {{ view.recovery.widest.official }} in the official count.{% endif %}</p>
-<p>Receiver coverage grew during {{ plan.baseline.year }}, so a count of tracked aircraft, called raw tracks here, mixes traffic with coverage. Traffic levels on this page always use the official counts.</p>
+<p>The shock is the pandemic, and the baseline is {{ plan.baseline.year }}. {% if view.recovery.low %}The lowest level is {{ view.recovery.low }} and the highest {{ view.recovery.high }}.{% else %}No airport has a full official count for {{ view.recovery.year }}.{% endif %}{% if view.recovery.widest %} Raw track counts put {{ view.recovery.widest.airport }} at {{ view.recovery.widest.raw }}, against {{ view.recovery.widest.official }} in the official counts.{% endif %}</p>
+<p>Receiver coverage grew during {{ plan.baseline.year }}, so a count of tracked aircraft, called the raw track count here, mixes traffic with coverage. Traffic levels on this page always use the official counts.</p>
 <figure>
-<figcaption>{{ view.chart3.caption }} <span class="how"><span class="key ink"></span> official flights <span class="key ghost"></span> raw tracks. Dark rule: the same month of {{ plan.baseline.year }}. Pale rule: zero. Bold figure: {{ view.recovery.year }}. Dot and lower figure: the lowest month. Arrowhead: raw tracks run above the panel, with their values in the monthly file.</span></figcaption>
+<figcaption>{{ view.chart3.caption }} <span class="how"><span class="key ink"></span> official counts <span class="key ghost"></span> raw track counts. Dark rule: the same month of {{ plan.baseline.year }}. Pale rule: zero. Bold figure: {{ view.recovery.year }}. Dot and lower figure: the lowest month. Arrowhead: raw track counts run above the panel, with their values in the monthly file.</span></figcaption>
 <div class="panels">{% for p in view.chart3.panels %}<div data-hub="{{ p.icao }}">{{ p.svg }}</div>{% endfor %}</div>
 {% call limit() %}official counts cover flights under instrument rules at each airport, and say nothing about seats or passengers.{% endcall %}
 {{ details(view.chart3.tables) }}
@@ -189,11 +191,11 @@ The airports cannot be told apart. Their gaps by hour of weather run from {{ vie
 <h3>The question this started with</h3>
 <div class="body">
 <p class="claim">Did airports that absorbed bad weather better before the pandemic stand higher in {{ view.recovery.year }}? {{ view.question.answer }}</p>
-<p>The first version of this project asked who got their traffic back faster. The test reads the level reached in {{ view.recovery.year }}, which is not a speed. It stands outside the two main tests, and its interval makes no allowance for being a third one.</p>
+<p>The first version of this project asked who got their traffic back faster. The test reads the level reached in {{ view.recovery.year }} and leaves the speed of the return unmeasured. It stands outside the two main tests, and its interval makes no allowance for being a third one.</p>
 <figure>
 <figcaption>{{ view.chart4.caption }} <span class="how">Dot: one airport. Line: {{ view.level }}% interval of its gap. The axis runs from large gaps to small ones, so a point further right absorbed bad weather better.{% if view.chart4.fitted %} Dashed: the straight line that fits best.{% endif %} The top rule marks full recovery. Gaps are by hour of weather, {{ view.chart4.window }} only, so they differ from the busy-month gaps above.</span></figcaption>
 <div class="fade">{{ view.chart4.svg }}</div>
-{% call limit() %}{{ view.question.n }} airports are few. A study would need about {{ view.power_airports }} to detect a weak correlation, {{ plan.crossq.no_band }}, in four tries out of five. The gaps also carry the mix of weather each airport gets.{% endcall %}
+{% call limit() %}{{ view.question.limit }} The gaps also carry the mix of weather each airport gets.{% endcall %}
 {{ details(view.chart4.tables, "Data tables") }}
 </figure>
 </div>
@@ -212,7 +214,7 @@ The airports cannot be told apart. Their gaps by hour of weather run from {{ vie
 <ul class="plain">
 <li>Is there a gap in busy months? {{ view.verdicts.p|capitalize }}.</li>
 <li>Is the gap smaller in quiet months? {{ view.verdicts.l|capitalize }}.</li>
-<li>Did airports with a smaller gap recover more traffic? {{ view.verdicts.q|capitalize }}.</li>
+<li>Did airports with a smaller gap stand higher in {{ view.recovery.year }}? {{ view.verdicts.q|capitalize }}.</li>
 </ul>
 </div>
 </article>
@@ -220,7 +222,7 @@ The airports cannot be told apart. Their gaps by hour of weather run from {{ vie
 <article class="finding" id="events">
 <h3>What counts as bad weather</h3>
 <div class="body">
-<p>Events come from the weather reports of each airport: a thunderstorm at the station, moderate or heavy snow or any freezing rain, visibility under {{ "{:,}".format(plan.weather.primary.low_visibility_below_m) }} metres, or strong wind (gusts of {{ plan.weather.primary.strong_wind_gust_kt }} knots or a mean of {{ plan.weather.primary.strong_wind_mean_kt }}). Clear weather means visibility of {{ "{:,}".format(plan.weather.primary.benign_min_visibility_m) }} metres or more, no weather code and light wind. Hours in between are marginal: their flights stay out of the comparison, and the table of flights kept below counts them as other. A kind enters the pooled estimate only when official delay statistics recognise it, it covers at least {{ plan.eligibility.treated_weeks }} weeks, and the same comparison on departing flights stays under {{ plan.eligibility.wind_check }} minutes. {{ view.by_design }} is descriptive by design, because it moves with the upper winds that change flight time.</p>
+<p>Four kinds of event are recorded.{% if view.gap.pooled %} The bad weather of the headline is {{ view.gap.pooled.members }}, and the other kinds are reported apart.{% endif %} Events come from the weather reports of each airport: a thunderstorm at the station, moderate or heavy snow or any freezing rain, visibility under {{ "{:,}".format(plan.weather.primary.low_visibility_below_m) }} metres, or strong wind (gusts of {{ plan.weather.primary.strong_wind_gust_kt }} knots or a mean of {{ plan.weather.primary.strong_wind_mean_kt }}). Clear weather means visibility of {{ "{:,}".format(plan.weather.primary.benign_min_visibility_m) }} metres or more, no weather code and light wind. Hours in between are marginal: their flights stay out of the comparison, and the table of flights kept below counts them as other. A kind enters the pooled estimate only when official delay statistics recognise it, it covers at least {{ plan.eligibility.treated_weeks }} weeks, and the same comparison on departing flights stays under {{ plan.eligibility.wind_check }} minutes. {{ view.by_design }} is descriptive by design, because it moves with the upper winds that change flight time.</p>
 {{ data_table(view.eligibility) }}
 {% if view.narrow_pass %}<p>{{ view.narrow_pass.kind }} passes the departures check narrowly. The <a href="#sensitivity">next section</a> shows what remains without it.</p>{% endif %}
 {% if view.day_delay %}<p>For comparison, official ground delay averages {{ view.day_delay.clear_day }} minutes per arrival on clear days and {{ view.day_delay.marginal_day }} on marginal ones.</p>{% endif %}
@@ -232,7 +234,7 @@ The airports cannot be told apart. Their gaps by hour of weather run from {{ vie
 <h3>Other reasonable choices</h3>
 <div class="body">
 <figure>
-<figcaption>{{ view.chart5.caption }} <span class="how">Blue and bold: versions that decide a test. Grey: reported only. Dashed rule in the first two panels: the smallest gap of interest, {{ view.chart5.threshold }} minutes. In the last panel a departure gap passes between the two dashed rules, at {{ view.chart5.check_bound }} minutes on either side of zero.</span></figcaption>
+<figcaption>{{ view.chart5.caption }} <span class="how">Blue and bold: versions that decide a test. Grey: reported only. "Added check" marks what was written after the first results. Dashed rule in the first two panels: the smallest gap of interest, {{ view.chart5.threshold }} minutes. In the last panel a departure gap passes between the two dashed rules, at {{ view.chart5.check_bound }} minutes on either side of zero.</span></figcaption>
 {{ view.chart5.svg }}
 {% if view.narrow_pass %}<p>{{ view.narrow_pass.text }}</p>{% endif %}
 {% if view.air_day and view.base %}<p>By whole day the busy-month gap is {{ view.air_day.estimate }}, against {{ view.base.estimate }} by hour of weather. The whole-day version also counts arrivals in the clear hours of bad days, which pulls the gap down.</p>{% endif %}

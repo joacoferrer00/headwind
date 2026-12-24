@@ -36,6 +36,19 @@ def sizes(markup: str) -> list[float]:
     return [float(value) for value in re.findall(r'font-size="([\d.]+)"', markup)]
 
 
+def test_a_half_rounds_away_from_zero() -> None:
+    assert charts.minutes(0.745, places=2) == "+0.75"
+    assert charts.minutes(-0.25) == f"{svg.MINUS}0.3"
+    assert charts.minutes(2, signed=False) == "2.0"
+
+
+def test_a_bound_just_below_zero_keeps_its_sign() -> None:
+    assert (
+        charts.interval({"ci_lo": -0.0092, "ci_hi": 2.73}) == f"{svg.MINUS}0.0 to 2.7"
+    )
+    assert charts.interval({"ci_lo": 0.0267, "ci_hi": 2.73}) == "0.0 to 2.7"
+
+
 def test_linear_scale_maps_both_ways() -> None:
     assert svg.Linear(0, 10, 100, 200)(5) == 150
     assert svg.Linear(0, 10, 200, 100)(10) == 100
@@ -228,7 +241,7 @@ def test_scatter_names_every_airport_that_has_room() -> None:
 
 
 def test_minutes_have_a_real_minus_and_no_signed_zero() -> None:
-    assert charts.minutes(1.25) == "+1.2"
+    assert charts.minutes(1.25) == "+1.3"
     assert charts.minutes(-0.3) == "\u22120.3"
     assert charts.minutes(-0.04) == "0.0"
     assert charts.minutes(-0.004, places=2) == "0.00"

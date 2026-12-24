@@ -52,7 +52,7 @@ body { --edge: max(20px, calc((100% - 78rem) / 2)); }
 
 /* ---- receipt ---- */
 .receipt a { display: inline-block; padding: 0.5rem 0; }
-.receipt { display: flex; flex-wrap: wrap; gap: 0 1.5rem; padding: 0.375rem var(--edge); line-height: 1.45; border-bottom: 1px solid var(--rule); font-size: 0.875rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.receipt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.5rem; padding: 0.375rem var(--edge); line-height: 1.45; border-bottom: 1px solid var(--rule); font-size: 0.875rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 
 /* ---- bands ---- */
 /* The picker inside runs past the text column to both edges, scroll bar included. */

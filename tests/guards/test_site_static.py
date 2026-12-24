@@ -420,7 +420,7 @@ def assert_opening_agrees(page: Node) -> list[list[str]]:
             told.append(
                 name + value
                 if value == "too few flights"
-                else f"{name}{value} minutes, 95% interval {between}, {flights} flights"
+                else f"{name}{value} minutes, 95% interval {between}, {flights} arrivals"
             )
         assert svg.all("desc")[0].text() == "; ".join(told)
         lines = [
@@ -811,8 +811,12 @@ def test_every_registered_headline_is_covered() -> None:
 @pytest.mark.parametrize(
     ("verdict", "change", "said"),
     [
-        ("yes", {"n_airports": 20, "r": 0.6}, "yes: those with a smaller gap also"),
-        ("yes", {"n_airports": 20, "r": -0.6}, "it went the other way"),
+        (
+            "yes",
+            {"n_airports": 20, "r": 0.6},
+            "yes: those with a smaller gap stood higher in 2022",
+        ),
+        ("yes", {"n_airports": 20, "r": -0.6}, "the correlation points the other way"),
         ("no", {"n_airports": 20, "r": 0.02}, "any relation between the two is weak"),
         ("inconclusive", {"n_airports": 19}, "The 19 airports with enough flights do"),
         ("not_assessable", {"n_airports": 12}, "12 airports have enough flights, and"),
@@ -837,9 +841,11 @@ def test_first_question_under_every_verdict(
     files["original_question"]["stats"][0] |= {"verdict": verdict, **change}
     text = page_of(files, tmp_path)
     assert said in text
-    opposite = "The relation runs in the opposite direction." in text
+    opposite = "The correlation points in the opposite direction." in text
     assert opposite == (verdict == "yes" and change["r"] < 0)
-    assert ("other versions read the same" in text) == (verdict != "not_assessable")
+    assert ("other versions in the plan read the same" in text) == (
+        verdict != "not_assessable"
+    )
 
 
 def test_page_with_a_null_in_every_nullable_place(tmp_path: Path) -> None:
@@ -865,7 +871,7 @@ def test_page_with_a_null_in_every_nullable_place(tmp_path: Path) -> None:
         row |= {"share_days_with_delay": None}
     text = page_of(files, tmp_path)
     assert "too few flights" in text
-    assert "no official level for 2022, no level by raw tracks" in text
+    assert "no official level for 2022, no level by raw track counts" in text
     assert "Too few days allow the same comparison on the ground" in text
 
 
@@ -979,6 +985,61 @@ def test_a_version_added_after_the_plan_is_listed(tmp_path: Path) -> None:
     extra = {"variant": "later_row", "role": "reported", "label": "A later version"}
     files["sensitivity"].append({**source, **extra})
     assert page_of(files, tmp_path).count("A later version") >= 3
+
+
+def added_row(files: Files, test: str, variant: str, *ends: float) -> None:
+    source = next(r for r in files["sensitivity"] if r["test"] == test)
+    late = {"variant": variant, "role": "reported", "registered": False}
+    row = {**source, **late, "label": f"Late row {variant.replace('_', ' ')}"}
+    reads(row, *ends)
+    files["sensitivity"].append(row)
+
+
+def test_the_weak_points_of_busy_against_quiet_stand_beside_it(tmp_path: Path) -> None:
+    """The later-weather check, the split of the busy months and the wider clusters."""
+    files = fixture_files()
+    placebo = next(r for r in files["penalty"] if r["role"] == "placebo")
+    low = {**placebo, "band": "low"}
+    reads(low, -0.42, -0.85, -0.01)
+    files["penalty"].append(low)
+    added_row(files, "P", "high_band_before_shock", 3.1, 2.6, 3.6)
+    added_row(files, "P", "high_band_after_shock", 2.2, 1.6, 2.9)
+    added_row(files, "L", "high_band_before_minus_after", 0.8, 0.1, 1.5)
+    added_row(files, "L", "cluster_month", 1.5, 0.7, 2.3)
+    added_row(files, "L", "high_after_shock_minus_low", 0.76, 0.07, 1.42)
+    added_row(files, "L", "high_after_shock_minus_low_low_visibility", 0.5, -0.4, 1.3)
+    added_row(files, "L", "difference_net_of_placebo", 1.1, 0.4, 1.8)
+    page_of(files, tmp_path)
+    page = Tree((tmp_path / "out/index.html").read_text("utf-8")).root
+    load = next(n for n in page.all("article") if n.attrs.get("id") == "load")
+    text = " ".join(load.text().split())
+    assert f"In quiet months it reads {view.MINUS}0.42" in text
+    assert "was +3.1 (2.6 to 3.6) before and +2.2 (1.6 to 2.9) after" in text
+    assert "the two busy periods differ by +0.8 (0.1 to 1.5)" in text
+    assert "the interval of the difference becomes 0.7 to 2.3" in text
+    assert "start of the pandemic, busy minus quiet is +0.8 (0.1 to 1.4)" in text
+    assert f"+0.5 ({view.MINUS}0.4 to 1.3) for low visibility alone" in text
+    assert "on its own routes and weights, leaves +1.1 (0.4 to 1.8)" in text
+    assert text.count("Added check: ") == 3
+    # The split tests another pair of periods, so it claims no "holds".
+    chart = next(n for n in page.all("article") if n.attrs.get("id") == "sensitivity")
+    rows = [[c.text() for c in tr.children] for tr in chart.all("tr")]
+    split = next(row for row in rows if row[0] == "Busy, before minus after")
+    assert split[1].startswith("Added check: ") and split[-1] == "n/a"
+    months = next(row for row in rows if "cluster month" in row[1])
+    assert months[6].endswith(" calendar months")
+
+
+def test_a_version_of_the_first_question_needs_a_name(tmp_path: Path) -> None:
+    files = fixture_files()
+    stats = files["original_question"]["stats"]
+    stats.append({**stats[0], "variant": "class_standardised"})
+    text = page_of(files, tmp_path)
+    assert view.late(view.QUESTION_LABELS["class_standardised"]) in text
+    stats[-1]["variant"] = "unnamed_version"
+    (tmp_path / "again").mkdir()
+    with pytest.raises(KeyError, match="unnamed_version"):
+        page_of(files, tmp_path / "again")
 
 
 def test_a_clear_pass_gets_no_comment(tmp_path: Path) -> None:
