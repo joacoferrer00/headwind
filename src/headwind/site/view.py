@@ -25,7 +25,7 @@ Data = dict[str, Any]
 
 CLASS_LABELS: Final = {
     "thunderstorm": "Thunderstorm",
-    "snow_ice": "Snow and ice",
+    "snow_ice": "Snow or ice",
     "low_visibility": "Low visibility",
     "strong_wind": "Strong wind",
 }
@@ -126,10 +126,13 @@ CLUSTER_UNITS: Final = {
 # The busy months split at the shock. It answers another question than the test
 # whose ``test`` code it carries, so it gets a panel of its own.
 SPLIT: Final = "high_band_before_minus_after"
-# Busy months after the shock against quiet months, both inside the pandemic years.
+# Busy months after the shock against quiet months. It leaves out the busy months from
+# before the shock. The two sides still lie in different years.
 SAME_ERA: Final = "high_after_shock_minus_low"
 # The same contrast with its own later-weather check taken off.
 SAME_ERA_NET: Final = f"{SAME_ERA}_net_of_placebo"
+# The difference with its own later-weather check taken off.
+NET: Final = "difference_net_of_placebo"
 
 # A row over all airports that has no figure in one column of the ledger.
 NO_FIGURE: Final = "not computed"
@@ -156,13 +159,16 @@ SOURCES: Final[dict[str, tuple[str, ...]]] = {
     "calendar": ("recovery", "hubs"),
     "headline_lead": ("meta",),
     "headline_rest": ("meta",),
+    "caution": ("penalty", "meta", "sensitivity", "plan"),
+    "clusters": ("sensitivity", "meta"),
     "base": ("penalty", "meta"),
     "scale": ("penalty", "meta", "plan"),
     "hero": ("penalty", "meta"),
     "chart1": ("penalty",),
     "gap": ("penalty", "meta", "sensitivity", "plan"),
-    "shift": ("penalty", "meta", "sensitivity", "plan"),
+    "shift": ("penalty", "meta", "sensitivity", "recovery", "hubs", "plan"),
     "chart2": ("hubs", "ground", "sensitivity", "recovery"),
+    "pooled_days": ("hubs", "recovery", "penalty"),
     "ground": ("ground",),
     "ground_quiet": ("ground",),
     "air_day": ("sensitivity",),
@@ -183,8 +189,8 @@ SOURCES: Final[dict[str, tuple[str, ...]]] = {
     "coverage": ("validation", "hubs"),
     "funnel": ("funnel", "hubs", "plan"),
     "receipt": ("run", "mutations", "meta"),
-    "verdicts": ("meta", "original_question"),
-    "limits": ("plan", "recovery", "hubs"),
+    "verdicts": ("meta", "original_question", "sensitivity"),
+    "limits": ("plan", "recovery", "hubs", "sensitivity", "meta"),
     "by_design": ("plan",),
 }
 
@@ -339,7 +345,7 @@ class Results:
         ]
         if known(self.gap("pooled", "high")):
             pooled = charts.GapRow(
-                "Pooled estimate",
+                "Pooled, every route",
                 True,
                 False,
                 self.gap("pooled", "high"),
@@ -384,7 +390,9 @@ def build(data: Data, plan: Data) -> Data:
         "headline_rest": set_headline(rest),
         "base": _shown(results.gap("pooled", "high")),
         "scale": _scale(results),
-        "verdicts": _verdicts(data),
+        "caution": _caution(results),
+        "clusters": _clusters(results),
+        "verdicts": _verdicts(results),
         "scope": _scope(plan),
         "calendar": _calendar(results),
         "limits": _limits(results),
@@ -399,11 +407,17 @@ def build(data: Data, plan: Data) -> Data:
     return view
 
 
-def _verdicts(data: Data) -> Data:
+def _verdicts(results: Results) -> Data:
+    data = results.data
     verdicts = data["meta"]["verdicts"]
     labels = {key: VERDICT_LABELS[verdicts[key]] for key in ("p", "l", "q")}
     if verdicts["p_reason"] is not None:
         labels["p"] += f", because {P_REASONS[verdicts['p_reason']]}"
+    if _unseparated(results):
+        labels["l"] = (
+            "yes by the rule of the plan; the added checks cannot separate a traffic "
+            "effect from the pandemic period"
+        )
     r = _main_row(data)["r"]
     if verdicts["q"] == "yes" and r is not None and r < 0:
         # The rule asks for a relation of either sign, the question for one.
@@ -487,8 +501,30 @@ def _calendar(results: Results) -> Data:
     return {"busy": busy, "quiet": quiet, "limit": " ".join(parts)}
 
 
+def _clusters(results: Results) -> Data | None:
+    """How far weeks are from independent, and what wider units do to the intervals.
+
+    None unless neighbouring weeks go together and both intervals widen.
+    """
+    link = (results.data["meta"].get("clustering") or {}).get("week_lag1_r")
+    if link is None or link <= 0:
+        return None
+    wider = {}
+    for test in ("P", "L"):
+        week = results.variant(results.plan["primary"]["id"], test)
+        month = results.variant("cluster_month", test)
+        if week is None or month is None or not (known(week) and known(month)):
+            return None
+        ratio = (month["ci_hi"] - month["ci_lo"]) / (week["ci_hi"] - week["ci_lo"])
+        if ratio <= 1:
+            return None
+        wider[test.lower()] = percent(ratio - 1)
+    return {"r": _signed(link), **wider}
+
+
 def _limits(results: Results) -> list[str]:
     plan = results.plan
+    clusters = _clusters(results)
     apart = _calendar(results)["limit"]
     return [
         "Cancelled, diverted and ground-held flights are invisible in tracked time, "
@@ -499,6 +535,17 @@ def _limits(results: Results) -> list[str]:
         "A low cloud base with good visibility counts as clear weather, because "
         "clear hours are defined by visibility, weather codes and wind.",
         f"{apart[0].upper()}{apart[1:]} The comparison between them is an association.",
+        *(
+            [
+                "Intervals treat weeks as independent, and neighbouring weeks go "
+                f"together (correlation {clusters['r']} for the busy-month gap), so they are too narrow. With "
+                "calendar months as the unit, the interval of the busy-month gap is "
+                f"{clusters['p']} wider and that of the busy against quiet difference "
+                f"{clusters['l']} wider."
+            ]
+            if clusters
+            else []
+        ),
         "Airports in one country shared travel rules, so the airports are fewer "
         "independent points than their count suggests.",
         f"Traffic levels compare each month with the same month of {plan['baseline']['year']}, "
@@ -857,7 +904,9 @@ def _split(results: Results, difference: Row) -> str | None:
     )
     text += _same_era(results)
     if change["ci_lo"] > 0:
-        text += " So part of the busy against quiet difference may be calendar time."
+        text += (
+            " Part of the busy against quiet difference may therefore be calendar time."
+        )
     return text
 
 
@@ -879,7 +928,27 @@ def _same_era(results: Results) -> str:
         if (part := results.variant(f"{SAME_ERA}_{scope}", "L")) is not None
         and known(part)
     ]
-    return f"{text}. It is {join_words(parts)}." if parts else f"{text}."
+    text += f". It is {join_words(parts)}." if parts else "."
+    return text + _late_busy(results)
+
+
+def _late_busy(results: Results) -> str:
+    """When the busy months after the shock fall, which that contrast leaves open."""
+    study = {hub["icao"] for hub in results.study}
+    shock = results.plan["crossq"]["window"][1]
+    years = Counter(
+        row["month"][:4]
+        for row in results.data["recovery"]["monthly"]
+        if row["icao"] in study and row["load_band"] == "high" and row["month"] > shock
+    )
+    if not years:
+        return ""
+    year, n = years.most_common(1)[0]
+    return (
+        f" Of those busy months, counted per airport, {n} of {years.total()} fall in "
+        f"{year}. So the two sides still differ in calendar time, and only airports "
+        "whose traffic had returned are on the busy side."
+    )
 
 
 def _readings(results: Results) -> str | None:
@@ -892,16 +961,56 @@ def _readings(results: Results) -> str | None:
     )
 
 
-def _joint_reading(results: Results) -> str | None:
-    """What the rule and the added checks say as one, beside a claim of yes.
+def _unseparated(results: Results) -> bool:
+    """A claim of yes that the added checks cannot tell from the pandemic period.
 
-    Printed when the contrast inside the pandemic years, net of its later-weather
-    check, has zero in its interval.
+    True when the contrast without the busy months from before the shock, net of its
+    later-weather check, has zero in its interval.
     """
     net = results.variant(SAME_ERA_NET, "L")
     if results.data["meta"]["verdicts"]["l"] != "yes" or net is None or not known(net):
+        return False
+    return bool(net["ci_lo"] <= 0 <= net["ci_hi"])
+
+
+def _within_bound(results: Results, row: Row) -> bool:
+    """Whether a rerun with later weather stays where the plan wants the busy one."""
+    bound = results.plan["placebo"]["bound"]
+    return bool(-bound <= row["ci_lo"] and row["ci_hi"] <= bound)
+
+
+def _caution(results: Results) -> str | None:
+    """What weakens the second headline sentence, printed right under it."""
+    if results.data["meta"]["verdicts"]["l"] != "yes":
         return None
-    if not net["ci_lo"] <= 0 <= net["ci_hi"]:
+    parts = []
+    apart = _unseparated(results)
+    if apart:
+        parts.append(
+            "Quiet months fall in the pandemic, and added checks cannot separate a "
+            "traffic effect from that period."
+        )
+    low = results.gap("l_standardised", "low", "placebo")
+    if low is None or not known(low):
+        low = results.gap("pooled", "low", "placebo")
+    if low is not None and known(low) and not _within_bound(results, low):
+        parts.append(
+            f"A rerun with the weather of {results.plan['placebo']['lag_days']} days "
+            "later should read zero, and in quiet months it reads "
+            f"{_with_interval(low, CHECK_PLACES)}."
+        )
+        net = results.variant(SAME_ERA_NET, "L")
+        if apart and net is not None:
+            parts.append(
+                "With that rerun taken off, and only the busy months after the start "
+                f"of the pandemic, the difference is {_with_interval(net)}."
+            )
+    return " ".join(parts) or None
+
+
+def _joint_reading(results: Results) -> str | None:
+    """What the rule and the added checks say as one, beside a claim of yes."""
+    if not _unseparated(results):
         return None
     return (
         "Read together: the rule of the analysis plan returns yes, and the added "
@@ -916,7 +1025,7 @@ def _shift_checks(results: Results) -> str | None:
         return None
     rule = results.plan["placebo"]
     bound = rule["bound"]
-    inside = -bound <= low["ci_lo"] and low["ci_hi"] <= bound
+    inside = _within_bound(results, low)
     text = (
         f"{ADDED if is_added(low, fallback=True) else ''}the comparison rerun with the "
         f"weather of {rule['lag_days']} days later should read zero. In quiet months "
@@ -925,9 +1034,9 @@ def _shift_checks(results: Results) -> str | None:
     text += (
         "."
         if inside
-        else f", outside the {MINUS}{bound:g} to {bound:g} the plan allows in busy "
-        "months, so the quiet-month figure carries some variation unrelated to the "
-        "weather of the hour."
+        else f". The interval reaches beyond the {MINUS}{bound:g} to {bound:g} the plan "
+        "allows in busy months, so the quiet-month figure carries some variation "
+        "unrelated to the weather of the hour."
     )
     middle = results.gap("pooled", "mid", "placebo")
     if middle is not None and known(middle):
@@ -935,15 +1044,24 @@ def _shift_checks(results: Results) -> str | None:
             " In the months in between it reads "
             f"{_with_interval(middle, CHECK_PLACES)}."
         )
+    own_low = results.gap("l_standardised", "low", "placebo")
+    own = results.gap("l_standardised", "difference", "placebo")
     change = results.gap("pooled", "difference", "placebo")
-    if change is not None and known(change):
+    if own_low is not None and own is not None and known(own_low) and known(own):
+        text += (
+            " On the routes and weights of this comparison it reads "
+            f"{_with_interval(own_low, CHECK_PLACES)} in quiet months and "
+            f"{_with_interval(own, CHECK_PLACES)} as busy minus quiet."
+        )
+    elif change is not None and known(change):
         text += f" Busy minus quiet, it reads {_with_interval(change, CHECK_PLACES)}."
-    net = results.variant("difference_net_of_placebo", "L")
+    net = results.variant(NET, "L")
     if net is not None and known(net):
         text += (
             " Taking the same check off the difference, on its own routes and weights, "
             f"leaves {_with_interval(net)}."
         )
+        text += _net_by_kind(results)
     era_net = results.variant(SAME_ERA_NET, "L")
     if era_net is not None and known(era_net):
         text += (
@@ -953,6 +1071,23 @@ def _shift_checks(results: Results) -> str | None:
     if not inside and results.data["meta"]["verdicts"]["l"] == "yes":
         text += " The rule for this comparison holds no such check."
     return f"{text[0].upper()}{text[1:]}"
+
+
+def _net_by_kind(results: Results) -> str:
+    """The same per kind of weather, and which kinds keep a difference."""
+    found = [
+        (scope, row)
+        for scope in results.classes()
+        if (row := results.variant(f"{NET}_{scope}", "L")) is not None and known(row)
+    ]
+    if not found:
+        return ""
+    parts = [f"{_with_interval(row)} for {CLASS_PROSE[k]}" for k, row in found]
+    kept = [CLASS_PROSE[k] for k, row in found if clears_zero(row)]
+    text = f" By kind of weather it leaves {join_words(parts)}"
+    if kept and len(kept) < len(found):
+        text += f", so what remains rests on {join_words(kept)}"
+    return f"{text}."
 
 
 def _every_route(results: Results, low: Row) -> str | None:
@@ -1184,6 +1319,7 @@ def _ledger(results: Results) -> Data:
                 "otherwise. Shrunk: pulled toward the mean of the study airports.",
             ),
         },
+        "pooled_days": _pooled_days(results, ordered, kinds),
         "chart6": {
             "svg": Markup(charts.spread_chart(spread, spread_title, spread_desc)),
             "caption": f"By hour of weather, the interval lies above zero at {above} of "
@@ -1211,6 +1347,34 @@ def _ledger(results: Results) -> Data:
         },
         "picker": _picker(results, pooled_air, pooled_ground),
     }
+
+
+def _pooled_days(results: Results, hubs: list[Row], kinds: list[str]) -> list[Data]:
+    """Air and ground per airport on days of the pooled kinds alone, once exported."""
+    if "pooled_days" not in results.data["hubs"]:
+        return []
+
+    def cells(hub: Row, side: str) -> list[str]:
+        key = f"{side}_day_pooled_"
+        return [measured(hub[f"{key}estimate"]), interval(hub, key)]
+
+    return [
+        table(
+            ["Airport", "Air by whole day, min", "Interval", "Ground, min", "Interval"]
+            + ["Bad days"],
+            [
+                [
+                    name_of(hub),
+                    *cells(hub, "air"),
+                    *cells(hub, "ground"),
+                    count(hub["n_pooled_days"]),
+                ]
+                for hub in hubs
+            ],
+            late("Busy months, the same two gaps on days of ")
+            + f"{join_words(kinds).replace(' and ', ' or ')} only, the pooled kinds.",
+        )
+    ]
 
 
 def _turned(hubs: list[Row]) -> str | None:
@@ -1375,13 +1539,15 @@ def _recovery(results: Results) -> Data:
     over = [entry for entry in gaps if entry[0] >= 0.01]
     widest = max(gaps, key=lambda entry: entry[0]) if gaps else None
     year = results.plan["r"]["annual_year"]
+    baseline = results.plan["baseline"]["year"]
     caption = (
         f"Raw track counts overstate the {year} level by one point or more at "
         f"{len(over)} of {len(study)} airports"
     )
     caption += f", most of all at {name_of(widest[1])}." if widest and over else "."
     summary = table(
-        ["Airport", f"Official count {year}", f"Raw track count {year}", "Lowest", "In"]
+        ["Airport", f"Official level {year}, % of {baseline}"]
+        + [f"Raw track count {year}, % of {baseline}", "Lowest", "In"]
         + [f"Back at {percent(results.plan['r']['recovered_ratio'])}"],
         [
             [
@@ -1533,7 +1699,7 @@ def _question(results: Results) -> Data:
         ],
         "r: the correlation, on gaps with the sign turned so that a higher value means "
         "bad weather absorbed better. Rank correlation: the same on the order of the "
-        "airports.",
+        "airports. Leaving one out: the range of r when each airport is dropped in turn.",
     )
     return {
         "chart4": {
@@ -1623,10 +1789,10 @@ def _question_limit(results: Results, main: Row) -> str:
     if main["verdict"] == "yes":
         chance = percent(power(rule["no_band"], n, rule["yes_level"]))
         return (
-            f"the interval treats the {n} airports as independent, and those of one "
-            f"country are not. This many have a {chance} chance of detecting a true "
-            f"correlation of {rule['no_band']}, and in a design that weak a result "
-            "that clears zero tends to overstate the size."
+            f"the interval treats the {n} airports as independent, although airports "
+            f"of one country shared travel rules. A test on {n} airports has a "
+            f"{chance} chance of detecting a true correlation of {rule['no_band']}, "
+            "and when a test that weak clears zero, it tends to overstate the size."
         )
     needed = airports_needed(rule["no_band"], 0.8, rule["yes_level"])
     return (
@@ -1663,7 +1829,9 @@ def _forest(results: Results) -> Data:
 
     def label_of(row: Row) -> str:
         scheme = plan["weather"].get(row["variant"], plan["weather"]["primary"])
-        text = VERSION_LABELS.get(row["variant"]) or str(row["label"])
+        text = VERSION_LABELS.get(row["variant"]) or str(row["label"]).replace(
+            "bootstrap draws", "resamples of whole weeks (bootstrap)"
+        )
         if is_added(row) and not text.startswith(ADDED):
             text = late(text)
         return text.format(
@@ -2120,6 +2288,7 @@ def _receipt(data: Data) -> Data:
         "dirty": bool(run.get("dirty")),
         "data_steps": dbt.get("pass"),
         "failed": dbt.get("error"),
+        "warned": dbt.get("warn"),
         "code_tests": (run.get("pytest") or {}).get("passed"),
         "defects": len(caught) or None,
         "caught": sum(bool(row["caught"]) for row in caught),

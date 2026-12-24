@@ -976,6 +976,9 @@ def test_the_later_weather_check_in_quiet_months_is_shown(tmp_path: Path) -> Non
     text = page_of(files, tmp_path)
     assert f"In quiet months it reads {view.MINUS}0.42" in text
     assert "some variation unrelated to the weather of the hour" in text
+    # The figure lies inside the bound and its interval does not.
+    assert f"{view.MINUS}0.01). The interval reaches beyond the {view.MINUS}0.5" in text
+    assert "outside the" not in text.split("In quiet months it reads")[1][:80]
 
 
 def test_a_version_added_after_the_plan_is_listed(tmp_path: Path) -> None:
@@ -1008,7 +1011,13 @@ def test_the_weak_points_of_busy_against_quiet_stand_beside_it(tmp_path: Path) -
     added_row(files, "L", "cluster_month", 1.5, 0.7, 2.3)
     added_row(files, "L", "high_after_shock_minus_low", 0.76, 0.07, 1.42)
     added_row(files, "L", "high_after_shock_minus_low_low_visibility", 0.5, -0.4, 1.3)
+    for band, *ends in (("low", -0.54, -1.04, -0.04), ("difference", 0.62, 0.05, 1.2)):
+        own = {**placebo, "scope": "l_standardised", "band": band}
+        reads(own, *ends)
+        files["penalty"].append(own)
     added_row(files, "L", "difference_net_of_placebo", 1.1, 0.4, 1.8)
+    added_row(files, "L", "difference_net_of_placebo_thunderstorm", 1.8, 1.0, 2.7)
+    added_row(files, "L", "difference_net_of_placebo_low_visibility", 0.6, -0.4, 1.7)
     added_row(files, "L", view.SAME_ERA_NET, -0.09, -1.13, 0.96)
     page_of(files, tmp_path)
     page = Tree((tmp_path / "out/index.html").read_text("utf-8")).root
@@ -1020,10 +1029,22 @@ def test_the_weak_points_of_busy_against_quiet_stand_beside_it(tmp_path: Path) -
     assert "the interval of the difference becomes 0.7 to 2.3" in text
     assert "start of the pandemic, busy minus quiet is +0.8 (0.1 to 1.4)" in text
     assert f"+0.5 ({view.MINUS}0.4 to 1.3) for low visibility alone" in text
+    assert "of this comparison it reads" in text
+    assert "in quiet months and +0.62 (0.05 to 1.20) as busy minus quiet" in text
     assert "on its own routes and weights, leaves +1.1 (0.4 to 1.8)" in text
+    assert "so what remains rests on thunderstorms." in text
+    assert "the two sides still differ in calendar time" in text
     assert f"it leaves {view.MINUS}0.1 ({view.MINUS}1.1 to 1.0)" in text
     assert "cannot separate a traffic effect from the pandemic period" in text
     assert text.count("Added check: ") == 3
+    # The same limit stands where the claim is first made and where it is repeated.
+    opening = next(n for n in page.all("section") if n.attrs.get("id") == "finding")
+    first = " ".join(opening.text().split())
+    assert "added checks cannot separate a traffic effect from that period" in first
+    assert f"in quiet months it reads {view.MINUS}0.54 ({view.MINUS}1.04 to" in first
+    assert f"the difference is {view.MINUS}0.1 ({view.MINUS}1.1 to 1.0)" in first
+    design = next(n for n in page.all("article") if n.attrs.get("id") == "design")
+    assert "Yes by the rule of the plan; the added checks cannot" in design.text()
     # The split tests another pair of periods, so it claims no "holds".
     chart = next(n for n in page.all("article") if n.attrs.get("id") == "sensitivity")
     rows = [[c.text() for c in tr.children] for tr in chart.all("tr")]
@@ -1036,7 +1057,50 @@ def test_the_weak_points_of_busy_against_quiet_stand_beside_it(tmp_path: Path) -
 def test_the_joint_reading_needs_an_interval_with_zero(tmp_path: Path) -> None:
     files = fixture_files()
     added_row(files, "L", view.SAME_ERA_NET, 0.9, 0.2, 1.6)
-    assert "cannot separate a traffic effect" not in page_of(files, tmp_path)
+    text = page_of(files, tmp_path)
+    assert "cannot separate a traffic effect" not in text
+    assert "Is the gap smaller in quiet months? Yes." in text
+
+
+def test_dependent_weeks_are_stated_with_what_they_do(tmp_path: Path) -> None:
+    files = fixture_files()
+    assert "would make the intervals too narrow" in page_of(files, tmp_path)
+    files["meta"]["clustering"] = {"week_lag1_r": 0.31}
+    for test in ("P", "L"):
+        week = next(r for r in files["sensitivity"] if r["test"] == test)
+        middle, half = week["estimate"], week["ci_hi"] - week["ci_lo"]
+        added_row(files, test, "cluster_month", middle, middle - half, middle + half)
+    (tmp_path / "again").mkdir()
+    text = page_of(files, tmp_path / "again")
+    assert (
+        "Neighbouring weeks go together (correlation 0.31 for the busy-month gap)"
+        in text
+    )
+    assert "the busy-month gap is 100% wider and that of the busy against quiet" in text
+
+
+def test_days_of_the_pooled_kinds_get_a_table_once_exported(tmp_path: Path) -> None:
+    files = fixture_files()
+    files["hubs"]["pooled_days"] = {"registered": False}
+    for hub in files["hubs"]["airports"]:
+        hub["n_pooled_days"] = 31
+        for side, value in (("air", 2.4), ("ground", None)):
+            for key in ("estimate", "ci_lo", "ci_hi"):
+                hub[f"{side}_day_pooled_{key}"] = value
+    text = page_of(files, tmp_path)
+    assert "Added check: busy months, the same two gaps on days of" in text
+    assert "+2.4 2.4 to 2.4 too few flights n/a 31" in text
+
+
+def test_a_warning_of_the_data_build_is_counted(tmp_path: Path) -> None:
+    receipts = tmp_path / "receipts"
+    receipts.mkdir()
+    run = json.loads((FIXTURES / "site_receipts/run.json").read_text("utf-8"))
+    run["dbt"]["warn"] = 1
+    (receipts / "run.json").write_text(json.dumps(run), "utf-8")
+    assert build_into(tmp_path / "out", FIXTURES / "site_data", receipts) == 0
+    html = (tmp_path / "out/index.html").read_text("utf-8")
+    assert "data build steps and tests passed, 1 warning</span>" in html
 
 
 def test_a_version_of_the_first_question_needs_a_name(tmp_path: Path) -> None:

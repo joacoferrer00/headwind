@@ -8,7 +8,7 @@
 <meta name="description" content="{{ meta.headline }}">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Headwind: bad weather and time in the air">
-<meta property="og:description" content="{{ meta.headline }}">
+<meta property="og:description" content="{{ meta.headline }}{% if view.caution %} {{ view.caution }}{% endif %}">
 <meta property="og:url" content="{{ site_url }}">
 <meta property="og:image" content="{{ site_url }}approach/assets/poster.webp">
 <meta name="author" content="Joaquin Ferrer">
@@ -33,7 +33,8 @@
 <div class="stage-text">
 <h1>{{ view.headline_lead }}</h1>
 {% if view.headline_rest %}<p class="rest" data-headline>{{ view.headline_rest }}</p>{% endif %}
-<p class="terms">{% if view.gap.means %}Bad weather here is {{ view.gap.means }}, in the hour of landing or the hour before. The first figure counts busy months only: those with{% else %}Busy months had{% endif %} at least {{ view.load.high }} of the traffic of the same month of {{ plan.baseline.year }}. Quiet months had under {{ view.load.low }}{% if view.calendar.quiet %}, mostly {{ view.calendar.quiet }}, in the pandemic{% endif %}.</p>
+{% if view.caution %}<p class="caution">{{ view.caution }} See <a href="#load">Busy against quiet</a>.</p>{% endif %}
+<p class="terms">{% if view.gap.means %}Bad weather here is {{ view.gap.means }}, in the hour of landing or the hour before. The first figure counts busy months only: those with{% else %}Busy months had{% endif %} at least {{ view.load.high }} of the traffic of the same month of {{ plan.baseline.year }}. Quiet months had under {{ view.load.low }}{% if view.calendar.quiet %}, mostly {{ view.calendar.quiet }}, in the pandemic{% endif %}. CI is the confidence interval.</p>
 <p class="subhead">{{ meta.subhead }}{% if view.base %} Of these, the busy-month gap sets {{ view.base.flights }} that landed in bad weather against {{ view.base.compared }} in clear weather.{% endif %}{% if view.scale %} For scale, {{ view.scale.gap }} minutes on each of {{ view.scale.arrivals }} arrivals adds up to {{ view.scale.hours }} aircraft-hours.{% endif %}</p>
 <p class="fly"><a href="./approach/">Fly the approach</a> <span>The same numbers as a drawing in three dimensions.</span></p>
 </div>
@@ -52,7 +53,7 @@
 {% set receipt = view.receipt %}
 <p class="receipt">
 {% if receipt.date %}<span>Run of {{ receipt.date }}{% if receipt.sha %}, commit <a href="{{ repo }}/commit/{{ receipt.sha }}">{{ receipt.short }}</a>{% if receipt.dirty %} with local changes{% endif %}{% endif %}</span>{% endif %}
-{% if receipt.data_steps is not none %}<span>{{ receipt.data_steps }} data build steps and tests passed{% if receipt.failed %}, {{ receipt.failed }} failed{% endif %}</span>{% endif %}
+{% if receipt.data_steps is not none %}<span>{{ receipt.data_steps }} data build steps and tests passed{% if receipt.warned %}, {{ receipt.warned }} warning{{ "" if receipt.warned == 1 else "s" }}{% endif %}{% if receipt.failed %}, {{ receipt.failed }} failed{% endif %}</span>{% endif %}
 {% if receipt.code_tests is not none %}<span>{{ receipt.code_tests }} code tests passed</span>{% endif %}
 <span><a href="{{ repo }}/blob/{{ meta.plan_commit }}/docs/analysis-plan.md">Analysis plan, written {% if plan.registered_on == receipt.date %}the same day, {% endif %}before the flight results (author's record)</a></span>
 <span><a href="dbt-docs/">Data model</a></span>
@@ -143,8 +144,8 @@ Too few bad-weather days to compare air and ground.
 <figure>
 <figcaption>{{ view.chart2.caption }} <span class="how">Busy months only. Blue: minutes in the air. Ochre: ground delay, the minutes a flight is held at its origin because of the arrival airport, by official count, each day weighted by its arrivals. Each column has its own scale. Every airport row counts days of all four kinds of weather. Above the rule, over all airports: the ground figure counts the same days, and the air figure counts days of the pooled kinds only, so the air rows below do not average to it. {{ view.chart2.order }}</span></figcaption>
 {{ view.chart2.svg }}
-{% call limit() %}no all-airport figure for the air covers all four kinds of weather. The two delays come from different sources and should not be added up.{% endcall %}
-{{ details([view.chart2.table]) }}
+{% call limit() %}no all-airport figure for the air covers all four kinds of weather.{% if view.gap.pooled and view.gap.descriptive %} The airport rows include {{ view.gap.descriptive }}, kept out of the pooled estimate, so upper winds may be part of their minutes in the air.{% endif %} The two delays come from different sources and should not be added up.{% endcall %}
+{{ details([view.chart2.table] + view.pooled_days, "Data tables" if view.pooled_days else "Data table") }}
 </figure>
 </div>
 </article>
@@ -210,11 +211,11 @@ The airports cannot be told apart. Their gaps by hour of weather run from {{ vie
 <article class="finding" id="design">
 <h3>Design</h3>
 <div class="body">
-<p>The outcome is tracked time from first to last contact, called time in the air on this page. Arrivals in bad weather are compared with arrivals in clear weather inside cells of the same route, month and {{ plan.design.block_hours }}-hour block of the day, and the differences are averaged with more weight on cells that hold both. Weather comes in weeks that hit several airports at once, so the intervals treat the week as the independent unit. That independence is an assumption: a weather regime can outlast a week, which would make the intervals too narrow.</p>
+<p>The outcome is tracked time from first to last contact, called time in the air on this page. Arrivals in bad weather are compared with arrivals in clear weather inside cells of the same route, month and {{ plan.design.block_hours }}-hour block of the day, and the differences are averaged with more weight on cells that hold both. Weather comes in weeks that hit several airports at once, so the intervals treat the week as the independent unit. {% if view.clusters %}Neighbouring weeks go together (correlation {{ view.clusters.r }} for the busy-month gap), which makes the intervals too narrow: see <a href="#limits">Limits</a>.{% else %}That independence is an assumption: a weather regime can outlast a week, which would make the intervals too narrow.{% endif %}</p>
 <p>The <a href="{{ repo }}/blob/{{ meta.plan_commit }}/docs/analysis-plan.md">analysis plan</a> fixed the questions, thresholds and wording before any comparison of weather with flight times or ground delay, and before any new correlation. It was written after an audit of an earlier version of this project, and it lists what had been seen by then, the official traffic levels included. The order rests on the commit history of one author. Every later change is in the <a href="{{ repo }}/blob/main/docs/deviations.md">deviations log</a>. The answers it led to:</p>
 <ul class="plain">
 <li>Is there a gap in busy months? {{ view.verdicts.p|capitalize }}.</li>
-<li>Is the gap smaller in quiet months? {{ view.verdicts.l|capitalize }}.</li>
+<li>Is the gap smaller in quiet months? {{ view.verdicts.l|capitalize }}{% if view.caution %} (see <a href="#load">Busy against quiet</a>){% endif %}.</li>
 <li>Did airports with a smaller gap stand higher in {{ view.recovery.year }}? {{ view.verdicts.q|capitalize }}.</li>
 </ul>
 </div>
@@ -223,7 +224,7 @@ The airports cannot be told apart. Their gaps by hour of weather run from {{ vie
 <article class="finding" id="events">
 <h3>What counts as bad weather</h3>
 <div class="body">
-<p>Four kinds of event are recorded.{% if view.gap.pooled %} The bad weather of the headline is {{ view.gap.pooled.members }}, and the other kinds are reported apart.{% endif %} Events come from the weather reports of each airport: a thunderstorm at the station, moderate or heavy snow or any freezing rain, visibility under {{ "{:,}".format(plan.weather.primary.low_visibility_below_m) }} metres, or strong wind (gusts of {{ plan.weather.primary.strong_wind_gust_kt }} knots or a mean of {{ plan.weather.primary.strong_wind_mean_kt }}). Clear weather means visibility of {{ "{:,}".format(plan.weather.primary.benign_min_visibility_m) }} metres or more, no weather code and light wind. Hours in between are marginal: their flights stay out of the comparison, and the table of flights kept below counts them as other. A kind enters the pooled estimate only when official delay statistics recognise it, it covers at least {{ plan.eligibility.treated_weeks }} weeks, and the same comparison on departing flights stays under {{ plan.eligibility.wind_check }} minutes. {{ view.by_design }} is descriptive by design, because it moves with the upper winds that change flight time.</p>
+<p>Four kinds of event are recorded.{% if view.gap.pooled %} The bad weather of the headline is {{ view.gap.pooled.members }}, and the other kinds are reported apart.{% endif %} Events come from the weather reports of each airport: a thunderstorm at the station, moderate or heavy snow or any freezing rain or drizzle, visibility under {{ "{:,}".format(plan.weather.primary.low_visibility_below_m) }} metres, or strong wind (gusts of {{ plan.weather.primary.strong_wind_gust_kt }} knots or more, or a mean wind of {{ plan.weather.primary.strong_wind_mean_kt }} knots or more). Clear weather means visibility of {{ "{:,}".format(plan.weather.primary.benign_min_visibility_m) }} metres or more, no weather code and light wind. Hours in between are marginal: their flights stay out of the comparison, and the table of flights kept below counts them as other. A kind enters the pooled estimate only when official delay statistics recognise it, it covers at least {{ plan.eligibility.treated_weeks }} weeks, and the same comparison on departing flights stays under {{ plan.eligibility.wind_check }} minutes. {{ view.by_design }} is descriptive by design, because it moves with the upper winds that change flight time.</p>
 {{ data_table(view.eligibility) }}
 {% if view.narrow_pass %}<p>{{ view.narrow_pass.kind }} passes the departures check narrowly. The <a href="#sensitivity">next section</a> shows what remains without it.</p>{% endif %}
 {% if view.day_delay %}<p>For comparison, official ground delay averages {{ view.day_delay.clear_day }} minutes per arrival on clear days and {{ view.day_delay.marginal_day }} on marginal ones.</p>{% endif %}

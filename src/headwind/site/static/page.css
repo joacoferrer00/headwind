@@ -35,7 +35,7 @@ body { --edge: max(20px, calc((100% - 78rem) / 2)); }
 .stage .ci { color: var(--ink-soft); }
 .stage h1 .ci { font-size: 0.68em; letter-spacing: 0; white-space: nowrap; }
 .rest { font: 400 1.0625rem/1.4 var(--serif); }
-.terms, .subhead { font-size: 0.9375rem; line-height: 1.5; }
+.caution, .terms, .subhead { font-size: 0.9375rem; line-height: 1.5; }
 .subhead { color: var(--ink-soft); }
 /* On a narrow screen the chart follows the headline and its terms. */
 .stage-in { display: flex; flex-direction: column; gap: 0.75rem; }
