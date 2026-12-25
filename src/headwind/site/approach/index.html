@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The approach: a drawing of the Headwind finding</title>
-<meta name="description" content="An aircraft winds its ink round a ruler: one lap for every extra minute in the air when it lands in bad weather, compared with the same route in clear weather that month.">
+<title>The approach: the Headwind finding on a desk</title>
+<meta name="description" content="A model aircraft winds its ink round a ruler: one lap for every extra minute in the air when it lands in bad weather, compared with the same route in clear weather that month.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="approach.css">
 <script>
-// Probe before first paint: keep the text version unless WebGL 2 answers. If the
-// scene then fails to start, the timer puts the text version back.
+// Probe before first paint: keep the text version unless WebGL 2 answers and motion is
+// welcome. If the scene then fails to start, the timer puts the text version back.
 (function () {
   var root = document.documentElement;
   try {
     if (/[?&]static\b/.test(location.search)) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!document.createElement('canvas').getContext('webgl2')) return;
     root.className = 'gl-pending';
-    setTimeout(function () { root.classList.remove('gl-pending'); }, 5000);
+    if (!/[?&]shot=/.test(location.search)) setTimeout(function () { root.classList.remove('gl-pending'); }, 20000);
   } catch (e) { /* text version stays */ }
 })();
 </script>
@@ -31,14 +32,16 @@
 
 <canvas id="stage" aria-hidden="true"></canvas>
 <div id="labels" aria-hidden="true"></div>
-<nav id="sheets" class="sheets" aria-label="Sheets"></nav>
-<aside id="key" class="key key--fixed" aria-label="How to read the drawing"></aside>
+<nav id="sheets" class="sheets" aria-label="Acts"></nav>
+<p id="loading" class="loading" role="status">One lap of ink for every extra minute in the air. <span id="loading-step">Setting the desk</span></p>
 
 <main>
 <div id="acts"></div>
 <div id="static" class="static">
-<p id="static-why" class="static__why" hidden>This browser could not show the 3D drawing. The same numbers are below as text.</p>
-<noscript><p class="static__why">The 3D drawing needs JavaScript. The same numbers are below as text.</p></noscript>
+<p id="static-why" class="static__why" hidden>This browser could not show the 3D scene. The same numbers are below as text.</p>
+<noscript><p class="static__why">The 3D scene needs JavaScript. The same numbers are below as text.</p></noscript>
+<figure class="static__still"><img src="assets/poster.webp" width="1280" height="720" alt="A model airliner stands on a drafting sheet beside a triangular scale ruler graduated in minutes, with an ink bottle and a pencil.">
+<figcaption>A still of the set, before the first flight. The figures are below.</figcaption></figure>
 <!-- approach:static:start (generated from data.json by tools/render_static.py, do not edit by hand) -->
 <h1>Placeholder sentence: flights that landed in bad weather spent 3.0 more minutes in the air than the same route in clear weather that month.</h1>
 <p class="notice">Illustrative numbers. The measured results are on the <a href="../">main page</a>.</p>
