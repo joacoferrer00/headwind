@@ -19,6 +19,10 @@ FILES = {
         BASE + "HDRIs/exr/2k/brown_photostudio_02_2k.exr",
         "9c5514879eb48ead00b1bcf0cf0549f6",
     ),
+    "studio_4k.exr": (
+        BASE + "HDRIs/exr/4k/brown_photostudio_02_4k.exr",
+        "0412fe511abe7045939b46929801625a",
+    ),
 }
 
 

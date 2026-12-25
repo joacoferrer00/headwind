@@ -436,13 +436,16 @@ def ruler():
     for i in range(P.MINUTES * 6 + 1):  # one tick per 10 seconds
         mm = P.ZERO_AT + i * P.PER_MINUTE / 6
         minute, half = i % 6 == 0, i % 6 == 3
-        length, width = (4.7, 0.55) if minute else (3.4, 0.36) if half else (2.2, 0.28)
+        # the line of a whole minute runs under its numeral, up to the flute
+        length, width = (11.0, 0.50) if minute else (3.4, 0.36) if half else (2.2, 0.28)
         tick(0.0, 1, mm, length, width)
         tick(2 * S, -1, mm, length, width)
     for m in range(P.MINUTES + 1):
-        mm = P.ZERO_AT + m * P.PER_MINUTE
-        text(8.0 if m < 10 else 8.2, mm, str(m), 5.6 if m < 10 else 4.5, 720)
-        text(2 * S - (8.0 if m < 10 else 8.2), mm, str(m), 5.6 if m < 10 else 4.5, 720)
+        # The numeral stands on its line, clear of the thread of ink that lies along it.
+        size = 6.2 if m < 10 else 4.9
+        mm = P.ZERO_AT + m * P.PER_MINUTE + 1.75 + size / 2
+        text(7.6, mm, str(m), size, 720)
+        text(2 * S - 7.6, mm, str(m), size, 720)
     top = P.ZERO_AT + P.MINUTES * P.PER_MINUTE + 14
     for cx in (S / 2 + 0.6, 1.5 * S - 0.6):
         text(cx, top, "MIN", 2.5, 600)
@@ -474,7 +477,7 @@ def ruler():
     sc = np.asarray(sc.resize((w, h), Image.BILINEAR), np.float32) / 255
     rough = 0.40 + 0.06 * n + 0.10 * a + 0.12 * sc
     soft = np.asarray(ink.resize((W, H), Image.LANCZOS), np.float32) / 255
-    height = -0.10 * soft - 0.006 * down(sc) + 0.0012 * noise((H, W), 10, 14, 2)
+    height = -0.10 * soft - 0.011 * down(sc) + 0.0012 * noise((H, W), 10, 14, 2)
     save("ruler_base.webp", down(col))
     save("ruler_orm.webp", orm(down(rough), 0.0), True)
     save("ruler_normal.webp", normal(height, k / sx, k / sy, 0.9), True, 96)
@@ -557,7 +560,7 @@ def paper():
 
     def stroke(d, pts, width=0.30, over=0.0):
         """A pencil line: pressure swells and fades along it. `over` runs past both ends."""
-        width *= 1.8
+        width *= 2.2
         p = np.array(pts, float)
         if over and len(p) == 2:
             t = (p[1] - p[0]) / np.hypot(*(p[1] - p[0]))
@@ -684,9 +687,9 @@ def paper():
         text(d, bx + 75, by + 16.2, "SCALE 1:350", 2.8)
         text(d, bx + 75, by + 4.2, "SHEET 1", 2.8)
 
-    layer(0.62, faint)
+    layer(0.80, faint)
     layer(1.0, firm)
-    layer(0.80, lettering)
+    layer(0.88, lettering)
 
     tooth = noise((H, W), 5, 51, 3)
     grain = np.clip(0.86 + 0.40 * tooth, 0.12, 1)  # graphite sits on the high fibres

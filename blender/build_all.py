@@ -1,16 +1,20 @@
 """Rebuild every runtime asset. See README.md.
 
 usage: python blender/build_all.py [step ...] [-- render options]
-steps, in order: fetch textures airliner ruler deskset env oak render poster
+steps, in order: fetch textures airliner ruler deskset oak sheet light probe
+small plate render poster
 """
 
+import io
+import json
 import os
 import shutil
+import struct
 import subprocess
 import sys
 from pathlib import Path
 
-from paths import ASSETS, HERE, SHOTS
+from paths import ASSETS, HERE
 
 BLENDER = (
     os.environ.get("BLENDER")
@@ -23,8 +27,12 @@ STEPS = [
     "airliner",
     "ruler",
     "deskset",
-    "env",
     "oak",
+    "sheet",
+    "light",
+    "probe",
+    "small",
+    "plate",
     "render",
     "poster",
 ]
@@ -74,18 +82,6 @@ def font():
     return next(Path(BLENDER).resolve().parent.glob("*/datafiles/fonts/Inter.woff2"))
 
 
-def poster():
-    """The aircraft parked on the paper: a still for the text version, with no reading in it."""
-    from PIL import Image
-
-    blender("render.py", "poster", "--samples", "160")
-    im = Image.open(SHOTS / "poster.png").convert("RGB")
-    for quality in range(88, 40, -4):
-        im.save(ASSETS / "poster.webp", quality=quality, method=6)
-        if (ASSETS / "poster.webp").stat().st_size < 240_000:
-            return
-
-
 def oak():
     """The colour of the desk alone at half size, for the hero, which skips desk.glb."""
     from paths import WORK
@@ -93,6 +89,43 @@ def oak():
 
     im = Image.open(WORK / "wood_diff.webp").convert("RGB").resize((1024, 1024))
     im.save(ASSETS / "oak.webp", quality=68, method=6)
+
+
+def sheet():
+    """paper.glb once more with its two textures at half size, for the hero."""
+    from paths import ASSETS
+    from PIL import Image
+
+    raw = (ASSETS / "paper.glb").read_bytes()
+    size = struct.unpack_from("<I", raw, 12)[0]
+    doc, body = json.loads(raw[20 : 20 + size]), raw[28 + size :]
+    parts = []
+    for view in doc["bufferViews"]:
+        # a compressed view keeps its bytes in the extension, the plain fields are a fallback
+        at = view.get("extensions", {}).get("EXT_meshopt_compression", view)
+        start = at.get("byteOffset", 0)
+        parts.append([at, body[start : start + at["byteLength"]]])
+    for image in doc["images"]:
+        part = parts[image["bufferView"]]
+        full, small = Image.open(io.BytesIO(part[1])).convert("RGB"), io.BytesIO()
+        full.resize((full.width // 2, full.height // 2), Image.LANCZOS).save(
+            small, "WEBP", quality=90, method=6, use_sharp_yuv=True
+        )
+        part[1] = small.getvalue()
+    out = b""
+    for at, data in parts:
+        at["byteOffset"], at["byteLength"] = len(out), len(data)
+        out += data + bytes(-len(data) % 4)
+    doc["buffers"][0]["byteLength"] = len(out)
+    head = json.dumps(doc, separators=(",", ":")).encode()
+    head += b" " * (-len(head) % 4)
+    (ASSETS / "paper_small.glb").write_bytes(
+        struct.pack("<4sII", b"glTF", 2, 28 + len(head) + len(out))
+        + struct.pack("<I4s", len(head), b"JSON")
+        + head
+        + struct.pack("<I4s", len(out), b"BIN\0")
+        + out
+    )
 
 
 def main():
@@ -105,14 +138,18 @@ def main():
             run([sys.executable, HERE / "fetch_sources.py"])
         elif s == "textures":
             run([sys.executable, HERE / "make_textures.py", font(), *extra])
-        elif s in ("airliner", "ruler", "deskset", "env"):
+        elif s in ("airliner", "ruler", "deskset"):
             blender(f"build_{s}.py")
+        elif s in ("light", "probe", "small", "plate"):
+            blender("bake.py", s, *extra)
         elif s == "render":
             blender("render.py", *extra)
         elif s == "oak":
             oak()
+        elif s == "sheet":
+            sheet()
         elif s == "poster":
-            poster()
+            blender("render.py", "poster", "--samples", "160")
         else:
             raise SystemExit(f"unknown step {s}, expected one of {STEPS}")
 

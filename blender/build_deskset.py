@@ -409,7 +409,8 @@ def sharpener():
 
 def pencil():
     """Hexagonal drawing pencil, 160 mm, lying along X with its lowest flat on z = 0."""
-    paint = kit.material("Pencil_Lacquer", (0.018, 0.055, 0.165), 0.22, coat=0.7)
+    # red, so that nothing on the desk but the ink is blue
+    paint = kit.material("Pencil_Lacquer", (0.40, 0.050, 0.022), 0.22, coat=0.7)
     wood = kit.material("Pencil_Cedar", (0.56, 0.33, 0.17), 0.68)
     lead = kit.material("Pencil_Lead", (0.045, 0.046, 0.050), 0.34, 0.25)
     band = kit.material("Pencil_Band", (0.82, 0.80, 0.74), 0.30)
