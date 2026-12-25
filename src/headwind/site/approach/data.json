@@ -56,6 +56,7 @@
   ],
   "pooled": {
     "label": "Thunderstorm, snow and fog together",
+    "note": null,
     "busy": { "estimate": 3.0, "ci_lo": 2.5, "ci_hi": 3.5, "n_flights": 12000 },
     "quiet": { "estimate": 1.5, "ci_lo": 0.5, "ci_hi": 2.5, "n_flights": 4000 },
     "difference": { "estimate": 1.5, "ci_lo": 0.0, "ci_hi": 3.0 }

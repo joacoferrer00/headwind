@@ -102,7 +102,7 @@ def render(data: dict[str, Any]) -> str:
         lines.append(
             f"<li>{escape(bands[band]['label'])}, {escape(bands[band]['definition'])}.</li>"
         )
-    for entry in data["classes"]:
+    for entry in [*data["classes"], data["pooled"]]:
         if entry.get("note"):
             lines.append(f"<li>{escape(entry['label'])}. {escape(entry['note'])}</li>")
     if bands["quiet"].get("limit"):

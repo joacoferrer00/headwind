@@ -530,7 +530,11 @@ def test_approach_page_gets_the_same_numbers(html: str, site: Path) -> None:
     assert payload["scope"].keys() == template["scope"].keys()
     text = (site / "approach/index.html").read_text("utf-8")
     assert payload["headline"] in text
-    assert not (site / "approach/tools").exists()
+    note = payload["pooled"]["note"]
+    assert (note is None) == ("On routes flown in both" not in payload["headline"])
+    assert note is None or note in text
+    for private in ("tools", "README.md", "hero-test.html"):
+        assert not (site / "approach" / private).exists(), private
 
 
 def test_templates_hold_no_typed_figure() -> None:

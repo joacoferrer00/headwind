@@ -130,7 +130,7 @@ The page fetches `./data.json` at runtime. No figure is written in the scene, th
 | reading `estimate` | number | Extra minutes in the air against the same route in clear weather that month. May be negative |
 | reading `ci_lo`, `ci_hi` | number | Ends of the interval, in minutes |
 | reading `n_flights` | integer | Flights behind the estimate (treated arrivals) |
-| `pooled` | object | Same shape as a class, without `key`, `role` and `note`. `label` is its display name |
+| `pooled` | object | Same shape as a class, without `key` and `role`. `label` is its display name, and `note` says when the pair counts only the routes flown in both periods |
 | `pooled.difference` | object or null | Busy minus quiet with its interval, printed in the quiet act when present. It is the class-standardised difference, so it can depart a little from subtracting the two pooled estimates |
 | `pooled.difference.verdict` | `"yes"`, `"no"`, `"inconclusive"`, `"not_assessable"` or absent | Verdict of the registered rule for the traffic comparison. It picks the title of the quiet act. The full build should set it: when it is absent the title depends only on whether the interval includes zero, which is weaker than the registered rule. The placeholder leaves it out |
 | `limits` | array of strings | Limits printed in the last act and in the text version |

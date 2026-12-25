@@ -118,7 +118,9 @@ def _approach(out: Path, payload: dict[str, Any]) -> None:
     shutil.copytree(
         HERE / "approach",
         target,
-        ignore=shutil.ignore_patterns("tools", "README.md", "__pycache__"),
+        ignore=shutil.ignore_patterns(
+            "tools", "README.md", "hero-test.html", "__pycache__"
+        ),
     )
     _write(
         target / "data.json", json.dumps(payload, ensure_ascii=False, indent=2) + "\n"

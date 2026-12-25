@@ -2462,6 +2462,10 @@ def approach_data(data: Data, plan: Data) -> Data:
         ],
         "pooled": {
             "label": f"{label} together" if len(pooled) > 1 else label,
+            "note": None
+            if basis == "pooled"
+            else "This pair counts only the routes flown in both periods. The first "
+            "figure of the headline counts every route.",
             "busy": reading(basis, "high"),
             "quiet": reading(basis, "low"),
             "difference": {
