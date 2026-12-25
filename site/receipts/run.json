@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-24T22:53:04Z",
+  "built_at": "2026-12-25T00:24:23Z",
   "code_hash": "3923856682fd15559cc6c3119c085e78d93f4fc80ffcef16de3b35f6c649cd7d",
   "database_gb": 4.0,
   "dbt": {
@@ -16,21 +16,21 @@
       }
     ]
   },
-  "dirty": true,
-  "git_sha": "9a3d08dbd565b7193147660eea8eac79e1de1c5f",
+  "dirty": false,
+  "git_sha": "c247b2db07db5001929153ac2f3858ae7a6815c8",
   "machine": {
     "cpu_count": 8,
     "os": "Windows",
     "ram_gb": 15.7
   },
   "minutes": {
-    "analyse": 1.047,
-    "build": 2.711,
-    "code_tests": 1.329,
-    "export": 0.004,
-    "ingest": 6.043,
-    "recalculate": 0.466,
-    "site": 0.007
+    "analyse": 0.911,
+    "build": 2.494,
+    "code_tests": 0.878,
+    "export": 0.003,
+    "ingest": 0.48,
+    "recalculate": 0.34,
+    "site": 0.008
   },
   "outputs": {
     "capture.json": "3a2d8a296d49b63ffb96b5d562f9c4c07d5ecab6cc928d4f606e4e27337fd9f3",
@@ -47,7 +47,7 @@
   },
   "parquet_gb": 2.2,
   "pytest": {
-    "passed": 379
+    "passed": 380
   },
   "rows": {
     "analysed": {
