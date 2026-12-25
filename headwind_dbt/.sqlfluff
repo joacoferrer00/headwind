@@ -1,0 +1,10 @@
+# Additions to the repository's .sqlfluff for the dbt project.
+
+[sqlfluff:rules:references.keywords]
+# Column names fixed by the mart contracts, and the hive column of the flight files.
+ignore_words = year, year_month, month, step, name, source, type, day, role, rows
+
+[sqlfluff:indentation]
+# A Jinja loop that writes one column per class keeps the indentation of the
+# select list it sits in.
+template_blocks_indent = false

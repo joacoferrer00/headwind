@@ -1,9 +1,36 @@
+# Python
 .venv/
 __pycache__/
 *.pyc
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+
+# Secrets
 .env
 .env.*
-!.env.example
+
+# Data: raw files, converted files, databases and run outputs stay local
+data/raw/
+data/bronze/
+data/demo/
+data/official/
+data/analysis/
+data/receipts/
+data/tmp/
+data/manifest.json
+*.duckdb
+*.duckdb.wal
+*.parquet
+*.part
+*.tmp
+*.csv.gz
+!data/reference/**/*.csv.gz
+*.csv
+!headwind_dbt/seeds/*.csv
+
+# Site build output (site/data and site/receipts are committed)
+site/dist/
 
 # dbt
 target/
@@ -11,22 +38,11 @@ dbt_packages/
 logs/
 .user.yml
 
-# data
-data/raw/
-data/staging/
-*.parquet
-*.csv
-!data/reference/*.csv
-!headwind_dbt/seeds/*.csv
-
-# IDE
+# Local working folders and editor settings
+.plans/
+evidence/
+CLAUDE.md
+.claude/
+.playwright-mcp/
 .vscode/
 .idea/
-
-# Claude Code local settings
-.claude/settings.local.json
-
-# Playwright MCP cache
-.playwright-mcp/
-
-CLAUDE.md

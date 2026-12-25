@@ -1,0 +1,88 @@
+{
+ "backdrop": {
+  "file": "backdrop.webp",
+  "yaw": [
+   -84.0,
+   36.0
+  ],
+  "pitch": [
+   -40.0,
+   30.0
+  ],
+  "range": [
+   0.004,
+   16.0
+  ]
+ },
+ "paper_sun": {
+  "file": "light_paper_sun.webp",
+  "box": [
+   -0.34,
+   -0.20006,
+   0.274,
+   0.24006
+  ],
+  "peak": 1.5,
+  "mean": [
+   0.561,
+   0.5607,
+   0.5601
+  ]
+ },
+ "desk_sun": {
+  "file": "light_desk_sun.webp",
+  "box": [
+   -0.88,
+   -0.52571,
+   0.82,
+   0.63971
+  ],
+  "peak": 1.5,
+  "mean": [
+   0.512,
+   0.5129,
+   0.5117
+  ]
+ },
+ "paper_sky": {
+  "file": "light_paper_sky.webp",
+  "box": [
+   -0.34,
+   -0.20006,
+   0.274,
+   0.24006
+  ],
+  "peak": 3.5,
+  "mean": [
+   2.3514,
+   2.3252,
+   2.3483
+  ]
+ },
+ "desk_sky": {
+  "file": "light_desk_sky.webp",
+  "box": [
+   -0.88,
+   -0.52571,
+   0.82,
+   0.63971
+  ],
+  "peak": 4.5,
+  "mean": [
+   2.1937,
+   2.1743,
+   2.1922
+  ]
+ },
+ "probe": {
+  "file": "probe.exr",
+  "at": [
+   -0.05,
+   0.1,
+   0.075
+  ]
+ },
+ "probe_small": {
+  "file": "probe_small.exr"
+ }
+}

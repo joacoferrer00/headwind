@@ -1,51 +1,88 @@
-name: dbt CI
+name: ci
 
-# Runs on PRs to main and on manual dispatch. Authenticates to BigQuery via Workload
-# Identity Federation (no long-lived key), lints with sqlfluff, then runs the full
-# dbt build + tests against the dbt_ci dataset.
 on:
+  push:
+    # A push to main runs these jobs through pages.yml, before the deploy.
+    branches-ignore: [main]
   pull_request:
-    branches: [main]
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
-  id-token: write # required to mint the OIDC token for WIF
+
+env:
+  UV_FROZEN: "true"
 
 jobs:
-  build:
+  lint:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: headwind_dbt
-    env:
-      DBT_PROFILES_DIR: ${{ github.workspace }}/ci
+    timeout-minutes: 15
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: "3.11"
+          version: "0.9.30"
+      - run: uv sync --frozen
+      - run: uv run headwind check --only ruff
+      - run: uv run headwind check --only format
+      - run: uv run headwind check --only mypy
+      - run: uv run headwind check --only sqlfluff
+      - run: uv run headwind check --only text
+      - run: uv run pytest tests/unit -q
 
-      - name: Install dependencies
-        run: pip install -r ../requirements.txt
-
-      - name: Authenticate to Google Cloud (WIF)
-        uses: google-github-actions/auth@v2
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          version: "0.9.30"
+      - run: uv sync --frozen
+      - run: uv run headwind demo
+      - name: A second build, analysis and export give the same bytes
+        run: |
+          cp -r data/demo/site_data "$RUNNER_TEMP/first_export"
+          uv run headwind build --tier demo
+          uv run headwind analyse --tier demo --draws 200
+          uv run headwind export --tier demo
+          diff -r "$RUNNER_TEMP/first_export" data/demo/site_data
 
-      - name: dbt deps
-        run: dbt deps
+  official:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.30"
+      - run: uv sync --frozen
+      - run: uv run headwind official --check
 
-      - name: sqlfluff lint
-        run: sqlfluff lint models
+  mutations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.30"
+      - run: uv sync --frozen
+      # Writes the demo data and installs the dbt packages in its own copy.
+      - run: uv run headwind mutate
+      - name: The committed receipt is the one this run wrote
+        run: git diff --exit-code -- site/receipts/mutations.json
 
-      - name: dbt debug (auth check)
-        run: dbt debug --target ci
-
-      - name: dbt build
-        run: dbt build --target ci
+  guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The plan lock guard reads the analysis-plan tag.
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.30"
+      - run: uv sync --frozen
+      - run: uv run headwind check --only guards

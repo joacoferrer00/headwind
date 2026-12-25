@@ -1,0 +1,2690 @@
+[
+ {
+  "capture_ratio": 0.74,
+  "icao": "ZZAA",
+  "month": "2019-01",
+  "opensky_movements": 1801,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7487,
+  "icao": "ZZAA",
+  "month": "2019-02",
+  "opensky_movements": 1889,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7574,
+  "icao": "ZZAA",
+  "month": "2019-03",
+  "opensky_movements": 2053,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7661,
+  "icao": "ZZAA",
+  "month": "2019-04",
+  "opensky_movements": 2328,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7747,
+  "icao": "ZZAA",
+  "month": "2019-05",
+  "opensky_movements": 2589,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7834,
+  "icao": "ZZAA",
+  "month": "2019-06",
+  "opensky_movements": 2758,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7921,
+  "icao": "ZZAA",
+  "month": "2019-07",
+  "opensky_movements": 2893,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.8008,
+  "icao": "ZZAA",
+  "month": "2019-08",
+  "opensky_movements": 2831,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.8095,
+  "icao": "ZZAA",
+  "month": "2019-09",
+  "opensky_movements": 2685,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.8182,
+  "icao": "ZZAA",
+  "month": "2019-10",
+  "opensky_movements": 2480,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.8269,
+  "icao": "ZZAA",
+  "month": "2019-11",
+  "opensky_movements": 2307,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.8355,
+  "icao": "ZZAA",
+  "month": "2019-12",
+  "opensky_movements": 2082,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.8442,
+  "icao": "ZZAA",
+  "month": "2020-01",
+  "opensky_movements": 2017,
+  "ratio_opensky_raw": 1.1198
+ },
+ {
+  "capture_ratio": 0.8529,
+  "icao": "ZZAA",
+  "month": "2020-02",
+  "opensky_movements": 2119,
+  "ratio_opensky_raw": 1.1216
+ },
+ {
+  "capture_ratio": 0.8616,
+  "icao": "ZZAA",
+  "month": "2020-03",
+  "opensky_movements": 1285,
+  "ratio_opensky_raw": 0.6257
+ },
+ {
+  "capture_ratio": 0.8703,
+  "icao": "ZZAA",
+  "month": "2020-04",
+  "opensky_movements": 118,
+  "ratio_opensky_raw": 0.0508
+ },
+ {
+  "capture_ratio": 0.879,
+  "icao": "ZZAA",
+  "month": "2020-05",
+  "opensky_movements": 221,
+  "ratio_opensky_raw": 0.0852
+ },
+ {
+  "capture_ratio": 0.8877,
+  "icao": "ZZAA",
+  "month": "2020-06",
+  "opensky_movements": 642,
+  "ratio_opensky_raw": 0.2327
+ },
+ {
+  "capture_ratio": 0.8963,
+  "icao": "ZZAA",
+  "month": "2020-07",
+  "opensky_movements": 862,
+  "ratio_opensky_raw": 0.2981
+ },
+ {
+  "capture_ratio": 0.905,
+  "icao": "ZZAA",
+  "month": "2020-08",
+  "opensky_movements": 831,
+  "ratio_opensky_raw": 0.2935
+ },
+ {
+  "capture_ratio": 0.9137,
+  "icao": "ZZAA",
+  "month": "2020-09",
+  "opensky_movements": 743,
+  "ratio_opensky_raw": 0.2767
+ },
+ {
+  "capture_ratio": 0.9224,
+  "icao": "ZZAA",
+  "month": "2020-10",
+  "opensky_movements": 569,
+  "ratio_opensky_raw": 0.2295
+ },
+ {
+  "capture_ratio": 0.9311,
+  "icao": "ZZAA",
+  "month": "2020-11",
+  "opensky_movements": 451,
+  "ratio_opensky_raw": 0.1953
+ },
+ {
+  "capture_ratio": 0.9398,
+  "icao": "ZZAA",
+  "month": "2020-12",
+  "opensky_movements": 339,
+  "ratio_opensky_raw": 0.1629
+ },
+ {
+  "capture_ratio": 0.9485,
+  "icao": "ZZAA",
+  "month": "2021-01",
+  "opensky_movements": 334,
+  "ratio_opensky_raw": 0.1854
+ },
+ {
+  "capture_ratio": 0.9571,
+  "icao": "ZZAA",
+  "month": "2021-02",
+  "opensky_movements": 512,
+  "ratio_opensky_raw": 0.2711
+ },
+ {
+  "capture_ratio": 0.9658,
+  "icao": "ZZAA",
+  "month": "2021-03",
+  "opensky_movements": 729,
+  "ratio_opensky_raw": 0.3551
+ },
+ {
+  "capture_ratio": 0.9745,
+  "icao": "ZZAA",
+  "month": "2021-04",
+  "opensky_movements": 1051,
+  "ratio_opensky_raw": 0.4512
+ },
+ {
+  "capture_ratio": 0.9832,
+  "icao": "ZZAA",
+  "month": "2021-05",
+  "opensky_movements": 1418,
+  "ratio_opensky_raw": 0.5476
+ },
+ {
+  "capture_ratio": 0.9919,
+  "icao": "ZZAA",
+  "month": "2021-06",
+  "opensky_movements": 1682,
+  "ratio_opensky_raw": 0.6098
+ },
+ {
+  "capture_ratio": 1.0006,
+  "icao": "ZZAA",
+  "month": "2021-07",
+  "opensky_movements": 1886,
+  "ratio_opensky_raw": 0.652
+ },
+ {
+  "capture_ratio": 1.0006,
+  "icao": "ZZAA",
+  "month": "2021-08",
+  "opensky_movements": 1853,
+  "ratio_opensky_raw": 0.6546
+ },
+ {
+  "capture_ratio": 1.0006,
+  "icao": "ZZAA",
+  "month": "2021-09",
+  "opensky_movements": 1636,
+  "ratio_opensky_raw": 0.6093
+ },
+ {
+  "capture_ratio": 1.0006,
+  "icao": "ZZAA",
+  "month": "2021-10",
+  "opensky_movements": 1462,
+  "ratio_opensky_raw": 0.5895
+ },
+ {
+  "capture_ratio": 1.0006,
+  "icao": "ZZAA",
+  "month": "2021-11",
+  "opensky_movements": 1197,
+  "ratio_opensky_raw": 0.5187
+ },
+ {
+  "capture_ratio": 1.0006,
+  "icao": "ZZAA",
+  "month": "2021-12",
+  "opensky_movements": 1057,
+  "ratio_opensky_raw": 0.5075
+ },
+ {
+  "capture_ratio": 1.0006,
+  "icao": "ZZAA",
+  "month": "2022-01",
+  "opensky_movements": 1292,
+  "ratio_opensky_raw": 0.7172
+ },
+ {
+  "capture_ratio": 1.0006,
+  "icao": "ZZAA",
+  "month": "2022-02",
+  "opensky_movements": 1450,
+  "ratio_opensky_raw": 0.7675
+ },
+ {
+  "capture_ratio": 1.0006,
+  "icao": "ZZAA",
+  "month": "2022-03",
+  "opensky_movements": 1602,
+  "ratio_opensky_raw": 0.7802
+ },
+ {
+  "capture_ratio": 1.0006,
+  "icao": "ZZAA",
+  "month": "2022-04",
+  "opensky_movements": 1756,
+  "ratio_opensky_raw": 0.7543
+ },
+ {
+  "capture_ratio": 1.0006,
+  "icao": "ZZAA",
+  "month": "2022-05",
+  "opensky_movements": 2028,
+  "ratio_opensky_raw": 0.7833
+ },
+ {
+  "capture_ratio": 1.0006,
+  "icao": "ZZAA",
+  "month": "2022-06",
+  "opensky_movements": 2308,
+  "ratio_opensky_raw": 0.8368
+ },
+ {
+  "capture_ratio": 1.0006,
+  "icao": "ZZAA",
+  "month": "2022-07",
+  "opensky_movements": 2405,
+  "ratio_opensky_raw": 0.8315
+ },
+ {
+  "capture_ratio": 1.0006,
+  "icao": "ZZAA",
+  "month": "2022-08",
+  "opensky_movements": 2472,
+  "ratio_opensky_raw": 0.8734
+ },
+ {
+  "capture_ratio": 1.0006,
+  "icao": "ZZAA",
+  "month": "2022-09",
+  "opensky_movements": 2310,
+  "ratio_opensky_raw": 0.8604
+ },
+ {
+  "capture_ratio": 1.0006,
+  "icao": "ZZAA",
+  "month": "2022-10",
+  "opensky_movements": 2133,
+  "ratio_opensky_raw": 0.8602
+ },
+ {
+  "capture_ratio": 1.0006,
+  "icao": "ZZAA",
+  "month": "2022-11",
+  "opensky_movements": 2082,
+  "ratio_opensky_raw": 0.9026
+ },
+ {
+  "capture_ratio": 1.0006,
+  "icao": "ZZAA",
+  "month": "2022-12",
+  "opensky_movements": 1925,
+  "ratio_opensky_raw": 0.9246
+ },
+ {
+  "capture_ratio": 0.72,
+  "icao": "ZZAB",
+  "month": "2019-01",
+  "opensky_movements": 1782,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.729,
+  "icao": "ZZAB",
+  "month": "2019-02",
+  "opensky_movements": 1852,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.738,
+  "icao": "ZZAB",
+  "month": "2019-03",
+  "opensky_movements": 2046,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.747,
+  "icao": "ZZAB",
+  "month": "2019-04",
+  "opensky_movements": 2254,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.756,
+  "icao": "ZZAB",
+  "month": "2019-05",
+  "opensky_movements": 2532,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.765,
+  "icao": "ZZAB",
+  "month": "2019-06",
+  "opensky_movements": 2710,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.774,
+  "icao": "ZZAB",
+  "month": "2019-07",
+  "opensky_movements": 2848,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.783,
+  "icao": "ZZAB",
+  "month": "2019-08",
+  "opensky_movements": 2771,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.792,
+  "icao": "ZZAB",
+  "month": "2019-09",
+  "opensky_movements": 2644,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.801,
+  "icao": "ZZAB",
+  "month": "2019-10",
+  "opensky_movements": 2426,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.81,
+  "icao": "ZZAB",
+  "month": "2019-11",
+  "opensky_movements": 2250,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.819,
+  "icao": "ZZAB",
+  "month": "2019-12",
+  "opensky_movements": 2057,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.828,
+  "icao": "ZZAB",
+  "month": "2020-01",
+  "opensky_movements": 2045,
+  "ratio_opensky_raw": 1.1477
+ },
+ {
+  "capture_ratio": 0.837,
+  "icao": "ZZAB",
+  "month": "2020-02",
+  "opensky_movements": 2125,
+  "ratio_opensky_raw": 1.1472
+ },
+ {
+  "capture_ratio": 0.846,
+  "icao": "ZZAB",
+  "month": "2020-03",
+  "opensky_movements": 1290,
+  "ratio_opensky_raw": 0.6304
+ },
+ {
+  "capture_ratio": 0.855,
+  "icao": "ZZAB",
+  "month": "2020-04",
+  "opensky_movements": 124,
+  "ratio_opensky_raw": 0.055
+ },
+ {
+  "capture_ratio": 0.864,
+  "icao": "ZZAB",
+  "month": "2020-05",
+  "opensky_movements": 198,
+  "ratio_opensky_raw": 0.0781
+ },
+ {
+  "capture_ratio": 0.873,
+  "icao": "ZZAB",
+  "month": "2020-06",
+  "opensky_movements": 679,
+  "ratio_opensky_raw": 0.2506
+ },
+ {
+  "capture_ratio": 0.882,
+  "icao": "ZZAB",
+  "month": "2020-07",
+  "opensky_movements": 933,
+  "ratio_opensky_raw": 0.3276
+ },
+ {
+  "capture_ratio": 0.891,
+  "icao": "ZZAB",
+  "month": "2020-08",
+  "opensky_movements": 928,
+  "ratio_opensky_raw": 0.335
+ },
+ {
+  "capture_ratio": 0.9,
+  "icao": "ZZAB",
+  "month": "2020-09",
+  "opensky_movements": 803,
+  "ratio_opensky_raw": 0.3036
+ },
+ {
+  "capture_ratio": 0.909,
+  "icao": "ZZAB",
+  "month": "2020-10",
+  "opensky_movements": 650,
+  "ratio_opensky_raw": 0.2679
+ },
+ {
+  "capture_ratio": 0.918,
+  "icao": "ZZAB",
+  "month": "2020-11",
+  "opensky_movements": 526,
+  "ratio_opensky_raw": 0.2338
+ },
+ {
+  "capture_ratio": 0.927,
+  "icao": "ZZAB",
+  "month": "2020-12",
+  "opensky_movements": 502,
+  "ratio_opensky_raw": 0.2439
+ },
+ {
+  "capture_ratio": 0.936,
+  "icao": "ZZAB",
+  "month": "2021-01",
+  "opensky_movements": 437,
+  "ratio_opensky_raw": 0.2453
+ },
+ {
+  "capture_ratio": 0.945,
+  "icao": "ZZAB",
+  "month": "2021-02",
+  "opensky_movements": 644,
+  "ratio_opensky_raw": 0.3474
+ },
+ {
+  "capture_ratio": 0.954,
+  "icao": "ZZAB",
+  "month": "2021-03",
+  "opensky_movements": 912,
+  "ratio_opensky_raw": 0.4457
+ },
+ {
+  "capture_ratio": 0.963,
+  "icao": "ZZAB",
+  "month": "2021-04",
+  "opensky_movements": 1213,
+  "ratio_opensky_raw": 0.5384
+ },
+ {
+  "capture_ratio": 0.972,
+  "icao": "ZZAB",
+  "month": "2021-05",
+  "opensky_movements": 1698,
+  "ratio_opensky_raw": 0.6707
+ },
+ {
+  "capture_ratio": 0.981,
+  "icao": "ZZAB",
+  "month": "2021-06",
+  "opensky_movements": 1926,
+  "ratio_opensky_raw": 0.7105
+ },
+ {
+  "capture_ratio": 0.99,
+  "icao": "ZZAB",
+  "month": "2021-07",
+  "opensky_movements": 2202,
+  "ratio_opensky_raw": 0.773
+ },
+ {
+  "capture_ratio": 0.99,
+  "icao": "ZZAB",
+  "month": "2021-08",
+  "opensky_movements": 2270,
+  "ratio_opensky_raw": 0.8192
+ },
+ {
+  "capture_ratio": 0.99,
+  "icao": "ZZAB",
+  "month": "2021-09",
+  "opensky_movements": 2034,
+  "ratio_opensky_raw": 0.7693
+ },
+ {
+  "capture_ratio": 0.99,
+  "icao": "ZZAB",
+  "month": "2021-10",
+  "opensky_movements": 1743,
+  "ratio_opensky_raw": 0.7186
+ },
+ {
+  "capture_ratio": 0.99,
+  "icao": "ZZAB",
+  "month": "2021-11",
+  "opensky_movements": 1448,
+  "ratio_opensky_raw": 0.6437
+ },
+ {
+  "capture_ratio": 0.99,
+  "icao": "ZZAB",
+  "month": "2021-12",
+  "opensky_movements": 1277,
+  "ratio_opensky_raw": 0.621
+ },
+ {
+  "capture_ratio": 0.99,
+  "icao": "ZZAB",
+  "month": "2022-01",
+  "opensky_movements": 1607,
+  "ratio_opensky_raw": 0.9017
+ },
+ {
+  "capture_ratio": 0.99,
+  "icao": "ZZAB",
+  "month": "2022-02",
+  "opensky_movements": 1673,
+  "ratio_opensky_raw": 0.9032
+ },
+ {
+  "capture_ratio": 0.99,
+  "icao": "ZZAB",
+  "month": "2022-03",
+  "opensky_movements": 1963,
+  "ratio_opensky_raw": 0.9593
+ },
+ {
+  "capture_ratio": 0.99,
+  "icao": "ZZAB",
+  "month": "2022-04",
+  "opensky_movements": 2240,
+  "ratio_opensky_raw": 0.9941
+ },
+ {
+  "capture_ratio": 0.99,
+  "icao": "ZZAB",
+  "month": "2022-05",
+  "opensky_movements": 2515,
+  "ratio_opensky_raw": 0.9932
+ },
+ {
+  "capture_ratio": 0.99,
+  "icao": "ZZAB",
+  "month": "2022-06",
+  "opensky_movements": 2708,
+  "ratio_opensky_raw": 0.999
+ },
+ {
+  "capture_ratio": 0.99,
+  "icao": "ZZAB",
+  "month": "2022-07",
+  "opensky_movements": 2926,
+  "ratio_opensky_raw": 1.0274
+ },
+ {
+  "capture_ratio": 0.99,
+  "icao": "ZZAB",
+  "month": "2022-08",
+  "opensky_movements": 2964,
+  "ratio_opensky_raw": 1.0697
+ },
+ {
+  "capture_ratio": 0.99,
+  "icao": "ZZAB",
+  "month": "2022-09",
+  "opensky_movements": 2800,
+  "ratio_opensky_raw": 1.0587
+ },
+ {
+  "capture_ratio": 0.99,
+  "icao": "ZZAB",
+  "month": "2022-10",
+  "opensky_movements": 2658,
+  "ratio_opensky_raw": 1.0956
+ },
+ {
+  "capture_ratio": 0.99,
+  "icao": "ZZAB",
+  "month": "2022-11",
+  "opensky_movements": 2536,
+  "ratio_opensky_raw": 1.1272
+ },
+ {
+  "capture_ratio": 0.99,
+  "icao": "ZZAB",
+  "month": "2022-12",
+  "opensky_movements": 2307,
+  "ratio_opensky_raw": 1.1217
+ },
+ {
+  "capture_ratio": 0.7,
+  "icao": "ZZAD",
+  "month": "2019-01",
+  "opensky_movements": 1692,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7069,
+  "icao": "ZZAD",
+  "month": "2019-02",
+  "opensky_movements": 1793,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7139,
+  "icao": "ZZAD",
+  "month": "2019-03",
+  "opensky_movements": 1957,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7208,
+  "icao": "ZZAD",
+  "month": "2019-04",
+  "opensky_movements": 2223,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7277,
+  "icao": "ZZAD",
+  "month": "2019-05",
+  "opensky_movements": 2465,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7346,
+  "icao": "ZZAD",
+  "month": "2019-06",
+  "opensky_movements": 2634,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7416,
+  "icao": "ZZAD",
+  "month": "2019-07",
+  "opensky_movements": 2725,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7485,
+  "icao": "ZZAD",
+  "month": "2019-08",
+  "opensky_movements": 2647,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7554,
+  "icao": "ZZAD",
+  "month": "2019-09",
+  "opensky_movements": 2550,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7623,
+  "icao": "ZZAD",
+  "month": "2019-10",
+  "opensky_movements": 2290,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7693,
+  "icao": "ZZAD",
+  "month": "2019-11",
+  "opensky_movements": 2079,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7762,
+  "icao": "ZZAD",
+  "month": "2019-12",
+  "opensky_movements": 1972,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7831,
+  "icao": "ZZAD",
+  "month": "2020-01",
+  "opensky_movements": 1854,
+  "ratio_opensky_raw": 1.0956
+ },
+ {
+  "capture_ratio": 0.7901,
+  "icao": "ZZAD",
+  "month": "2020-02",
+  "opensky_movements": 2020,
+  "ratio_opensky_raw": 1.1264
+ },
+ {
+  "capture_ratio": 0.797,
+  "icao": "ZZAD",
+  "month": "2020-03",
+  "opensky_movements": 1202,
+  "ratio_opensky_raw": 0.614
+ },
+ {
+  "capture_ratio": 0.8039,
+  "icao": "ZZAD",
+  "month": "2020-04",
+  "opensky_movements": 248,
+  "ratio_opensky_raw": 0.1117
+ },
+ {
+  "capture_ratio": 0.8108,
+  "icao": "ZZAD",
+  "month": "2020-05",
+  "opensky_movements": 362,
+  "ratio_opensky_raw": 0.1467
+ },
+ {
+  "capture_ratio": 0.8178,
+  "icao": "ZZAD",
+  "month": "2020-06",
+  "opensky_movements": 721,
+  "ratio_opensky_raw": 0.2738
+ },
+ {
+  "capture_ratio": 0.8247,
+  "icao": "ZZAD",
+  "month": "2020-07",
+  "opensky_movements": 871,
+  "ratio_opensky_raw": 0.3196
+ },
+ {
+  "capture_ratio": 0.8316,
+  "icao": "ZZAD",
+  "month": "2020-08",
+  "opensky_movements": 812,
+  "ratio_opensky_raw": 0.3066
+ },
+ {
+  "capture_ratio": 0.8385,
+  "icao": "ZZAD",
+  "month": "2020-09",
+  "opensky_movements": 709,
+  "ratio_opensky_raw": 0.2782
+ },
+ {
+  "capture_ratio": 0.8455,
+  "icao": "ZZAD",
+  "month": "2020-10",
+  "opensky_movements": 541,
+  "ratio_opensky_raw": 0.2363
+ },
+ {
+  "capture_ratio": 0.8524,
+  "icao": "ZZAD",
+  "month": "2020-11",
+  "opensky_movements": 435,
+  "ratio_opensky_raw": 0.2091
+ },
+ {
+  "capture_ratio": 0.8593,
+  "icao": "ZZAD",
+  "month": "2020-12",
+  "opensky_movements": 335,
+  "ratio_opensky_raw": 0.17
+ },
+ {
+  "capture_ratio": 0.8662,
+  "icao": "ZZAD",
+  "month": "2021-01",
+  "opensky_movements": 368,
+  "ratio_opensky_raw": 0.2176
+ },
+ {
+  "capture_ratio": 0.8732,
+  "icao": "ZZAD",
+  "month": "2021-02",
+  "opensky_movements": 436,
+  "ratio_opensky_raw": 0.2429
+ },
+ {
+  "capture_ratio": 0.8801,
+  "icao": "ZZAD",
+  "month": "2021-03",
+  "opensky_movements": 628,
+  "ratio_opensky_raw": 0.321
+ },
+ {
+  "capture_ratio": 0.887,
+  "icao": "ZZAD",
+  "month": "2021-04",
+  "opensky_movements": 979,
+  "ratio_opensky_raw": 0.4405
+ },
+ {
+  "capture_ratio": 0.894,
+  "icao": "ZZAD",
+  "month": "2021-05",
+  "opensky_movements": 1271,
+  "ratio_opensky_raw": 0.5156
+ },
+ {
+  "capture_ratio": 0.9009,
+  "icao": "ZZAD",
+  "month": "2021-06",
+  "opensky_movements": 1560,
+  "ratio_opensky_raw": 0.5923
+ },
+ {
+  "capture_ratio": 0.9078,
+  "icao": "ZZAD",
+  "month": "2021-07",
+  "opensky_movements": 1778,
+  "ratio_opensky_raw": 0.6527
+ },
+ {
+  "capture_ratio": 0.9078,
+  "icao": "ZZAD",
+  "month": "2021-08",
+  "opensky_movements": 1724,
+  "ratio_opensky_raw": 0.6512
+ },
+ {
+  "capture_ratio": 0.9078,
+  "icao": "ZZAD",
+  "month": "2021-09",
+  "opensky_movements": 1461,
+  "ratio_opensky_raw": 0.5729
+ },
+ {
+  "capture_ratio": 0.9078,
+  "icao": "ZZAD",
+  "month": "2021-10",
+  "opensky_movements": 1223,
+  "ratio_opensky_raw": 0.534
+ },
+ {
+  "capture_ratio": 0.9078,
+  "icao": "ZZAD",
+  "month": "2021-11",
+  "opensky_movements": 1013,
+  "ratio_opensky_raw": 0.4874
+ },
+ {
+  "capture_ratio": 0.9078,
+  "icao": "ZZAD",
+  "month": "2021-12",
+  "opensky_movements": 888,
+  "ratio_opensky_raw": 0.4503
+ },
+ {
+  "capture_ratio": 0.9078,
+  "icao": "ZZAD",
+  "month": "2022-01",
+  "opensky_movements": 1063,
+  "ratio_opensky_raw": 0.6283
+ },
+ {
+  "capture_ratio": 0.9078,
+  "icao": "ZZAD",
+  "month": "2022-02",
+  "opensky_movements": 1168,
+  "ratio_opensky_raw": 0.6514
+ },
+ {
+  "capture_ratio": 0.9078,
+  "icao": "ZZAD",
+  "month": "2022-03",
+  "opensky_movements": 1375,
+  "ratio_opensky_raw": 0.7026
+ },
+ {
+  "capture_ratio": 0.9078,
+  "icao": "ZZAD",
+  "month": "2022-04",
+  "opensky_movements": 1576,
+  "ratio_opensky_raw": 0.709
+ },
+ {
+  "capture_ratio": 0.9078,
+  "icao": "ZZAD",
+  "month": "2022-05",
+  "opensky_movements": 1700,
+  "ratio_opensky_raw": 0.6897
+ },
+ {
+  "capture_ratio": 0.9078,
+  "icao": "ZZAD",
+  "month": "2022-06",
+  "opensky_movements": 1899,
+  "ratio_opensky_raw": 0.7209
+ },
+ {
+  "capture_ratio": 0.9078,
+  "icao": "ZZAD",
+  "month": "2022-07",
+  "opensky_movements": 1981,
+  "ratio_opensky_raw": 0.727
+ },
+ {
+  "capture_ratio": 0.9078,
+  "icao": "ZZAD",
+  "month": "2022-08",
+  "opensky_movements": 1935,
+  "ratio_opensky_raw": 0.7307
+ },
+ {
+  "capture_ratio": 0.9078,
+  "icao": "ZZAD",
+  "month": "2022-09",
+  "opensky_movements": 1926,
+  "ratio_opensky_raw": 0.7556
+ },
+ {
+  "capture_ratio": 0.9078,
+  "icao": "ZZAD",
+  "month": "2022-10",
+  "opensky_movements": 1787,
+  "ratio_opensky_raw": 0.7805
+ },
+ {
+  "capture_ratio": 0.9078,
+  "icao": "ZZAD",
+  "month": "2022-11",
+  "opensky_movements": 1692,
+  "ratio_opensky_raw": 0.8141
+ },
+ {
+  "capture_ratio": 0.9078,
+  "icao": "ZZAD",
+  "month": "2022-12",
+  "opensky_movements": 1548,
+  "ratio_opensky_raw": 0.7851
+ },
+ {
+  "capture_ratio": 0.68,
+  "icao": "ZZAE",
+  "month": "2019-01",
+  "opensky_movements": 1682,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6861,
+  "icao": "ZZAE",
+  "month": "2019-02",
+  "opensky_movements": 1741,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6922,
+  "icao": "ZZAE",
+  "month": "2019-03",
+  "opensky_movements": 1908,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6983,
+  "icao": "ZZAE",
+  "month": "2019-04",
+  "opensky_movements": 2136,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7044,
+  "icao": "ZZAE",
+  "month": "2019-05",
+  "opensky_movements": 2373,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7105,
+  "icao": "ZZAE",
+  "month": "2019-06",
+  "opensky_movements": 2508,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7166,
+  "icao": "ZZAE",
+  "month": "2019-07",
+  "opensky_movements": 2627,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7227,
+  "icao": "ZZAE",
+  "month": "2019-08",
+  "opensky_movements": 2591,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7287,
+  "icao": "ZZAE",
+  "month": "2019-09",
+  "opensky_movements": 2407,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7348,
+  "icao": "ZZAE",
+  "month": "2019-10",
+  "opensky_movements": 2233,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7409,
+  "icao": "ZZAE",
+  "month": "2019-11",
+  "opensky_movements": 2057,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.747,
+  "icao": "ZZAE",
+  "month": "2019-12",
+  "opensky_movements": 1861,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7531,
+  "icao": "ZZAE",
+  "month": "2020-01",
+  "opensky_movements": 1886,
+  "ratio_opensky_raw": 1.121
+ },
+ {
+  "capture_ratio": 0.7592,
+  "icao": "ZZAE",
+  "month": "2020-02",
+  "opensky_movements": 1980,
+  "ratio_opensky_raw": 1.1371
+ },
+ {
+  "capture_ratio": 0.7653,
+  "icao": "ZZAE",
+  "month": "2020-03",
+  "opensky_movements": 1160,
+  "ratio_opensky_raw": 0.6082
+ },
+ {
+  "capture_ratio": 0.7714,
+  "icao": "ZZAE",
+  "month": "2020-04",
+  "opensky_movements": 266,
+  "ratio_opensky_raw": 0.1246
+ },
+ {
+  "capture_ratio": 0.7775,
+  "icao": "ZZAE",
+  "month": "2020-05",
+  "opensky_movements": 412,
+  "ratio_opensky_raw": 0.1736
+ },
+ {
+  "capture_ratio": 0.7836,
+  "icao": "ZZAE",
+  "month": "2020-06",
+  "opensky_movements": 799,
+  "ratio_opensky_raw": 0.3187
+ },
+ {
+  "capture_ratio": 0.7897,
+  "icao": "ZZAE",
+  "month": "2020-07",
+  "opensky_movements": 1005,
+  "ratio_opensky_raw": 0.3827
+ },
+ {
+  "capture_ratio": 0.7958,
+  "icao": "ZZAE",
+  "month": "2020-08",
+  "opensky_movements": 986,
+  "ratio_opensky_raw": 0.3806
+ },
+ {
+  "capture_ratio": 0.8019,
+  "icao": "ZZAE",
+  "month": "2020-09",
+  "opensky_movements": 952,
+  "ratio_opensky_raw": 0.3954
+ },
+ {
+  "capture_ratio": 0.808,
+  "icao": "ZZAE",
+  "month": "2020-10",
+  "opensky_movements": 717,
+  "ratio_opensky_raw": 0.3213
+ },
+ {
+  "capture_ratio": 0.8141,
+  "icao": "ZZAE",
+  "month": "2020-11",
+  "opensky_movements": 633,
+  "ratio_opensky_raw": 0.3079
+ },
+ {
+  "capture_ratio": 0.8201,
+  "icao": "ZZAE",
+  "month": "2020-12",
+  "opensky_movements": 557,
+  "ratio_opensky_raw": 0.2993
+ },
+ {
+  "capture_ratio": 0.8262,
+  "icao": "ZZAE",
+  "month": "2021-01",
+  "opensky_movements": 596,
+  "ratio_opensky_raw": 0.3541
+ },
+ {
+  "capture_ratio": 0.8323,
+  "icao": "ZZAE",
+  "month": "2021-02",
+  "opensky_movements": 695,
+  "ratio_opensky_raw": 0.3991
+ },
+ {
+  "capture_ratio": 0.8384,
+  "icao": "ZZAE",
+  "month": "2021-03",
+  "opensky_movements": 923,
+  "ratio_opensky_raw": 0.4839
+ },
+ {
+  "capture_ratio": 0.8445,
+  "icao": "ZZAE",
+  "month": "2021-04",
+  "opensky_movements": 1268,
+  "ratio_opensky_raw": 0.5934
+ },
+ {
+  "capture_ratio": 0.8506,
+  "icao": "ZZAE",
+  "month": "2021-05",
+  "opensky_movements": 1671,
+  "ratio_opensky_raw": 0.704
+ },
+ {
+  "capture_ratio": 0.8567,
+  "icao": "ZZAE",
+  "month": "2021-06",
+  "opensky_movements": 1910,
+  "ratio_opensky_raw": 0.7614
+ },
+ {
+  "capture_ratio": 0.8628,
+  "icao": "ZZAE",
+  "month": "2021-07",
+  "opensky_movements": 2176,
+  "ratio_opensky_raw": 0.8283
+ },
+ {
+  "capture_ratio": 0.8628,
+  "icao": "ZZAE",
+  "month": "2021-08",
+  "opensky_movements": 2187,
+  "ratio_opensky_raw": 0.8442
+ },
+ {
+  "capture_ratio": 0.8628,
+  "icao": "ZZAE",
+  "month": "2021-09",
+  "opensky_movements": 1963,
+  "ratio_opensky_raw": 0.8155
+ },
+ {
+  "capture_ratio": 0.8628,
+  "icao": "ZZAE",
+  "month": "2021-10",
+  "opensky_movements": 1670,
+  "ratio_opensky_raw": 0.748
+ },
+ {
+  "capture_ratio": 0.8628,
+  "icao": "ZZAE",
+  "month": "2021-11",
+  "opensky_movements": 1481,
+  "ratio_opensky_raw": 0.7198
+ },
+ {
+  "capture_ratio": 0.8628,
+  "icao": "ZZAE",
+  "month": "2021-12",
+  "opensky_movements": 1297,
+  "ratio_opensky_raw": 0.6969
+ },
+ {
+  "capture_ratio": 0.8628,
+  "icao": "ZZAE",
+  "month": "2022-01",
+  "opensky_movements": 1541,
+  "ratio_opensky_raw": 0.916
+ },
+ {
+  "capture_ratio": 0.8628,
+  "icao": "ZZAE",
+  "month": "2022-02",
+  "opensky_movements": 1642,
+  "ratio_opensky_raw": 0.9429
+ },
+ {
+  "capture_ratio": 0.8628,
+  "icao": "ZZAE",
+  "month": "2022-03",
+  "opensky_movements": 1821,
+  "ratio_opensky_raw": 0.9548
+ },
+ {
+  "capture_ratio": 0.8628,
+  "icao": "ZZAE",
+  "month": "2022-04",
+  "opensky_movements": 2110,
+  "ratio_opensky_raw": 0.988
+ },
+ {
+  "capture_ratio": 0.8628,
+  "icao": "ZZAE",
+  "month": "2022-05",
+  "opensky_movements": 2401,
+  "ratio_opensky_raw": 1.0119
+ },
+ {
+  "capture_ratio": 0.8628,
+  "icao": "ZZAE",
+  "month": "2022-06",
+  "opensky_movements": 2529,
+  "ratio_opensky_raw": 1.0083
+ },
+ {
+  "capture_ratio": 0.8628,
+  "icao": "ZZAE",
+  "month": "2022-07",
+  "opensky_movements": 2777,
+  "ratio_opensky_raw": 1.0573
+ },
+ {
+  "capture_ratio": 0.8628,
+  "icao": "ZZAE",
+  "month": "2022-08",
+  "opensky_movements": 2839,
+  "ratio_opensky_raw": 1.0957
+ },
+ {
+  "capture_ratio": 0.8628,
+  "icao": "ZZAE",
+  "month": "2022-09",
+  "opensky_movements": 2674,
+  "ratio_opensky_raw": 1.1108
+ },
+ {
+  "capture_ratio": 0.8628,
+  "icao": "ZZAE",
+  "month": "2022-10",
+  "opensky_movements": 2510,
+  "ratio_opensky_raw": 1.1239
+ },
+ {
+  "capture_ratio": 0.8628,
+  "icao": "ZZAE",
+  "month": "2022-11",
+  "opensky_movements": 2320,
+  "ratio_opensky_raw": 1.128
+ },
+ {
+  "capture_ratio": 0.8628,
+  "icao": "ZZAE",
+  "month": "2022-12",
+  "opensky_movements": 2166,
+  "ratio_opensky_raw": 1.1638
+ },
+ {
+  "capture_ratio": 0.66,
+  "icao": "ZZAF",
+  "month": "2019-01",
+  "opensky_movements": 1602,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.667,
+  "icao": "ZZAF",
+  "month": "2019-02",
+  "opensky_movements": 1689,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6739,
+  "icao": "ZZAF",
+  "month": "2019-03",
+  "opensky_movements": 1852,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6809,
+  "icao": "ZZAF",
+  "month": "2019-04",
+  "opensky_movements": 2097,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6878,
+  "icao": "ZZAF",
+  "month": "2019-05",
+  "opensky_movements": 2315,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6948,
+  "icao": "ZZAF",
+  "month": "2019-06",
+  "opensky_movements": 2490,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7018,
+  "icao": "ZZAF",
+  "month": "2019-07",
+  "opensky_movements": 2587,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7087,
+  "icao": "ZZAF",
+  "month": "2019-08",
+  "opensky_movements": 2523,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7157,
+  "icao": "ZZAF",
+  "month": "2019-09",
+  "opensky_movements": 2418,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7227,
+  "icao": "ZZAF",
+  "month": "2019-10",
+  "opensky_movements": 2209,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7296,
+  "icao": "ZZAF",
+  "month": "2019-11",
+  "opensky_movements": 2000,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7366,
+  "icao": "ZZAF",
+  "month": "2019-12",
+  "opensky_movements": 1833,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7435,
+  "icao": "ZZAF",
+  "month": "2020-01",
+  "opensky_movements": 1776,
+  "ratio_opensky_raw": 1.1085
+ },
+ {
+  "capture_ratio": 0.7505,
+  "icao": "ZZAF",
+  "month": "2020-02",
+  "opensky_movements": 1923,
+  "ratio_opensky_raw": 1.1386
+ },
+ {
+  "capture_ratio": 0.7575,
+  "icao": "ZZAF",
+  "month": "2020-03",
+  "opensky_movements": 1145,
+  "ratio_opensky_raw": 0.618
+ },
+ {
+  "capture_ratio": 0.7644,
+  "icao": "ZZAF",
+  "month": "2020-04",
+  "opensky_movements": 185,
+  "ratio_opensky_raw": 0.0882
+ },
+ {
+  "capture_ratio": 0.7714,
+  "icao": "ZZAF",
+  "month": "2020-05",
+  "opensky_movements": 304,
+  "ratio_opensky_raw": 0.1313
+ },
+ {
+  "capture_ratio": 0.7784,
+  "icao": "ZZAF",
+  "month": "2020-06",
+  "opensky_movements": 732,
+  "ratio_opensky_raw": 0.2942
+ },
+ {
+  "capture_ratio": 0.7853,
+  "icao": "ZZAF",
+  "month": "2020-07",
+  "opensky_movements": 810,
+  "ratio_opensky_raw": 0.3133
+ },
+ {
+  "capture_ratio": 0.7923,
+  "icao": "ZZAF",
+  "month": "2020-08",
+  "opensky_movements": 793,
+  "ratio_opensky_raw": 0.3143
+ },
+ {
+  "capture_ratio": 0.7992,
+  "icao": "ZZAF",
+  "month": "2020-09",
+  "opensky_movements": 743,
+  "ratio_opensky_raw": 0.3074
+ },
+ {
+  "capture_ratio": 0.8062,
+  "icao": "ZZAF",
+  "month": "2020-10",
+  "opensky_movements": 631,
+  "ratio_opensky_raw": 0.2857
+ },
+ {
+  "capture_ratio": 0.8132,
+  "icao": "ZZAF",
+  "month": "2020-11",
+  "opensky_movements": 451,
+  "ratio_opensky_raw": 0.2257
+ },
+ {
+  "capture_ratio": 0.8201,
+  "icao": "ZZAF",
+  "month": "2020-12",
+  "opensky_movements": 372,
+  "ratio_opensky_raw": 0.2026
+ },
+ {
+  "capture_ratio": 0.8271,
+  "icao": "ZZAF",
+  "month": "2021-01",
+  "opensky_movements": 442,
+  "ratio_opensky_raw": 0.2757
+ },
+ {
+  "capture_ratio": 0.8341,
+  "icao": "ZZAF",
+  "month": "2021-02",
+  "opensky_movements": 530,
+  "ratio_opensky_raw": 0.3136
+ },
+ {
+  "capture_ratio": 0.841,
+  "icao": "ZZAF",
+  "month": "2021-03",
+  "opensky_movements": 717,
+  "ratio_opensky_raw": 0.3874
+ },
+ {
+  "capture_ratio": 0.848,
+  "icao": "ZZAF",
+  "month": "2021-04",
+  "opensky_movements": 1077,
+  "ratio_opensky_raw": 0.5135
+ },
+ {
+  "capture_ratio": 0.8549,
+  "icao": "ZZAF",
+  "month": "2021-05",
+  "opensky_movements": 1362,
+  "ratio_opensky_raw": 0.5882
+ },
+ {
+  "capture_ratio": 0.8619,
+  "icao": "ZZAF",
+  "month": "2021-06",
+  "opensky_movements": 1713,
+  "ratio_opensky_raw": 0.6879
+ },
+ {
+  "capture_ratio": 0.8689,
+  "icao": "ZZAF",
+  "month": "2021-07",
+  "opensky_movements": 1842,
+  "ratio_opensky_raw": 0.7121
+ },
+ {
+  "capture_ratio": 0.8689,
+  "icao": "ZZAF",
+  "month": "2021-08",
+  "opensky_movements": 1830,
+  "ratio_opensky_raw": 0.7252
+ },
+ {
+  "capture_ratio": 0.8689,
+  "icao": "ZZAF",
+  "month": "2021-09",
+  "opensky_movements": 1720,
+  "ratio_opensky_raw": 0.7114
+ },
+ {
+  "capture_ratio": 0.8689,
+  "icao": "ZZAF",
+  "month": "2021-10",
+  "opensky_movements": 1469,
+  "ratio_opensky_raw": 0.6651
+ },
+ {
+  "capture_ratio": 0.8689,
+  "icao": "ZZAF",
+  "month": "2021-11",
+  "opensky_movements": 1226,
+  "ratio_opensky_raw": 0.613
+ },
+ {
+  "capture_ratio": 0.8689,
+  "icao": "ZZAF",
+  "month": "2021-12",
+  "opensky_movements": 1024,
+  "ratio_opensky_raw": 0.5588
+ },
+ {
+  "capture_ratio": 0.8689,
+  "icao": "ZZAF",
+  "month": "2022-01",
+  "opensky_movements": 1282,
+  "ratio_opensky_raw": 0.8006
+ },
+ {
+  "capture_ratio": 0.8689,
+  "icao": "ZZAF",
+  "month": "2022-02",
+  "opensky_movements": 1364,
+  "ratio_opensky_raw": 0.8078
+ },
+ {
+  "capture_ratio": 0.8689,
+  "icao": "ZZAF",
+  "month": "2022-03",
+  "opensky_movements": 1516,
+  "ratio_opensky_raw": 0.8187
+ },
+ {
+  "capture_ratio": 0.8689,
+  "icao": "ZZAF",
+  "month": "2022-04",
+  "opensky_movements": 1798,
+  "ratio_opensky_raw": 0.8572
+ },
+ {
+  "capture_ratio": 0.8689,
+  "icao": "ZZAF",
+  "month": "2022-05",
+  "opensky_movements": 2070,
+  "ratio_opensky_raw": 0.8939
+ },
+ {
+  "capture_ratio": 0.8689,
+  "icao": "ZZAF",
+  "month": "2022-06",
+  "opensky_movements": 2274,
+  "ratio_opensky_raw": 0.9134
+ },
+ {
+  "capture_ratio": 0.8689,
+  "icao": "ZZAF",
+  "month": "2022-07",
+  "opensky_movements": 2392,
+  "ratio_opensky_raw": 0.9247
+ },
+ {
+  "capture_ratio": 0.8689,
+  "icao": "ZZAF",
+  "month": "2022-08",
+  "opensky_movements": 2408,
+  "ratio_opensky_raw": 0.9542
+ },
+ {
+  "capture_ratio": 0.8689,
+  "icao": "ZZAF",
+  "month": "2022-09",
+  "opensky_movements": 2270,
+  "ratio_opensky_raw": 0.9388
+ },
+ {
+  "capture_ratio": 0.8689,
+  "icao": "ZZAF",
+  "month": "2022-10",
+  "opensky_movements": 2100,
+  "ratio_opensky_raw": 0.9506
+ },
+ {
+  "capture_ratio": 0.8689,
+  "icao": "ZZAF",
+  "month": "2022-11",
+  "opensky_movements": 1962,
+  "ratio_opensky_raw": 0.981
+ },
+ {
+  "capture_ratio": 0.8689,
+  "icao": "ZZAF",
+  "month": "2022-12",
+  "opensky_movements": 1813,
+  "ratio_opensky_raw": 0.9891
+ },
+ {
+  "capture_ratio": 0.64,
+  "icao": "ZZAG",
+  "month": "2019-01",
+  "opensky_movements": 1593,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6468,
+  "icao": "ZZAG",
+  "month": "2019-02",
+  "opensky_movements": 1622,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6536,
+  "icao": "ZZAG",
+  "month": "2019-03",
+  "opensky_movements": 1772,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6603,
+  "icao": "ZZAG",
+  "month": "2019-04",
+  "opensky_movements": 2015,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6671,
+  "icao": "ZZAG",
+  "month": "2019-05",
+  "opensky_movements": 2234,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6739,
+  "icao": "ZZAG",
+  "month": "2019-06",
+  "opensky_movements": 2383,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6807,
+  "icao": "ZZAG",
+  "month": "2019-07",
+  "opensky_movements": 2489,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6874,
+  "icao": "ZZAG",
+  "month": "2019-08",
+  "opensky_movements": 2460,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6942,
+  "icao": "ZZAG",
+  "month": "2019-09",
+  "opensky_movements": 2308,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.701,
+  "icao": "ZZAG",
+  "month": "2019-10",
+  "opensky_movements": 2159,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7078,
+  "icao": "ZZAG",
+  "month": "2019-11",
+  "opensky_movements": 1911,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7145,
+  "icao": "ZZAG",
+  "month": "2019-12",
+  "opensky_movements": 1806,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.7213,
+  "icao": "ZZAG",
+  "month": "2020-01",
+  "opensky_movements": 1772,
+  "ratio_opensky_raw": 1.1121
+ },
+ {
+  "capture_ratio": 0.7281,
+  "icao": "ZZAG",
+  "month": "2020-02",
+  "opensky_movements": 1838,
+  "ratio_opensky_raw": 1.1329
+ },
+ {
+  "capture_ratio": 0.7349,
+  "icao": "ZZAG",
+  "month": "2020-03",
+  "opensky_movements": 1096,
+  "ratio_opensky_raw": 0.6184
+ },
+ {
+  "capture_ratio": 0.7416,
+  "icao": "ZZAG",
+  "month": "2020-04",
+  "opensky_movements": 257,
+  "ratio_opensky_raw": 0.1273
+ },
+ {
+  "capture_ratio": 0.7484,
+  "icao": "ZZAG",
+  "month": "2020-05",
+  "opensky_movements": 334,
+  "ratio_opensky_raw": 0.1494
+ },
+ {
+  "capture_ratio": 0.7552,
+  "icao": "ZZAG",
+  "month": "2020-06",
+  "opensky_movements": 723,
+  "ratio_opensky_raw": 0.3036
+ },
+ {
+  "capture_ratio": 0.762,
+  "icao": "ZZAG",
+  "month": "2020-07",
+  "opensky_movements": 914,
+  "ratio_opensky_raw": 0.3673
+ },
+ {
+  "capture_ratio": 0.7688,
+  "icao": "ZZAG",
+  "month": "2020-08",
+  "opensky_movements": 926,
+  "ratio_opensky_raw": 0.3766
+ },
+ {
+  "capture_ratio": 0.7755,
+  "icao": "ZZAG",
+  "month": "2020-09",
+  "opensky_movements": 834,
+  "ratio_opensky_raw": 0.3615
+ },
+ {
+  "capture_ratio": 0.7823,
+  "icao": "ZZAG",
+  "month": "2020-10",
+  "opensky_movements": 677,
+  "ratio_opensky_raw": 0.3138
+ },
+ {
+  "capture_ratio": 0.7891,
+  "icao": "ZZAG",
+  "month": "2020-11",
+  "opensky_movements": 510,
+  "ratio_opensky_raw": 0.2667
+ },
+ {
+  "capture_ratio": 0.7959,
+  "icao": "ZZAG",
+  "month": "2020-12",
+  "opensky_movements": 492,
+  "ratio_opensky_raw": 0.2723
+ },
+ {
+  "capture_ratio": 0.8026,
+  "icao": "ZZAG",
+  "month": "2021-01",
+  "opensky_movements": 468,
+  "ratio_opensky_raw": 0.2938
+ },
+ {
+  "capture_ratio": 0.8094,
+  "icao": "ZZAG",
+  "month": "2021-02",
+  "opensky_movements": 602,
+  "ratio_opensky_raw": 0.3712
+ },
+ {
+  "capture_ratio": 0.8162,
+  "icao": "ZZAG",
+  "month": "2021-03",
+  "opensky_movements": 811,
+  "ratio_opensky_raw": 0.4579
+ },
+ {
+  "capture_ratio": 0.823,
+  "icao": "ZZAG",
+  "month": "2021-04",
+  "opensky_movements": 1153,
+  "ratio_opensky_raw": 0.5721
+ },
+ {
+  "capture_ratio": 0.8297,
+  "icao": "ZZAG",
+  "month": "2021-05",
+  "opensky_movements": 1415,
+  "ratio_opensky_raw": 0.6332
+ },
+ {
+  "capture_ratio": 0.8365,
+  "icao": "ZZAG",
+  "month": "2021-06",
+  "opensky_movements": 1708,
+  "ratio_opensky_raw": 0.7169
+ },
+ {
+  "capture_ratio": 0.8433,
+  "icao": "ZZAG",
+  "month": "2021-07",
+  "opensky_movements": 1959,
+  "ratio_opensky_raw": 0.787
+ },
+ {
+  "capture_ratio": 0.8433,
+  "icao": "ZZAG",
+  "month": "2021-08",
+  "opensky_movements": 1955,
+  "ratio_opensky_raw": 0.7947
+ },
+ {
+  "capture_ratio": 0.8433,
+  "icao": "ZZAG",
+  "month": "2021-09",
+  "opensky_movements": 1730,
+  "ratio_opensky_raw": 0.7497
+ },
+ {
+  "capture_ratio": 0.8433,
+  "icao": "ZZAG",
+  "month": "2021-10",
+  "opensky_movements": 1480,
+  "ratio_opensky_raw": 0.6855
+ },
+ {
+  "capture_ratio": 0.8433,
+  "icao": "ZZAG",
+  "month": "2021-11",
+  "opensky_movements": 1226,
+  "ratio_opensky_raw": 0.6416
+ },
+ {
+  "capture_ratio": 0.8433,
+  "icao": "ZZAG",
+  "month": "2021-12",
+  "opensky_movements": 1159,
+  "ratio_opensky_raw": 0.6414
+ },
+ {
+  "capture_ratio": 0.8433,
+  "icao": "ZZAG",
+  "month": "2022-01",
+  "opensky_movements": 1361,
+  "ratio_opensky_raw": 0.8544
+ },
+ {
+  "capture_ratio": 0.8433,
+  "icao": "ZZAG",
+  "month": "2022-02",
+  "opensky_movements": 1460,
+  "ratio_opensky_raw": 0.8999
+ },
+ {
+  "capture_ratio": 0.8433,
+  "icao": "ZZAG",
+  "month": "2022-03",
+  "opensky_movements": 1635,
+  "ratio_opensky_raw": 0.9229
+ },
+ {
+  "capture_ratio": 0.8433,
+  "icao": "ZZAG",
+  "month": "2022-04",
+  "opensky_movements": 1879,
+  "ratio_opensky_raw": 0.9323
+ },
+ {
+  "capture_ratio": 0.8433,
+  "icao": "ZZAG",
+  "month": "2022-05",
+  "opensky_movements": 2071,
+  "ratio_opensky_raw": 0.927
+ },
+ {
+  "capture_ratio": 0.8433,
+  "icao": "ZZAG",
+  "month": "2022-06",
+  "opensky_movements": 2279,
+  "ratio_opensky_raw": 0.9562
+ },
+ {
+  "capture_ratio": 0.8433,
+  "icao": "ZZAG",
+  "month": "2022-07",
+  "opensky_movements": 2495,
+  "ratio_opensky_raw": 1.0025
+ },
+ {
+  "capture_ratio": 0.8433,
+  "icao": "ZZAG",
+  "month": "2022-08",
+  "opensky_movements": 2483,
+  "ratio_opensky_raw": 1.0094
+ },
+ {
+  "capture_ratio": 0.8433,
+  "icao": "ZZAG",
+  "month": "2022-09",
+  "opensky_movements": 2417,
+  "ratio_opensky_raw": 1.0471
+ },
+ {
+  "capture_ratio": 0.8433,
+  "icao": "ZZAG",
+  "month": "2022-10",
+  "opensky_movements": 2252,
+  "ratio_opensky_raw": 1.0429
+ },
+ {
+  "capture_ratio": 0.8433,
+  "icao": "ZZAG",
+  "month": "2022-11",
+  "opensky_movements": 2071,
+  "ratio_opensky_raw": 1.0838
+ },
+ {
+  "capture_ratio": 0.8433,
+  "icao": "ZZAG",
+  "month": "2022-12",
+  "opensky_movements": 1916,
+  "ratio_opensky_raw": 1.0607
+ },
+ {
+  "capture_ratio": 0.62,
+  "icao": "ZZAC",
+  "month": "2019-01",
+  "opensky_movements": 1529,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6263,
+  "icao": "ZZAC",
+  "month": "2019-02",
+  "opensky_movements": 1607,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6325,
+  "icao": "ZZAC",
+  "month": "2019-03",
+  "opensky_movements": 1763,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6388,
+  "icao": "ZZAC",
+  "month": "2019-04",
+  "opensky_movements": 1952,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.645,
+  "icao": "ZZAC",
+  "month": "2019-05",
+  "opensky_movements": 2169,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6513,
+  "icao": "ZZAC",
+  "month": "2019-06",
+  "opensky_movements": 2341,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6575,
+  "icao": "ZZAC",
+  "month": "2019-07",
+  "opensky_movements": 2425,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6638,
+  "icao": "ZZAC",
+  "month": "2019-08",
+  "opensky_movements": 2344,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.67,
+  "icao": "ZZAC",
+  "month": "2019-09",
+  "opensky_movements": 2230,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6763,
+  "icao": "ZZAC",
+  "month": "2019-10",
+  "opensky_movements": 2067,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6825,
+  "icao": "ZZAC",
+  "month": "2019-11",
+  "opensky_movements": 1889,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6888,
+  "icao": "ZZAC",
+  "month": "2019-12",
+  "opensky_movements": 1757,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6951,
+  "icao": "ZZAC",
+  "month": "2020-01",
+  "opensky_movements": 1730,
+  "ratio_opensky_raw": 1.1315
+ },
+ {
+  "capture_ratio": 0.7013,
+  "icao": "ZZAC",
+  "month": "2020-02",
+  "opensky_movements": 1800,
+  "ratio_opensky_raw": 1.1198
+ },
+ {
+  "capture_ratio": 0.7076,
+  "icao": "ZZAC",
+  "month": "2020-03",
+  "opensky_movements": 1085,
+  "ratio_opensky_raw": 0.6151
+ },
+ {
+  "capture_ratio": 0.7138,
+  "icao": "ZZAC",
+  "month": "2020-04",
+  "opensky_movements": 211,
+  "ratio_opensky_raw": 0.1082
+ },
+ {
+  "capture_ratio": 0.7201,
+  "icao": "ZZAC",
+  "month": "2020-05",
+  "opensky_movements": 266,
+  "ratio_opensky_raw": 0.1228
+ },
+ {
+  "capture_ratio": 0.7263,
+  "icao": "ZZAC",
+  "month": "2020-06",
+  "opensky_movements": 630,
+  "ratio_opensky_raw": 0.269
+ },
+ {
+  "capture_ratio": 0.7326,
+  "icao": "ZZAC",
+  "month": "2020-07",
+  "opensky_movements": 838,
+  "ratio_opensky_raw": 0.3456
+ },
+ {
+  "capture_ratio": 0.7388,
+  "icao": "ZZAC",
+  "month": "2020-08",
+  "opensky_movements": 742,
+  "ratio_opensky_raw": 0.3165
+ },
+ {
+  "capture_ratio": 0.7451,
+  "icao": "ZZAC",
+  "month": "2020-09",
+  "opensky_movements": 735,
+  "ratio_opensky_raw": 0.3295
+ },
+ {
+  "capture_ratio": 0.7513,
+  "icao": "ZZAC",
+  "month": "2020-10",
+  "opensky_movements": 593,
+  "ratio_opensky_raw": 0.2868
+ },
+ {
+  "capture_ratio": 0.7576,
+  "icao": "ZZAC",
+  "month": "2020-11",
+  "opensky_movements": 477,
+  "ratio_opensky_raw": 0.2523
+ },
+ {
+  "capture_ratio": 0.7639,
+  "icao": "ZZAC",
+  "month": "2020-12",
+  "opensky_movements": 341,
+  "ratio_opensky_raw": 0.1943
+ },
+ {
+  "capture_ratio": 0.7701,
+  "icao": "ZZAC",
+  "month": "2021-01",
+  "opensky_movements": 356,
+  "ratio_opensky_raw": 0.2327
+ },
+ {
+  "capture_ratio": 0.7764,
+  "icao": "ZZAC",
+  "month": "2021-02",
+  "opensky_movements": 463,
+  "ratio_opensky_raw": 0.2884
+ },
+ {
+  "capture_ratio": 0.7826,
+  "icao": "ZZAC",
+  "month": "2021-03",
+  "opensky_movements": 627,
+  "ratio_opensky_raw": 0.3555
+ },
+ {
+  "capture_ratio": 0.7889,
+  "icao": "ZZAC",
+  "month": "2021-04",
+  "opensky_movements": 914,
+  "ratio_opensky_raw": 0.468
+ },
+ {
+  "capture_ratio": 0.7951,
+  "icao": "ZZAC",
+  "month": "2021-05",
+  "opensky_movements": 1306,
+  "ratio_opensky_raw": 0.6019
+ },
+ {
+  "capture_ratio": 0.8014,
+  "icao": "ZZAC",
+  "month": "2021-06",
+  "opensky_movements": 1592,
+  "ratio_opensky_raw": 0.6803
+ },
+ {
+  "capture_ratio": 0.8076,
+  "icao": "ZZAC",
+  "month": "2021-07",
+  "opensky_movements": 1681,
+  "ratio_opensky_raw": 0.6931
+ },
+ {
+  "capture_ratio": 0.8076,
+  "icao": "ZZAC",
+  "month": "2021-08",
+  "opensky_movements": 1678,
+  "ratio_opensky_raw": 0.716
+ },
+ {
+  "capture_ratio": 0.8076,
+  "icao": "ZZAC",
+  "month": "2021-09",
+  "opensky_movements": 1447,
+  "ratio_opensky_raw": 0.649
+ },
+ {
+  "capture_ratio": 0.8076,
+  "icao": "ZZAC",
+  "month": "2021-10",
+  "opensky_movements": 1283,
+  "ratio_opensky_raw": 0.6209
+ },
+ {
+  "capture_ratio": 0.8076,
+  "icao": "ZZAC",
+  "month": "2021-11",
+  "opensky_movements": 1035,
+  "ratio_opensky_raw": 0.5478
+ },
+ {
+  "capture_ratio": 0.8076,
+  "icao": "ZZAC",
+  "month": "2021-12",
+  "opensky_movements": 933,
+  "ratio_opensky_raw": 0.5309
+ },
+ {
+  "capture_ratio": 0.8076,
+  "icao": "ZZAC",
+  "month": "2022-01",
+  "opensky_movements": 1158,
+  "ratio_opensky_raw": 0.7575
+ },
+ {
+  "capture_ratio": 0.8076,
+  "icao": "ZZAC",
+  "month": "2022-02",
+  "opensky_movements": 1237,
+  "ratio_opensky_raw": 0.77
+ },
+ {
+  "capture_ratio": 0.8076,
+  "icao": "ZZAC",
+  "month": "2022-03",
+  "opensky_movements": 1451,
+  "ratio_opensky_raw": 0.8225
+ },
+ {
+  "capture_ratio": 0.8076,
+  "icao": "ZZAC",
+  "month": "2022-04",
+  "opensky_movements": 1573,
+  "ratio_opensky_raw": 0.806
+ },
+ {
+  "capture_ratio": 0.8076,
+  "icao": "ZZAC",
+  "month": "2022-05",
+  "opensky_movements": 1859,
+  "ratio_opensky_raw": 0.8571
+ },
+ {
+  "capture_ratio": 0.8076,
+  "icao": "ZZAC",
+  "month": "2022-06",
+  "opensky_movements": 1996,
+  "ratio_opensky_raw": 0.8529
+ },
+ {
+  "capture_ratio": 0.8076,
+  "icao": "ZZAC",
+  "month": "2022-07",
+  "opensky_movements": 2064,
+  "ratio_opensky_raw": 0.8513
+ },
+ {
+  "capture_ratio": 0.8076,
+  "icao": "ZZAC",
+  "month": "2022-08",
+  "opensky_movements": 2093,
+  "ratio_opensky_raw": 0.8932
+ },
+ {
+  "capture_ratio": 0.8076,
+  "icao": "ZZAC",
+  "month": "2022-09",
+  "opensky_movements": 2045,
+  "ratio_opensky_raw": 0.9171
+ },
+ {
+  "capture_ratio": 0.8076,
+  "icao": "ZZAC",
+  "month": "2022-10",
+  "opensky_movements": 1952,
+  "ratio_opensky_raw": 0.9445
+ },
+ {
+  "capture_ratio": 0.8076,
+  "icao": "ZZAC",
+  "month": "2022-11",
+  "opensky_movements": 1774,
+  "ratio_opensky_raw": 0.9391
+ },
+ {
+  "capture_ratio": 0.8076,
+  "icao": "ZZAC",
+  "month": "2022-12",
+  "opensky_movements": 1721,
+  "ratio_opensky_raw": 0.9795
+ },
+ {
+  "capture_ratio": 0.6,
+  "icao": "ZZAH",
+  "month": "2019-01",
+  "opensky_movements": 1476,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6076,
+  "icao": "ZZAH",
+  "month": "2019-02",
+  "opensky_movements": 1548,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6153,
+  "icao": "ZZAH",
+  "month": "2019-03",
+  "opensky_movements": 1686,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6229,
+  "icao": "ZZAH",
+  "month": "2019-04",
+  "opensky_movements": 1877,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6305,
+  "icao": "ZZAH",
+  "month": "2019-05",
+  "opensky_movements": 2096,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6381,
+  "icao": "ZZAH",
+  "month": "2019-06",
+  "opensky_movements": 2280,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6458,
+  "icao": "ZZAH",
+  "month": "2019-07",
+  "opensky_movements": 2376,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6534,
+  "icao": "ZZAH",
+  "month": "2019-08",
+  "opensky_movements": 2302,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.661,
+  "icao": "ZZAH",
+  "month": "2019-09",
+  "opensky_movements": 2203,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6687,
+  "icao": "ZZAH",
+  "month": "2019-10",
+  "opensky_movements": 2017,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6763,
+  "icao": "ZZAH",
+  "month": "2019-11",
+  "opensky_movements": 1886,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6839,
+  "icao": "ZZAH",
+  "month": "2019-12",
+  "opensky_movements": 1697,
+  "ratio_opensky_raw": 1.0
+ },
+ {
+  "capture_ratio": 0.6915,
+  "icao": "ZZAH",
+  "month": "2020-01",
+  "opensky_movements": 1725,
+  "ratio_opensky_raw": 1.1685
+ },
+ {
+  "capture_ratio": 0.6992,
+  "icao": "ZZAH",
+  "month": "2020-02",
+  "opensky_movements": 1795,
+  "ratio_opensky_raw": 1.1601
+ },
+ {
+  "capture_ratio": 0.7068,
+  "icao": "ZZAH",
+  "month": "2020-03",
+  "opensky_movements": 1065,
+  "ratio_opensky_raw": 0.6318
+ },
+ {
+  "capture_ratio": 0.7144,
+  "icao": "ZZAH",
+  "month": "2020-04",
+  "opensky_movements": 138,
+  "ratio_opensky_raw": 0.0735
+ },
+ {
+  "capture_ratio": 0.7221,
+  "icao": "ZZAH",
+  "month": "2020-05",
+  "opensky_movements": 288,
+  "ratio_opensky_raw": 0.1375
+ },
+ {
+  "capture_ratio": 0.7297,
+  "icao": "ZZAH",
+  "month": "2020-06",
+  "opensky_movements": 652,
+  "ratio_opensky_raw": 0.2858
+ },
+ {
+  "capture_ratio": 0.7373,
+  "icao": "ZZAH",
+  "month": "2020-07",
+  "opensky_movements": 791,
+  "ratio_opensky_raw": 0.333
+ },
+ {
+  "capture_ratio": 0.7449,
+  "icao": "ZZAH",
+  "month": "2020-08",
+  "opensky_movements": 820,
+  "ratio_opensky_raw": 0.3563
+ },
+ {
+  "capture_ratio": 0.7526,
+  "icao": "ZZAH",
+  "month": "2020-09",
+  "opensky_movements": 805,
+  "ratio_opensky_raw": 0.3652
+ },
+ {
+  "capture_ratio": 0.7602,
+  "icao": "ZZAH",
+  "month": "2020-10",
+  "opensky_movements": 678,
+  "ratio_opensky_raw": 0.3362
+ },
+ {
+  "capture_ratio": 0.7678,
+  "icao": "ZZAH",
+  "month": "2020-11",
+  "opensky_movements": 514,
+  "ratio_opensky_raw": 0.2727
+ },
+ {
+  "capture_ratio": 0.7755,
+  "icao": "ZZAH",
+  "month": "2020-12",
+  "opensky_movements": 489,
+  "ratio_opensky_raw": 0.2878
+ },
+ {
+  "capture_ratio": 0.7831,
+  "icao": "ZZAH",
+  "month": "2021-01",
+  "opensky_movements": 527,
+  "ratio_opensky_raw": 0.3571
+ },
+ {
+  "capture_ratio": 0.7907,
+  "icao": "ZZAH",
+  "month": "2021-02",
+  "opensky_movements": 610,
+  "ratio_opensky_raw": 0.3944
+ },
+ {
+  "capture_ratio": 0.7984,
+  "icao": "ZZAH",
+  "month": "2021-03",
+  "opensky_movements": 830,
+  "ratio_opensky_raw": 0.4925
+ },
+ {
+  "capture_ratio": 0.806,
+  "icao": "ZZAH",
+  "month": "2021-04",
+  "opensky_movements": 1105,
+  "ratio_opensky_raw": 0.5888
+ },
+ {
+  "capture_ratio": 0.8136,
+  "icao": "ZZAH",
+  "month": "2021-05",
+  "opensky_movements": 1511,
+  "ratio_opensky_raw": 0.7209
+ },
+ {
+  "capture_ratio": 0.8212,
+  "icao": "ZZAH",
+  "month": "2021-06",
+  "opensky_movements": 1852,
+  "ratio_opensky_raw": 0.8122
+ },
+ {
+  "capture_ratio": 0.8289,
+  "icao": "ZZAH",
+  "month": "2021-07",
+  "opensky_movements": 2077,
+  "ratio_opensky_raw": 0.8743
+ },
+ {
+  "capture_ratio": 0.8289,
+  "icao": "ZZAH",
+  "month": "2021-08",
+  "opensky_movements": 1961,
+  "ratio_opensky_raw": 0.8519
+ },
+ {
+  "capture_ratio": 0.8289,
+  "icao": "ZZAH",
+  "month": "2021-09",
+  "opensky_movements": 1919,
+  "ratio_opensky_raw": 0.8709
+ },
+ {
+  "capture_ratio": 0.8289,
+  "icao": "ZZAH",
+  "month": "2021-10",
+  "opensky_movements": 1614,
+  "ratio_opensky_raw": 0.8002
+ },
+ {
+  "capture_ratio": 0.8289,
+  "icao": "ZZAH",
+  "month": "2021-11",
+  "opensky_movements": 1410,
+  "ratio_opensky_raw": 0.7475
+ },
+ {
+  "capture_ratio": 0.8289,
+  "icao": "ZZAH",
+  "month": "2021-12",
+  "opensky_movements": 1257,
+  "ratio_opensky_raw": 0.7402
+ },
+ {
+  "capture_ratio": 0.8289,
+  "icao": "ZZAH",
+  "month": "2022-01",
+  "opensky_movements": 1497,
+  "ratio_opensky_raw": 1.0142
+ },
+ {
+  "capture_ratio": 0.8289,
+  "icao": "ZZAH",
+  "month": "2022-02",
+  "opensky_movements": 1604,
+  "ratio_opensky_raw": 1.0363
+ },
+ {
+  "capture_ratio": 0.8289,
+  "icao": "ZZAH",
+  "month": "2022-03",
+  "opensky_movements": 1809,
+  "ratio_opensky_raw": 1.0728
+ },
+ {
+  "capture_ratio": 0.8289,
+  "icao": "ZZAH",
+  "month": "2022-04",
+  "opensky_movements": 1997,
+  "ratio_opensky_raw": 1.0639
+ },
+ {
+  "capture_ratio": 0.8289,
+  "icao": "ZZAH",
+  "month": "2022-05",
+  "opensky_movements": 2332,
+  "ratio_opensky_raw": 1.1129
+ },
+ {
+  "capture_ratio": 0.8289,
+  "icao": "ZZAH",
+  "month": "2022-06",
+  "opensky_movements": 2575,
+  "ratio_opensky_raw": 1.1295
+ },
+ {
+  "capture_ratio": 0.8289,
+  "icao": "ZZAH",
+  "month": "2022-07",
+  "opensky_movements": 2804,
+  "ratio_opensky_raw": 1.1803
+ },
+ {
+  "capture_ratio": 0.8289,
+  "icao": "ZZAH",
+  "month": "2022-08",
+  "opensky_movements": 2763,
+  "ratio_opensky_raw": 1.2001
+ },
+ {
+  "capture_ratio": 0.8289,
+  "icao": "ZZAH",
+  "month": "2022-09",
+  "opensky_movements": 2618,
+  "ratio_opensky_raw": 1.1881
+ },
+ {
+  "capture_ratio": 0.8289,
+  "icao": "ZZAH",
+  "month": "2022-10",
+  "opensky_movements": 2458,
+  "ratio_opensky_raw": 1.219
+ },
+ {
+  "capture_ratio": 0.8289,
+  "icao": "ZZAH",
+  "month": "2022-11",
+  "opensky_movements": 2305,
+  "ratio_opensky_raw": 1.2221
+ },
+ {
+  "capture_ratio": 0.8289,
+  "icao": "ZZAH",
+  "month": "2022-12",
+  "opensky_movements": 2134,
+  "ratio_opensky_raw": 1.2569
+ }
+]

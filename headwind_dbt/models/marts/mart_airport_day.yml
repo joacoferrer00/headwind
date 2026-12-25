@@ -1,0 +1,118 @@
+version: 2
+
+models:
+  - name: mart_airport_day
+    description: >
+      One row per study or reserve airport and UTC date, 2019 to 2022, zero-filled: official
+      movements, arrival ATFM delay, the day class of the weather and the load band of the month.
+      Delay per arrival of a day is `delay_total_min / arrivals` on rows with arrivals.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - exact_row_count:
+          name: mart_airport_day_spine_is_complete
+          arguments:
+            expected: "({{ var('n_study') }} + {{ var('n_reserve') }}) * (date_diff('day', date '{{ var('period_start') }}', date '{{ var('period_end') }}') + 1)"
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [icao, flight_date]
+      - dbt_utils.expression_is_true:
+          name: mart_airport_day_delay_filled_when_arrivals_exist
+          arguments:
+            expression: >-
+              delay_total_min is not null and delay_weather_min is not null
+              and delayed_arrivals is not null
+          config:
+            where: "arrivals > 0"
+      - dbt_utils.expression_is_true:
+          name: mart_airport_day_no_counts_without_official_row
+          arguments:
+            expression: "departures = 0 and arrivals = 0 and movements = 0"
+          config:
+            where: "not official_row_present"
+    columns:
+      - name: icao
+        description: Airport ICAO code.
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null
+      - name: flight_date
+        description: UTC date.
+        data_type: date
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null
+      - name: year
+        description: Calendar year.
+        data_type: integer
+        constraints:
+          - type: not_null
+      - name: year_month
+        description: Month as YYYY-MM.
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: iso_year_week
+        description: ISO year x 100 + ISO week, for example 202053.
+        data_type: integer
+        constraints:
+          - type: not_null
+      - name: official_row_present
+        description: False when the official traffic file has no row for the airport-day.
+        data_type: boolean
+        constraints:
+          - type: not_null
+      - name: departures
+        description: Official IFR departures. 0 without a row.
+        data_type: integer
+        constraints:
+          - type: not_null
+      - name: arrivals
+        description: Official IFR arrivals. 0 without a row.
+        data_type: integer
+        constraints:
+          - type: not_null
+      - name: movements
+        description: Official IFR movements. 0 without a row.
+        data_type: integer
+        constraints:
+          - type: not_null
+      - name: delay_regulated
+        description: >
+          True when the delay file holds a filled delay row for the airport-day. False means blank
+          cells or no row.
+        data_type: boolean
+        constraints:
+          - type: not_null
+      - name: delay_total_min
+        description: >
+          All-cause arrival ATFM delay in minutes. A blank source cell counts as 0 when the day has
+          arrivals. NULL only on a day without arrivals and without a value.
+        data_type: integer
+      - name: delay_weather_min
+        description: Minutes coded to weather, causes W and D. Same NULL rule as the total.
+        data_type: integer
+      - name: delayed_arrivals
+        description: Arrivals with ATFM delay. Same NULL rule as the total.
+        data_type: integer
+      - name: day_class
+        description: Day class of the weather at the airport, primary scheme.
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: adverse_hours_any
+        description: Hours of the whole UTC day in any of the four adverse classes.
+        data_type: integer
+        constraints:
+          - type: not_null
+      - name: load_band
+        description: Load band of the airport-month. NULL only when the month has no ratio.
+        data_type: varchar
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["high", "mid", "low"]

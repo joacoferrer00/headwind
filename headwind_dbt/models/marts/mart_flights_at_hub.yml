@@ -1,0 +1,245 @@
+version: 2
+
+models:
+  - name: mart_flights_at_hub
+    description: >
+      The analysis sample: one row per complete-track flight and hub role, where the hub is a study
+      or reserve airport and the role is arrival (the hub is the destination) or departure (the hub
+      is the origin). A flight between two such airports gives two rows. Each row carries the
+      weather exposure at the hub under every registered scheme, the day class, the load band and
+      the keys of the comparison cell: directed route, month and 6-hour block. Rows without a known
+      primary exposure are left out and counted in `audit_arrival_funnel`. The table is local: its
+      rows are never exported, and it carries no aircraft identifier. The control sample of the
+      plan is `exposure_primary = 'benign' and hub_day_adverse_hours = 0`.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [flight_id, hub_role]
+      - deny_columns:
+          name: mart_flights_at_hub_has_no_aircraft_identifier
+          arguments:
+            columns: [icao24, registration, callsign]
+      - dbt_utils.expression_is_true:
+          name: mart_flights_at_hub_weather_hour_is_event_hour
+          arguments:
+            expression: "matched_weather_hour = date_trunc('hour', event_at)"
+      - dbt_utils.expression_is_true:
+          name: mart_flights_at_hub_clipped_minutes_within_duration_bounds
+          arguments:
+            expression: "tracked_minutes_wins between {{ var('duration_min_minutes') }} and {{ var('duration_max_hours') }} * 60"
+    columns:
+      - name: flight_id
+        description: md5 key of the deduplicated flight. Join key only, never exported.
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: hub_icao
+        description: The study or reserve airport of this row.
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: hub_airport_role
+        description: study or reserve, the role of the hub in the selection.
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["study", "reserve"]
+      - name: hub_role
+        description: arrival or departure.
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["arrival", "departure"]
+      - name: partner_icao
+        description: The other endpoint of the flight.
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: route_key
+        description: Directed route, origin then destination, joined by a hyphen.
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: event_at
+        description: Last contact for an arrival, first contact for a departure.
+        data_type: timestamp with time zone
+        constraints:
+          - type: not_null
+      - name: event_date
+        description: UTC date of the event.
+        data_type: date
+        constraints:
+          - type: not_null
+      - name: year_month
+        description: Month of the event as YYYY-MM.
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: hour_utc
+        description: UTC hour of the event, 0 to 23.
+        data_type: integer
+        constraints:
+          - type: not_null
+      - name: block_6h
+        description: 6-hour block of the event, 0 to 3.
+        data_type: integer
+        constraints:
+          - type: not_null
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2, 3]
+                quote: false
+      - name: iso_year_week
+        description: ISO year x 100 + ISO week of the event, the cluster of the inference.
+        data_type: integer
+        constraints:
+          - type: not_null
+      - name: tracked_minutes
+        description: Minutes from first to last contact.
+        data_type: double
+        constraints:
+          - type: not_null
+        data_tests:
+          - dbt_utils.accepted_range:
+              name: mart_flights_at_hub_tracked_minutes_within_bounds
+              arguments:
+                min_value: "{{ var('duration_min_minutes') }}"
+                max_value: "{{ var('duration_max_hours') }} * 60"
+      - name: tracked_minutes_wins
+        description: >
+          Tracked minutes clipped to the 1st and 99th percentile of the directed route, over the
+          flights kept on that route.
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: exposure_primary
+        description: >
+          Worst known class at the hub over the event hour and the hour before, primary scheme. An
+          hour without a report is ignored when the other hour has one.
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - accepted_values:
+              name: mart_flights_at_hub_exposure_primary_is_known
+              arguments:
+                values: [thunderstorm, snow_ice, low_visibility, strong_wind, marginal, benign]
+      - name: exposure_lenient
+        description: The same two hours under the lenient scheme.
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - accepted_values:
+              name: mart_flights_at_hub_exposure_lenient_is_known
+              arguments:
+                values: [thunderstorm, snow_ice, low_visibility, strong_wind, marginal, benign]
+      - name: exposure_strict
+        description: The same two hours under the strict scheme.
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - accepted_values:
+              name: mart_flights_at_hub_exposure_strict_is_known
+              arguments:
+                values: [thunderstorm, snow_ice, low_visibility, strong_wind, marginal, benign]
+      - name: exposure_hour_only
+        description: Primary class of the event hour alone. unknown when that hour has no report.
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - accepted_values:
+              name: mart_flights_at_hub_exposure_hour_only_values
+              arguments:
+                values:
+                  [thunderstorm, snow_ice, low_visibility, strong_wind, marginal, benign, unknown]
+      - name: exposure_plus7d
+        description: >
+          Primary scheme over the same two clock hours 7 days later, for the placebo. unknown when
+          neither hour has a report or both fall after 2022.
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - accepted_values:
+              name: mart_flights_at_hub_exposure_plus7d_values
+              arguments:
+                values:
+                  [thunderstorm, snow_ice, low_visibility, strong_wind, marginal, benign, unknown]
+      - name: hub_day_adverse_hours
+        description: Hours of the event date at the hub in any of the four adverse classes.
+        data_type: integer
+        constraints:
+          - type: not_null
+      - name: day_class
+        description: Day class of the hub on the event date.
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: load_band
+        description: Load band of the hub in the month of the event.
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - accepted_values:
+              name: mart_flights_at_hub_load_band_values
+              arguments:
+                values: ["high", "mid", "low"]
+      - name: matched_weather_hour
+        description: The weather hour joined for the event hour. A test requires it to be that hour.
+        data_type: timestamp with time zone
+        constraints:
+          - type: not_null
+
+unit_tests:
+  - name: minutes_are_clipped_to_the_route_percentiles
+    description: >
+      Route ZZBA-ZZAA holds five flights of 40, 60, 60, 60 and 100 minutes. Its 1st percentile is
+      40 + 0.04 x 20 and its 99th is 60 + 0.96 x 40, so the two outliers move to 40.8 and 98.4 and
+      the rest stay. The one flight of the other route keeps its 200 minutes: bounds are per route.
+    model: mart_flights_at_hub
+    given:
+      - input: ref('int_airports_ranked')
+        rows:
+          - {icao: ZZAA, role: study}
+          - {icao: ZZBA, role: none}
+      - input: ref('int_flights_scoped')
+        format: csv
+        rows: |
+          flight_id,origin_icao,destination_icao,first_seen_at,last_seen_at,tracked_minutes,has_both_endpoints,is_self_loop,has_complete_track,is_duration_in_bounds
+          f1,ZZBA,ZZAA,2019-03-01 10:00:00+00,2019-03-01 10:40:00+00,40,true,false,true,true
+          f2,ZZBA,ZZAA,2019-03-01 09:10:00+00,2019-03-01 10:10:00+00,60,true,false,true,true
+          f3,ZZBA,ZZAA,2019-03-01 09:20:00+00,2019-03-01 10:20:00+00,60,true,false,true,true
+          f4,ZZBA,ZZAA,2019-03-01 09:30:00+00,2019-03-01 10:30:00+00,60,true,false,true,true
+          f5,ZZBA,ZZAA,2019-03-01 09:00:00+00,2019-03-01 10:40:00+00,100,true,false,true,true
+          f6,ZZBB,ZZAA,2019-03-01 07:20:00+00,2019-03-01 10:40:00+00,200,true,false,true,true
+      - input: ref('int_weather_hourly')
+        rows:
+          - {icao: ZZAA, hour_utc_at: "2019-03-01 10:00:00+00", class_primary: benign, class_lenient: benign, class_strict: benign}
+      - input: ref('int_weather_daily')
+        rows:
+          - {icao: ZZAA, weather_date: "2019-03-01", adverse_hours_any: 0, day_class: benign}
+      - input: ref('mart_airport_month')
+        rows:
+          - {icao: ZZAA, month_start: "2019-03-01", load_band: high}
+    expect:
+      rows:
+        - {flight_id: f1, tracked_minutes: 40, tracked_minutes_wins: 40.8}
+        - {flight_id: f2, tracked_minutes: 60, tracked_minutes_wins: 60}
+        - {flight_id: f3, tracked_minutes: 60, tracked_minutes_wins: 60}
+        - {flight_id: f4, tracked_minutes: 60, tracked_minutes_wins: 60}
+        - {flight_id: f5, tracked_minutes: 100, tracked_minutes_wins: 98.4}
+        - {flight_id: f6, tracked_minutes: 200, tracked_minutes_wins: 200}

@@ -1,28 +1,33 @@
-with airports as (
+with ranked as (
+    select * from {{ ref('int_airports_ranked') }}
+    where role in ('study', 'reserve')
+),
+
+reference as (
     select * from {{ ref('stg_ourairports__airports') }}
 ),
 
-hubs as (
-    select airport_icao
-    from {{ ref('seed_top_hubs') }}
+labels as (
+    select * from {{ ref('airport_labels') }}
 ),
 
 final as (
     select
-        a.airport_icao,
-        a.airport_iata,
-        a.airport_name,
-        a.airport_type,
-        a.latitude,
-        a.longitude,
-        a.elevation_ft,
-        a.country_iso2,
-        a.region_iso,
-        a.municipality,
-        a.scheduled_service,
-        h.airport_icao is not null as is_hub,
-    from airports as a
-    left join hubs as h on a.airport_icao = h.airport_icao
+        ranked.icao,
+        reference.iata,
+        coalesce(labels.city_label, reference.municipality) as city_label,
+        reference.airport_name,
+        ranked.state_name as country,
+        reference.iso_country,
+        ranked.role,
+        cast(ranked.rank_eligible as integer) as rank_eligible,
+        ranked.movements_2019,
+        reference.elevation_m,
+        reference.latitude_deg,
+        reference.longitude_deg
+    from ranked
+    left join reference on ranked.icao = reference.icao
+    left join labels on ranked.icao = labels.icao
 )
 
 select * from final

@@ -1,23 +1,19 @@
 with source as (
-    select * from {{ source('headwind_raw', 'ourairports_airports') }}
+    select * from {{ source('bronze', 'airports') }}
 ),
 
-renamed as (
+final as (
     select
-        ident as airport_icao,
-        iata_code as airport_iata,
-        name as airport_name,
+        ident as icao,
         type as airport_type,
-        cast(latitude_deg as float64) as latitude,
-        cast(longitude_deg as float64) as longitude,
-        cast(elevation_ft as float64) as elevation_ft,
-        iso_country as country_iso2,
-        iso_region as region_iso,
+        name as airport_name,
         municipality,
-        scheduled_service,
-        gps_code,
+        iso_country,
+        nullif(trim(iata_code), '') as iata,
+        elevation_ft * 0.3048 as elevation_m,
+        latitude_deg,
+        longitude_deg
     from source
-    where ident is not null
 )
 
-select * from renamed
+select * from final

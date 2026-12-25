@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: int_flights_touching_hubs
+    description: >
+      Flight list rows with a study or reserve airport as origin or destination, as published and
+      before deduplication. The singular test `assert_arrival_date_is_utc_day_of_last_contact`
+      proves on every row that the session reads timestamps in UTC.
+    columns:
+      - name: icao24
+        description: Transponder address, kept for the flight key.
+      - name: callsign
+        description: Callsign, kept for the flight key.
+      - name: origin_icao
+        description: Origin airport. NULL when the source is empty.
+        data_tests:
+          - not_empty_string
+      - name: destination_icao
+        description: Destination airport. NULL when the source is empty.
+        data_tests:
+          - not_empty_string
+      - name: first_seen_at
+        description: First message received from the aircraft.
+      - name: last_seen_at
+        description: Last message received from the aircraft.
+        data_tests:
+          - not_null
+      - name: arrival_date
+        description: The source column `day`, the UTC day of last contact.
+        data_tests:
+          - not_null
+      - name: altitude_first_m
+        description: Altitude at first contact, in metres.
+      - name: altitude_last_m
+        description: Altitude at last contact, in metres.
+      - name: file_month
+        description: Month of the source file as YYYY-MM.

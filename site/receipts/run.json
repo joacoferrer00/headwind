@@ -1,0 +1,80 @@
+{
+  "built_at": "2026-12-25T00:24:23Z",
+  "code_hash": "3923856682fd15559cc6c3119c085e78d93f4fc80ffcef16de3b35f6c649cd7d",
+  "database_gb": 4.0,
+  "dbt": {
+    "data_tests": 158,
+    "error": 0,
+    "pass": 189,
+    "skip": 0,
+    "unit_tests": 7,
+    "warn": 1,
+    "warnings": [
+      {
+        "rows": 9,
+        "test": "mart_capture_month_capture_ratio_within_band"
+      }
+    ]
+  },
+  "dirty": false,
+  "git_sha": "c247b2db07db5001929153ac2f3858ae7a6815c8",
+  "machine": {
+    "cpu_count": 8,
+    "os": "Windows",
+    "ram_gb": 15.7
+  },
+  "minutes": {
+    "analyse": 0.911,
+    "build": 2.494,
+    "code_tests": 0.878,
+    "export": 0.003,
+    "ingest": 0.48,
+    "recalculate": 0.34,
+    "site": 0.008
+  },
+  "outputs": {
+    "capture.json": "3a2d8a296d49b63ffb96b5d562f9c4c07d5ecab6cc928d4f606e4e27337fd9f3",
+    "funnel.json": "2ec330d63767b8e1ad8e5b062a4d06d35bfe031b6c811394f5ea458bed93bbc7",
+    "ground.json": "cd44f9e8bac0ca2b2b67a1b2d475c5a038becd2ce07d15ca196f87f8db07e44b",
+    "hubs.json": "59f25c85a6fdc3f538597b279ae2f5840821ca0eff336c558d0a0b81088e83af",
+    "meta.json": "b08f57c4b360678a79ec64d4657b89a550799b6c4b75d4b9294bf073df667750",
+    "original_question.json": "2a36e26f484cc9ef6d3681e5ac6d68e4e774c0c235b859efc094585efcbc35df",
+    "penalty.json": "d54b015573c6a8e5879fda1f338ac34451c22a82331eeaf0031fd9905f6bfd02",
+    "recovery.json": "16e76f07527f6e6780c650395b5072c7e04b755dcd931cea72a77709d19e31c9",
+    "selection.json": "6edb36a1a4eda131d836b490b81f943ad1ac38b9f73984ac288e07fef77b1604",
+    "sensitivity.json": "0e8dc4a564bb16629a045dcb8ba19a13705258bc21e81de478f9ed757ba484ec",
+    "validation.json": "995822333ac6db5b630c5e3c6838d6271d1a0fbbc891a7229eef2ba3fc5ced0a"
+  },
+  "parquet_gb": 2.2,
+  "pytest": {
+    "passed": 380
+  },
+  "rows": {
+    "analysed": {
+      "2019": 1466464,
+      "2020": 644880,
+      "2021": 883712,
+      "2022": 1636377
+    },
+    "bronze": {
+      "2019": 31218164,
+      "2020": 22494526,
+      "2021": 28643583,
+      "2022": 34901942
+    },
+    "scoped": {
+      "2019": 5021149,
+      "2020": 2137465,
+      "2021": 2604778,
+      "2022": 4605110
+    }
+  },
+  "versions": {
+    "dbt-core": "1.10.23",
+    "dbt-duckdb": "1.12.0",
+    "duckdb": "2.0.1",
+    "numpy": "2.4.6",
+    "python": "3.11.0",
+    "scipy": "1.17.1"
+  }
+}

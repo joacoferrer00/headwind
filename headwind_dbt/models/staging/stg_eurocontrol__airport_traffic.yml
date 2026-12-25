@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: stg_eurocontrol__airport_traffic
+    description: >
+      Official IFR movements per airport and day from the EUROCONTROL network manager, 2018 to 2022.
+      An airport-day without a row stays absent here and is zero-filled in the marts.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [icao, flight_date]
+      - dbt_utils.expression_is_true:
+          name: stg_airport_traffic_departures_plus_arrivals_equal_movements
+          arguments:
+            expression: "departures + arrivals = movements"
+      - dbt_utils.expression_is_true:
+          name: stg_airport_traffic_counts_are_not_negative
+          arguments:
+            expression: "departures >= 0 and arrivals >= 0 and movements >= 0"
+    columns:
+      - name: icao
+        description: Airport ICAO code (`APT_ICAO`).
+        data_tests:
+          - not_null
+      - name: flight_date
+        description: UTC day (`FLT_DATE`).
+        data_tests:
+          - not_null
+      - name: airport_name
+        description: Airport name as published. One airport changes its spelling over the years.
+      - name: state_name
+        description: State of the airport, EUROCONTROL spelling.
+        data_tests:
+          - not_null
+      - name: departures
+        description: IFR departures (`FLT_DEP_1`).
+        data_tests:
+          - not_null
+      - name: arrivals
+        description: IFR arrivals (`FLT_ARR_1`).
+        data_tests:
+          - not_null
+      - name: movements
+        description: IFR movements (`FLT_TOT_1`).
+        data_tests:
+          - not_null

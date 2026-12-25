@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The approach: the Headwind finding on a desk</title>
+<meta name="description" content="A model aircraft winds its ink round a ruler: one lap for every extra minute in the air when it lands in bad weather, compared with the same route in clear weather that month.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="approach.css">
+<script>
+// Probe before first paint: keep the text version unless WebGL 2 answers and motion is
+// welcome. If the scene then fails to start, the timer puts the text version back.
+(function () {
+  var root = document.documentElement;
+  try {
+    if (/[?&]static\b/.test(location.search)) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!document.createElement('canvas').getContext('webgl2')) return;
+    root.className = 'gl-pending';
+    if (!/[?&]shot=/.test(location.search)) setTimeout(function () { root.classList.remove('gl-pending'); }, 20000);
+  } catch (e) { /* text version stays */ }
+})();
+</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header class="mast">
+  <p class="mast__name"><a href="../" data-finding>Headwind</a> <span>The approach</span></p>
+  <a class="mast__back" href="../" data-finding>Back to the finding</a>
+</header>
+<p id="notice" class="notice notice--stamp" hidden>Illustrative numbers. The measured results are on the <a href="../" data-finding>main page</a>.</p>
+
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<nav id="sheets" class="sheets" aria-label="Acts"></nav>
+<p id="loading" class="loading" role="status">One lap of ink for every extra minute in the air. <span id="loading-step">Setting the desk</span></p>
+
+<main>
+<div id="acts"></div>
+<div id="static" class="static">
+<p id="static-why" class="static__why" hidden>This browser could not show the 3D scene. The same numbers are below as text.</p>
+<noscript><p class="static__why">The 3D scene needs JavaScript. The same numbers are below as text.</p></noscript>
+<figure class="static__still"><img src="assets/poster.webp" width="1280" height="720" alt="A model airliner stands on a drafting sheet beside a triangular scale ruler graduated in minutes, with an ink bottle and a pencil.">
+<figcaption>A still of the set, before the first flight. The figures are below.</figcaption></figure>
+<!-- approach:static:start (generated from data.json by tools/render_static.py, do not edit by hand) -->
+<h1>Placeholder sentence: flights that landed in bad weather spent 3.0 more minutes in the air than the same route in clear weather that month.</h1>
+<p class="notice">Illustrative numbers. The measured results are on the <a href="../">main page</a>.</p>
+<p class="question">How many more minutes do flights spend in the air when they land in bad weather at one of Europe's 20 busiest airports, compared with the same route in clear weather that month? And is the gap smaller in quiet months?</p>
+<p>Airports: Europe's 20 busiest. Period: 2019 to 2022.</p>
+<p>Each figure is how many more minutes flights spent in the air when they landed in that weather than the same route in clear weather that month.</p>
+<table>
+<thead><tr><td></td><th scope="col">Busy months</th><th scope="col">Quiet months</th></tr></thead>
+<tbody>
+<tr class="tone--air"><th scope="row">Thunderstorm</th><td><b>+4.0 min</b> <small>95% interval 3.0 to 5.0, 4,000 flights.</small></td><td><b>+2.0 min</b> <small>95% interval 1.0 to 3.0, 1,000 flights.</small></td></tr>
+<tr class="tone--air"><th scope="row">Snow and ice</th><td><b>+3.0 min</b> <small>95% interval 2.0 to 4.0, 3,000 flights.</small></td><td><b>+2.0 min</b> <small>95% interval 1.0 to 3.0, 1,000 flights.</small></td></tr>
+<tr class="tone--air"><th scope="row">Low visibility</th><td><b>+2.0 min</b> <small>95% interval 1.5 to 2.5, 5,000 flights.</small></td><td><b>+1.0 min</b> <small>95% interval 0.0 to 2.0, 2,000 flights. The interval includes zero.</small></td></tr>
+<tr class="tone--descriptive"><th scope="row">Strong wind</th><td><b>+1.0 min</b> <small>95% interval 0.0 to 2.0, 6,000 flights. The interval includes zero.</small></td><td><b>+1.0 min</b> <small>95% interval 0.0 to 2.0, 2,000 flights. The interval includes zero.</small></td></tr>
+<tr class="tone--air"><th scope="row">Thunderstorm, snow and fog together</th><td><b>+3.0 min</b> <small>95% interval 2.5 to 3.5, 12,000 flights.</small></td><td><b>+1.5 min</b> <small>95% interval 0.5 to 2.5, 4,000 flights.</small></td></tr>
+</tbody>
+</table>
+<p>Thunderstorm, snow and fog together, busy months minus quiet months: 1.5 min (95% interval 0.0 to 3.0). The interval includes zero.</p>
+<ul>
+<li>Busy months, when the airport handled at least 80% of its usual traffic.</li>
+<li>Quiet months, when the airport handled under half of its usual traffic.</li>
+<li>Strong wind. Descriptive only: strong wind at the airport moves with the upper winds that change flight time.</li>
+<li>Limit: The quiet months hold one winter and two springs, and they also differ in fleet and carrier mix.</li>
+<li>Limit: Cancelled, diverted and ground-held flights are invisible in tracked time.</li>
+<li>Limit: Upper winds and weather at the origin are only partly controlled.</li>
+</ul>
+<p><a class="button" href="../">See the evidence</a></p>
+<!-- approach:static:end -->
+</div>
+</main>
+</body>
+</html>

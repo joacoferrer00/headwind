@@ -1,0 +1,3534 @@
+{
+ "monthly": [
+  {
+   "baseline_movements": 2434,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "high",
+   "month": "2019-01",
+   "official_movements": 2434,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2523,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "high",
+   "month": "2019-02",
+   "official_movements": 2523,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2711,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "high",
+   "month": "2019-03",
+   "official_movements": 2711,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3039,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "high",
+   "month": "2019-04",
+   "official_movements": 3039,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3342,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "high",
+   "month": "2019-05",
+   "official_movements": 3342,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3521,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "high",
+   "month": "2019-06",
+   "official_movements": 3521,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3652,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "high",
+   "month": "2019-07",
+   "official_movements": 3652,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3535,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "high",
+   "month": "2019-08",
+   "official_movements": 3535,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3317,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "high",
+   "month": "2019-09",
+   "official_movements": 3317,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3031,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "high",
+   "month": "2019-10",
+   "official_movements": 3031,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2790,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "high",
+   "month": "2019-11",
+   "official_movements": 2790,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2492,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "high",
+   "month": "2019-12",
+   "official_movements": 2492,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2434,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "high",
+   "month": "2020-01",
+   "official_movements": 2389,
+   "ratio": 0.9815
+  },
+  {
+   "baseline_movements": 2523,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "high",
+   "month": "2020-02",
+   "official_movements": 2484,
+   "ratio": 0.9845
+  },
+  {
+   "baseline_movements": 2711,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "mid",
+   "month": "2020-03",
+   "official_movements": 1491,
+   "ratio": 0.55
+  },
+  {
+   "baseline_movements": 3039,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "low",
+   "month": "2020-04",
+   "official_movements": 136,
+   "ratio": 0.0448
+  },
+  {
+   "baseline_movements": 3342,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "low",
+   "month": "2020-05",
+   "official_movements": 251,
+   "ratio": 0.0751
+  },
+  {
+   "baseline_movements": 3521,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "low",
+   "month": "2020-06",
+   "official_movements": 723,
+   "ratio": 0.2053
+  },
+  {
+   "baseline_movements": 3652,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "low",
+   "month": "2020-07",
+   "official_movements": 962,
+   "ratio": 0.2634
+  },
+  {
+   "baseline_movements": 3535,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "low",
+   "month": "2020-08",
+   "official_movements": 918,
+   "ratio": 0.2597
+  },
+  {
+   "baseline_movements": 3317,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "low",
+   "month": "2020-09",
+   "official_movements": 813,
+   "ratio": 0.2451
+  },
+  {
+   "baseline_movements": 3031,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "low",
+   "month": "2020-10",
+   "official_movements": 617,
+   "ratio": 0.2036
+  },
+  {
+   "baseline_movements": 2790,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "low",
+   "month": "2020-11",
+   "official_movements": 484,
+   "ratio": 0.1735
+  },
+  {
+   "baseline_movements": 2492,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "low",
+   "month": "2020-12",
+   "official_movements": 361,
+   "ratio": 0.1449
+  },
+  {
+   "baseline_movements": 2434,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "low",
+   "month": "2021-01",
+   "official_movements": 352,
+   "ratio": 0.1446
+  },
+  {
+   "baseline_movements": 2523,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "low",
+   "month": "2021-02",
+   "official_movements": 535,
+   "ratio": 0.212
+  },
+  {
+   "baseline_movements": 2711,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "low",
+   "month": "2021-03",
+   "official_movements": 755,
+   "ratio": 0.2785
+  },
+  {
+   "baseline_movements": 3039,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "low",
+   "month": "2021-04",
+   "official_movements": 1078,
+   "ratio": 0.3547
+  },
+  {
+   "baseline_movements": 3342,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "low",
+   "month": "2021-05",
+   "official_movements": 1442,
+   "ratio": 0.4315
+  },
+  {
+   "baseline_movements": 3521,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "low",
+   "month": "2021-06",
+   "official_movements": 1696,
+   "ratio": 0.4817
+  },
+  {
+   "baseline_movements": 3652,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "mid",
+   "month": "2021-07",
+   "official_movements": 1885,
+   "ratio": 0.5162
+  },
+  {
+   "baseline_movements": 3535,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "mid",
+   "month": "2021-08",
+   "official_movements": 1852,
+   "ratio": 0.5239
+  },
+  {
+   "baseline_movements": 3317,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "low",
+   "month": "2021-09",
+   "official_movements": 1635,
+   "ratio": 0.4929
+  },
+  {
+   "baseline_movements": 3031,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "low",
+   "month": "2021-10",
+   "official_movements": 1461,
+   "ratio": 0.482
+  },
+  {
+   "baseline_movements": 2790,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "low",
+   "month": "2021-11",
+   "official_movements": 1196,
+   "ratio": 0.4287
+  },
+  {
+   "baseline_movements": 2492,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "low",
+   "month": "2021-12",
+   "official_movements": 1056,
+   "ratio": 0.4238
+  },
+  {
+   "baseline_movements": 2434,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "mid",
+   "month": "2022-01",
+   "official_movements": 1291,
+   "ratio": 0.5304
+  },
+  {
+   "baseline_movements": 2523,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "mid",
+   "month": "2022-02",
+   "official_movements": 1449,
+   "ratio": 0.5743
+  },
+  {
+   "baseline_movements": 2711,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "mid",
+   "month": "2022-03",
+   "official_movements": 1601,
+   "ratio": 0.5906
+  },
+  {
+   "baseline_movements": 3039,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "mid",
+   "month": "2022-04",
+   "official_movements": 1755,
+   "ratio": 0.5775
+  },
+  {
+   "baseline_movements": 3342,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "mid",
+   "month": "2022-05",
+   "official_movements": 2027,
+   "ratio": 0.6065
+  },
+  {
+   "baseline_movements": 3521,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "mid",
+   "month": "2022-06",
+   "official_movements": 2307,
+   "ratio": 0.6552
+  },
+  {
+   "baseline_movements": 3652,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "mid",
+   "month": "2022-07",
+   "official_movements": 2404,
+   "ratio": 0.6583
+  },
+  {
+   "baseline_movements": 3535,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "mid",
+   "month": "2022-08",
+   "official_movements": 2471,
+   "ratio": 0.699
+  },
+  {
+   "baseline_movements": 3317,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "mid",
+   "month": "2022-09",
+   "official_movements": 2309,
+   "ratio": 0.6961
+  },
+  {
+   "baseline_movements": 3031,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "mid",
+   "month": "2022-10",
+   "official_movements": 2132,
+   "ratio": 0.7034
+  },
+  {
+   "baseline_movements": 2790,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "mid",
+   "month": "2022-11",
+   "official_movements": 2081,
+   "ratio": 0.7459
+  },
+  {
+   "baseline_movements": 2492,
+   "baseline_year": 2019,
+   "icao": "ZZAA",
+   "load_band": "mid",
+   "month": "2022-12",
+   "official_movements": 1924,
+   "ratio": 0.7721
+  },
+  {
+   "baseline_movements": 2475,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "high",
+   "month": "2019-01",
+   "official_movements": 2475,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2541,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "high",
+   "month": "2019-02",
+   "official_movements": 2541,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2773,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "high",
+   "month": "2019-03",
+   "official_movements": 2773,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3017,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "high",
+   "month": "2019-04",
+   "official_movements": 3017,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3349,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "high",
+   "month": "2019-05",
+   "official_movements": 3349,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3543,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "high",
+   "month": "2019-06",
+   "official_movements": 3543,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3680,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "high",
+   "month": "2019-07",
+   "official_movements": 3680,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3539,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "high",
+   "month": "2019-08",
+   "official_movements": 3539,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3339,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "high",
+   "month": "2019-09",
+   "official_movements": 3339,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3029,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "high",
+   "month": "2019-10",
+   "official_movements": 3029,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2778,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "high",
+   "month": "2019-11",
+   "official_movements": 2778,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2511,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "high",
+   "month": "2019-12",
+   "official_movements": 2511,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2475,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "high",
+   "month": "2020-01",
+   "official_movements": 2470,
+   "ratio": 0.998
+  },
+  {
+   "baseline_movements": 2541,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "high",
+   "month": "2020-02",
+   "official_movements": 2539,
+   "ratio": 0.9992
+  },
+  {
+   "baseline_movements": 2773,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "mid",
+   "month": "2020-03",
+   "official_movements": 1525,
+   "ratio": 0.5499
+  },
+  {
+   "baseline_movements": 3017,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "low",
+   "month": "2020-04",
+   "official_movements": 145,
+   "ratio": 0.0481
+  },
+  {
+   "baseline_movements": 3349,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "low",
+   "month": "2020-05",
+   "official_movements": 229,
+   "ratio": 0.0684
+  },
+  {
+   "baseline_movements": 3543,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "low",
+   "month": "2020-06",
+   "official_movements": 778,
+   "ratio": 0.2196
+  },
+  {
+   "baseline_movements": 3680,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "low",
+   "month": "2020-07",
+   "official_movements": 1058,
+   "ratio": 0.2875
+  },
+  {
+   "baseline_movements": 3539,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "low",
+   "month": "2020-08",
+   "official_movements": 1042,
+   "ratio": 0.2944
+  },
+  {
+   "baseline_movements": 3339,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "low",
+   "month": "2020-09",
+   "official_movements": 892,
+   "ratio": 0.2671
+  },
+  {
+   "baseline_movements": 3029,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "low",
+   "month": "2020-10",
+   "official_movements": 715,
+   "ratio": 0.2361
+  },
+  {
+   "baseline_movements": 2778,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "low",
+   "month": "2020-11",
+   "official_movements": 573,
+   "ratio": 0.2063
+  },
+  {
+   "baseline_movements": 2511,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "low",
+   "month": "2020-12",
+   "official_movements": 541,
+   "ratio": 0.2155
+  },
+  {
+   "baseline_movements": 2475,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "low",
+   "month": "2021-01",
+   "official_movements": 467,
+   "ratio": 0.1887
+  },
+  {
+   "baseline_movements": 2541,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "low",
+   "month": "2021-02",
+   "official_movements": 681,
+   "ratio": 0.268
+  },
+  {
+   "baseline_movements": 2773,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "low",
+   "month": "2021-03",
+   "official_movements": 956,
+   "ratio": 0.3448
+  },
+  {
+   "baseline_movements": 3017,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "low",
+   "month": "2021-04",
+   "official_movements": 1260,
+   "ratio": 0.4176
+  },
+  {
+   "baseline_movements": 3349,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "mid",
+   "month": "2021-05",
+   "official_movements": 1747,
+   "ratio": 0.5216
+  },
+  {
+   "baseline_movements": 3543,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "mid",
+   "month": "2021-06",
+   "official_movements": 1963,
+   "ratio": 0.5541
+  },
+  {
+   "baseline_movements": 3680,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "mid",
+   "month": "2021-07",
+   "official_movements": 2224,
+   "ratio": 0.6043
+  },
+  {
+   "baseline_movements": 3539,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "mid",
+   "month": "2021-08",
+   "official_movements": 2293,
+   "ratio": 0.6479
+  },
+  {
+   "baseline_movements": 3339,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "mid",
+   "month": "2021-09",
+   "official_movements": 2055,
+   "ratio": 0.6155
+  },
+  {
+   "baseline_movements": 3029,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "mid",
+   "month": "2021-10",
+   "official_movements": 1761,
+   "ratio": 0.5814
+  },
+  {
+   "baseline_movements": 2778,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "mid",
+   "month": "2021-11",
+   "official_movements": 1463,
+   "ratio": 0.5266
+  },
+  {
+   "baseline_movements": 2511,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "mid",
+   "month": "2021-12",
+   "official_movements": 1290,
+   "ratio": 0.5137
+  },
+  {
+   "baseline_movements": 2475,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "mid",
+   "month": "2022-01",
+   "official_movements": 1623,
+   "ratio": 0.6558
+  },
+  {
+   "baseline_movements": 2541,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "mid",
+   "month": "2022-02",
+   "official_movements": 1690,
+   "ratio": 0.6651
+  },
+  {
+   "baseline_movements": 2773,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "mid",
+   "month": "2022-03",
+   "official_movements": 1983,
+   "ratio": 0.7151
+  },
+  {
+   "baseline_movements": 3017,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "mid",
+   "month": "2022-04",
+   "official_movements": 2263,
+   "ratio": 0.7501
+  },
+  {
+   "baseline_movements": 3349,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "mid",
+   "month": "2022-05",
+   "official_movements": 2540,
+   "ratio": 0.7584
+  },
+  {
+   "baseline_movements": 3543,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "mid",
+   "month": "2022-06",
+   "official_movements": 2735,
+   "ratio": 0.7719
+  },
+  {
+   "baseline_movements": 3680,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "high",
+   "month": "2022-07",
+   "official_movements": 2956,
+   "ratio": 0.8033
+  },
+  {
+   "baseline_movements": 3539,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "high",
+   "month": "2022-08",
+   "official_movements": 2994,
+   "ratio": 0.846
+  },
+  {
+   "baseline_movements": 3339,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "high",
+   "month": "2022-09",
+   "official_movements": 2828,
+   "ratio": 0.847
+  },
+  {
+   "baseline_movements": 3029,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "high",
+   "month": "2022-10",
+   "official_movements": 2685,
+   "ratio": 0.8864
+  },
+  {
+   "baseline_movements": 2778,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "high",
+   "month": "2022-11",
+   "official_movements": 2562,
+   "ratio": 0.9222
+  },
+  {
+   "baseline_movements": 2511,
+   "baseline_year": 2019,
+   "icao": "ZZAB",
+   "load_band": "high",
+   "month": "2022-12",
+   "official_movements": 2330,
+   "ratio": 0.9279
+  },
+  {
+   "baseline_movements": 2417,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "high",
+   "month": "2019-01",
+   "official_movements": 2417,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2537,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "high",
+   "month": "2019-02",
+   "official_movements": 2537,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2742,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "high",
+   "month": "2019-03",
+   "official_movements": 2742,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3084,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "high",
+   "month": "2019-04",
+   "official_movements": 3084,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3388,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "high",
+   "month": "2019-05",
+   "official_movements": 3388,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3586,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "high",
+   "month": "2019-06",
+   "official_movements": 3586,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3674,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "high",
+   "month": "2019-07",
+   "official_movements": 3674,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3537,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "high",
+   "month": "2019-08",
+   "official_movements": 3537,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3375,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "high",
+   "month": "2019-09",
+   "official_movements": 3375,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3004,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "high",
+   "month": "2019-10",
+   "official_movements": 3004,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2702,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "high",
+   "month": "2019-11",
+   "official_movements": 2702,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2540,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "high",
+   "month": "2019-12",
+   "official_movements": 2540,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2417,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "high",
+   "month": "2020-01",
+   "official_movements": 2367,
+   "ratio": 0.9793
+  },
+  {
+   "baseline_movements": 2537,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "high",
+   "month": "2020-02",
+   "official_movements": 2557,
+   "ratio": 1.0079
+  },
+  {
+   "baseline_movements": 2742,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "mid",
+   "month": "2020-03",
+   "official_movements": 1508,
+   "ratio": 0.55
+  },
+  {
+   "baseline_movements": 3084,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "low",
+   "month": "2020-04",
+   "official_movements": 309,
+   "ratio": 0.1002
+  },
+  {
+   "baseline_movements": 3388,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "low",
+   "month": "2020-05",
+   "official_movements": 446,
+   "ratio": 0.1316
+  },
+  {
+   "baseline_movements": 3586,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "low",
+   "month": "2020-06",
+   "official_movements": 882,
+   "ratio": 0.246
+  },
+  {
+   "baseline_movements": 3674,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "low",
+   "month": "2020-07",
+   "official_movements": 1056,
+   "ratio": 0.2874
+  },
+  {
+   "baseline_movements": 3537,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "low",
+   "month": "2020-08",
+   "official_movements": 976,
+   "ratio": 0.2759
+  },
+  {
+   "baseline_movements": 3375,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "low",
+   "month": "2020-09",
+   "official_movements": 846,
+   "ratio": 0.2507
+  },
+  {
+   "baseline_movements": 3004,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "low",
+   "month": "2020-10",
+   "official_movements": 640,
+   "ratio": 0.213
+  },
+  {
+   "baseline_movements": 2702,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "low",
+   "month": "2020-11",
+   "official_movements": 510,
+   "ratio": 0.1887
+  },
+  {
+   "baseline_movements": 2540,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "low",
+   "month": "2020-12",
+   "official_movements": 390,
+   "ratio": 0.1535
+  },
+  {
+   "baseline_movements": 2417,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "low",
+   "month": "2021-01",
+   "official_movements": 425,
+   "ratio": 0.1758
+  },
+  {
+   "baseline_movements": 2537,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "low",
+   "month": "2021-02",
+   "official_movements": 499,
+   "ratio": 0.1967
+  },
+  {
+   "baseline_movements": 2742,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "low",
+   "month": "2021-03",
+   "official_movements": 714,
+   "ratio": 0.2604
+  },
+  {
+   "baseline_movements": 3084,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "low",
+   "month": "2021-04",
+   "official_movements": 1104,
+   "ratio": 0.358
+  },
+  {
+   "baseline_movements": 3388,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "low",
+   "month": "2021-05",
+   "official_movements": 1422,
+   "ratio": 0.4197
+  },
+  {
+   "baseline_movements": 3586,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "low",
+   "month": "2021-06",
+   "official_movements": 1732,
+   "ratio": 0.483
+  },
+  {
+   "baseline_movements": 3674,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "mid",
+   "month": "2021-07",
+   "official_movements": 1959,
+   "ratio": 0.5332
+  },
+  {
+   "baseline_movements": 3537,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "mid",
+   "month": "2021-08",
+   "official_movements": 1899,
+   "ratio": 0.5369
+  },
+  {
+   "baseline_movements": 3375,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "low",
+   "month": "2021-09",
+   "official_movements": 1609,
+   "ratio": 0.4767
+  },
+  {
+   "baseline_movements": 3004,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "low",
+   "month": "2021-10",
+   "official_movements": 1347,
+   "ratio": 0.4484
+  },
+  {
+   "baseline_movements": 2702,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "low",
+   "month": "2021-11",
+   "official_movements": 1116,
+   "ratio": 0.413
+  },
+  {
+   "baseline_movements": 2540,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "low",
+   "month": "2021-12",
+   "official_movements": 978,
+   "ratio": 0.385
+  },
+  {
+   "baseline_movements": 2417,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "low",
+   "month": "2022-01",
+   "official_movements": 1171,
+   "ratio": 0.4845
+  },
+  {
+   "baseline_movements": 2537,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "mid",
+   "month": "2022-02",
+   "official_movements": 1287,
+   "ratio": 0.5073
+  },
+  {
+   "baseline_movements": 2742,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "mid",
+   "month": "2022-03",
+   "official_movements": 1515,
+   "ratio": 0.5525
+  },
+  {
+   "baseline_movements": 3084,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "mid",
+   "month": "2022-04",
+   "official_movements": 1736,
+   "ratio": 0.5629
+  },
+  {
+   "baseline_movements": 3388,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "mid",
+   "month": "2022-05",
+   "official_movements": 1873,
+   "ratio": 0.5528
+  },
+  {
+   "baseline_movements": 3586,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "mid",
+   "month": "2022-06",
+   "official_movements": 2092,
+   "ratio": 0.5834
+  },
+  {
+   "baseline_movements": 3674,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "mid",
+   "month": "2022-07",
+   "official_movements": 2182,
+   "ratio": 0.5939
+  },
+  {
+   "baseline_movements": 3537,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "mid",
+   "month": "2022-08",
+   "official_movements": 2131,
+   "ratio": 0.6025
+  },
+  {
+   "baseline_movements": 3375,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "mid",
+   "month": "2022-09",
+   "official_movements": 2122,
+   "ratio": 0.6287
+  },
+  {
+   "baseline_movements": 3004,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "mid",
+   "month": "2022-10",
+   "official_movements": 1969,
+   "ratio": 0.6555
+  },
+  {
+   "baseline_movements": 2702,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "mid",
+   "month": "2022-11",
+   "official_movements": 1864,
+   "ratio": 0.6899
+  },
+  {
+   "baseline_movements": 2540,
+   "baseline_year": 2019,
+   "icao": "ZZAD",
+   "load_band": "mid",
+   "month": "2022-12",
+   "official_movements": 1705,
+   "ratio": 0.6713
+  },
+  {
+   "baseline_movements": 2474,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2019-01",
+   "official_movements": 2474,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2538,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2019-02",
+   "official_movements": 2538,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2756,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2019-03",
+   "official_movements": 2756,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3059,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2019-04",
+   "official_movements": 3059,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3369,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2019-05",
+   "official_movements": 3369,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3530,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2019-06",
+   "official_movements": 3530,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3666,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2019-07",
+   "official_movements": 3666,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3585,
+   "baseline_year": 2018,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2019-08",
+   "official_movements": 3585,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3303,
+   "baseline_year": 2018,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2019-09",
+   "official_movements": 3303,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3039,
+   "baseline_year": 2018,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2019-10",
+   "official_movements": 3039,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2776,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2019-11",
+   "official_movements": 2776,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2491,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2019-12",
+   "official_movements": 2491,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2474,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2020-01",
+   "official_movements": 2504,
+   "ratio": 1.0121
+  },
+  {
+   "baseline_movements": 2538,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2020-02",
+   "official_movements": 2608,
+   "ratio": 1.0276
+  },
+  {
+   "baseline_movements": 2756,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "mid",
+   "month": "2020-03",
+   "official_movements": 1516,
+   "ratio": 0.5501
+  },
+  {
+   "baseline_movements": 3059,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "low",
+   "month": "2020-04",
+   "official_movements": 345,
+   "ratio": 0.1128
+  },
+  {
+   "baseline_movements": 3369,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "low",
+   "month": "2020-05",
+   "official_movements": 530,
+   "ratio": 0.1573
+  },
+  {
+   "baseline_movements": 3530,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "low",
+   "month": "2020-06",
+   "official_movements": 1020,
+   "ratio": 0.289
+  },
+  {
+   "baseline_movements": 3666,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "low",
+   "month": "2020-07",
+   "official_movements": 1273,
+   "ratio": 0.3472
+  },
+  {
+   "baseline_movements": 3585,
+   "baseline_year": 2018,
+   "icao": "ZZAE",
+   "load_band": "low",
+   "month": "2020-08",
+   "official_movements": 1239,
+   "ratio": 0.3456
+  },
+  {
+   "baseline_movements": 3303,
+   "baseline_year": 2018,
+   "icao": "ZZAE",
+   "load_band": "low",
+   "month": "2020-09",
+   "official_movements": 1187,
+   "ratio": 0.3594
+  },
+  {
+   "baseline_movements": 3039,
+   "baseline_year": 2018,
+   "icao": "ZZAE",
+   "load_band": "low",
+   "month": "2020-10",
+   "official_movements": 888,
+   "ratio": 0.2922
+  },
+  {
+   "baseline_movements": 2776,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "low",
+   "month": "2020-11",
+   "official_movements": 778,
+   "ratio": 0.2803
+  },
+  {
+   "baseline_movements": 2491,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "low",
+   "month": "2020-12",
+   "official_movements": 679,
+   "ratio": 0.2726
+  },
+  {
+   "baseline_movements": 2474,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "low",
+   "month": "2021-01",
+   "official_movements": 721,
+   "ratio": 0.2914
+  },
+  {
+   "baseline_movements": 2538,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "low",
+   "month": "2021-02",
+   "official_movements": 835,
+   "ratio": 0.329
+  },
+  {
+   "baseline_movements": 2756,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "low",
+   "month": "2021-03",
+   "official_movements": 1101,
+   "ratio": 0.3995
+  },
+  {
+   "baseline_movements": 3059,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "low",
+   "month": "2021-04",
+   "official_movements": 1501,
+   "ratio": 0.4907
+  },
+  {
+   "baseline_movements": 3369,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "mid",
+   "month": "2021-05",
+   "official_movements": 1964,
+   "ratio": 0.583
+  },
+  {
+   "baseline_movements": 3530,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "mid",
+   "month": "2021-06",
+   "official_movements": 2229,
+   "ratio": 0.6314
+  },
+  {
+   "baseline_movements": 3666,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "mid",
+   "month": "2021-07",
+   "official_movements": 2522,
+   "ratio": 0.6879
+  },
+  {
+   "baseline_movements": 3585,
+   "baseline_year": 2018,
+   "icao": "ZZAE",
+   "load_band": "mid",
+   "month": "2021-08",
+   "official_movements": 2535,
+   "ratio": 0.7071
+  },
+  {
+   "baseline_movements": 3303,
+   "baseline_year": 2018,
+   "icao": "ZZAE",
+   "load_band": "mid",
+   "month": "2021-09",
+   "official_movements": 2275,
+   "ratio": 0.6888
+  },
+  {
+   "baseline_movements": 3039,
+   "baseline_year": 2018,
+   "icao": "ZZAE",
+   "load_band": "mid",
+   "month": "2021-10",
+   "official_movements": 1936,
+   "ratio": 0.6371
+  },
+  {
+   "baseline_movements": 2776,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "mid",
+   "month": "2021-11",
+   "official_movements": 1716,
+   "ratio": 0.6182
+  },
+  {
+   "baseline_movements": 2491,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "mid",
+   "month": "2021-12",
+   "official_movements": 1503,
+   "ratio": 0.6034
+  },
+  {
+   "baseline_movements": 2474,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "mid",
+   "month": "2022-01",
+   "official_movements": 1786,
+   "ratio": 0.7219
+  },
+  {
+   "baseline_movements": 2538,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "mid",
+   "month": "2022-02",
+   "official_movements": 1903,
+   "ratio": 0.7498
+  },
+  {
+   "baseline_movements": 2756,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "mid",
+   "month": "2022-03",
+   "official_movements": 2111,
+   "ratio": 0.766
+  },
+  {
+   "baseline_movements": 3059,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "mid",
+   "month": "2022-04",
+   "official_movements": 2446,
+   "ratio": 0.7996
+  },
+  {
+   "baseline_movements": 3369,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2022-05",
+   "official_movements": 2783,
+   "ratio": 0.8261
+  },
+  {
+   "baseline_movements": 3530,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2022-06",
+   "official_movements": 2931,
+   "ratio": 0.8303
+  },
+  {
+   "baseline_movements": 3666,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2022-07",
+   "official_movements": 3219,
+   "ratio": 0.8781
+  },
+  {
+   "baseline_movements": 3585,
+   "baseline_year": 2018,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2022-08",
+   "official_movements": 3290,
+   "ratio": 0.9177
+  },
+  {
+   "baseline_movements": 3303,
+   "baseline_year": 2018,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2022-09",
+   "official_movements": 3099,
+   "ratio": 0.9382
+  },
+  {
+   "baseline_movements": 3039,
+   "baseline_year": 2018,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2022-10",
+   "official_movements": 2909,
+   "ratio": 0.9572
+  },
+  {
+   "baseline_movements": 2776,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2022-11",
+   "official_movements": 2689,
+   "ratio": 0.9687
+  },
+  {
+   "baseline_movements": 2491,
+   "baseline_year": 2019,
+   "icao": "ZZAE",
+   "load_band": "high",
+   "month": "2022-12",
+   "official_movements": 2510,
+   "ratio": 1.0076
+  },
+  {
+   "baseline_movements": 2427,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "high",
+   "month": "2019-01",
+   "official_movements": 2427,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2532,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "high",
+   "month": "2019-02",
+   "official_movements": 2532,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2748,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "high",
+   "month": "2019-03",
+   "official_movements": 2748,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3080,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "high",
+   "month": "2019-04",
+   "official_movements": 3080,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3366,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "high",
+   "month": "2019-05",
+   "official_movements": 3366,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3583,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "high",
+   "month": "2019-06",
+   "official_movements": 3583,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3686,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "high",
+   "month": "2019-07",
+   "official_movements": 3686,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3560,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "high",
+   "month": "2019-08",
+   "official_movements": 3560,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3379,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "high",
+   "month": "2019-09",
+   "official_movements": 3379,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3057,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "high",
+   "month": "2019-10",
+   "official_movements": 3057,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2741,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "high",
+   "month": "2019-11",
+   "official_movements": 2741,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2489,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "high",
+   "month": "2019-12",
+   "official_movements": 2489,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2427,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "high",
+   "month": "2020-01",
+   "official_movements": 2388,
+   "ratio": 0.9839
+  },
+  {
+   "baseline_movements": 2532,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "high",
+   "month": "2020-02",
+   "official_movements": 2562,
+   "ratio": 1.0118
+  },
+  {
+   "baseline_movements": 2748,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "mid",
+   "month": "2020-03",
+   "official_movements": 1511,
+   "ratio": 0.5499
+  },
+  {
+   "baseline_movements": 3080,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "low",
+   "month": "2020-04",
+   "official_movements": 242,
+   "ratio": 0.0786
+  },
+  {
+   "baseline_movements": 3366,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "low",
+   "month": "2020-05",
+   "official_movements": 394,
+   "ratio": 0.1171
+  },
+  {
+   "baseline_movements": 3583,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "low",
+   "month": "2020-06",
+   "official_movements": 941,
+   "ratio": 0.2626
+  },
+  {
+   "baseline_movements": 3686,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "low",
+   "month": "2020-07",
+   "official_movements": 1032,
+   "ratio": 0.28
+  },
+  {
+   "baseline_movements": 3560,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "low",
+   "month": "2020-08",
+   "official_movements": 1001,
+   "ratio": 0.2812
+  },
+  {
+   "baseline_movements": 3379,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "low",
+   "month": "2020-09",
+   "official_movements": 930,
+   "ratio": 0.2752
+  },
+  {
+   "baseline_movements": 3057,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "low",
+   "month": "2020-10",
+   "official_movements": 783,
+   "ratio": 0.2561
+  },
+  {
+   "baseline_movements": 2741,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "low",
+   "month": "2020-11",
+   "official_movements": 555,
+   "ratio": 0.2025
+  },
+  {
+   "baseline_movements": 2489,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "low",
+   "month": "2020-12",
+   "official_movements": 453,
+   "ratio": 0.182
+  },
+  {
+   "baseline_movements": 2427,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "low",
+   "month": "2021-01",
+   "official_movements": 534,
+   "ratio": 0.22
+  },
+  {
+   "baseline_movements": 2532,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "low",
+   "month": "2021-02",
+   "official_movements": 635,
+   "ratio": 0.2508
+  },
+  {
+   "baseline_movements": 2748,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "low",
+   "month": "2021-03",
+   "official_movements": 853,
+   "ratio": 0.3104
+  },
+  {
+   "baseline_movements": 3080,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "low",
+   "month": "2021-04",
+   "official_movements": 1270,
+   "ratio": 0.4123
+  },
+  {
+   "baseline_movements": 3366,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "low",
+   "month": "2021-05",
+   "official_movements": 1593,
+   "ratio": 0.4733
+  },
+  {
+   "baseline_movements": 3583,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "mid",
+   "month": "2021-06",
+   "official_movements": 1987,
+   "ratio": 0.5546
+  },
+  {
+   "baseline_movements": 3686,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "mid",
+   "month": "2021-07",
+   "official_movements": 2120,
+   "ratio": 0.5751
+  },
+  {
+   "baseline_movements": 3560,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "mid",
+   "month": "2021-08",
+   "official_movements": 2106,
+   "ratio": 0.5916
+  },
+  {
+   "baseline_movements": 3379,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "mid",
+   "month": "2021-09",
+   "official_movements": 1980,
+   "ratio": 0.586
+  },
+  {
+   "baseline_movements": 3057,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "mid",
+   "month": "2021-10",
+   "official_movements": 1691,
+   "ratio": 0.5532
+  },
+  {
+   "baseline_movements": 2741,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "mid",
+   "month": "2021-11",
+   "official_movements": 1411,
+   "ratio": 0.5148
+  },
+  {
+   "baseline_movements": 2489,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "low",
+   "month": "2021-12",
+   "official_movements": 1179,
+   "ratio": 0.4737
+  },
+  {
+   "baseline_movements": 2427,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "mid",
+   "month": "2022-01",
+   "official_movements": 1476,
+   "ratio": 0.6082
+  },
+  {
+   "baseline_movements": 2532,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "mid",
+   "month": "2022-02",
+   "official_movements": 1570,
+   "ratio": 0.6201
+  },
+  {
+   "baseline_movements": 2748,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "mid",
+   "month": "2022-03",
+   "official_movements": 1745,
+   "ratio": 0.635
+  },
+  {
+   "baseline_movements": 3080,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "mid",
+   "month": "2022-04",
+   "official_movements": 2069,
+   "ratio": 0.6718
+  },
+  {
+   "baseline_movements": 3366,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "mid",
+   "month": "2022-05",
+   "official_movements": 2382,
+   "ratio": 0.7077
+  },
+  {
+   "baseline_movements": 3583,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "mid",
+   "month": "2022-06",
+   "official_movements": 2617,
+   "ratio": 0.7304
+  },
+  {
+   "baseline_movements": 3686,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "mid",
+   "month": "2022-07",
+   "official_movements": 2753,
+   "ratio": 0.7469
+  },
+  {
+   "baseline_movements": 3560,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "mid",
+   "month": "2022-08",
+   "official_movements": 2771,
+   "ratio": 0.7784
+  },
+  {
+   "baseline_movements": 3379,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "mid",
+   "month": "2022-09",
+   "official_movements": 2613,
+   "ratio": 0.7733
+  },
+  {
+   "baseline_movements": 3057,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "mid",
+   "month": "2022-10",
+   "official_movements": 2417,
+   "ratio": 0.7906
+  },
+  {
+   "baseline_movements": 2741,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "high",
+   "month": "2022-11",
+   "official_movements": 2258,
+   "ratio": 0.8238
+  },
+  {
+   "baseline_movements": 2489,
+   "baseline_year": 2019,
+   "icao": "ZZAF",
+   "load_band": "high",
+   "month": "2022-12",
+   "official_movements": 2087,
+   "ratio": 0.8385
+  },
+  {
+   "baseline_movements": 2489,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "high",
+   "month": "2019-01",
+   "official_movements": 2489,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2508,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "high",
+   "month": "2019-02",
+   "official_movements": 2508,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2711,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "high",
+   "month": "2019-03",
+   "official_movements": 2711,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3052,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "high",
+   "month": "2019-04",
+   "official_movements": 3052,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3349,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "high",
+   "month": "2019-05",
+   "official_movements": 3349,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3536,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "high",
+   "month": "2019-06",
+   "official_movements": 3536,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3657,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "high",
+   "month": "2019-07",
+   "official_movements": 3657,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3578,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "high",
+   "month": "2019-08",
+   "official_movements": 3578,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3325,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "high",
+   "month": "2019-09",
+   "official_movements": 3325,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3080,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "high",
+   "month": "2019-10",
+   "official_movements": 3080,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2700,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "high",
+   "month": "2019-11",
+   "official_movements": 2700,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2528,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "high",
+   "month": "2019-12",
+   "official_movements": 2528,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2489,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "high",
+   "month": "2020-01",
+   "official_movements": 2456,
+   "ratio": 0.9867
+  },
+  {
+   "baseline_movements": 2508,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "high",
+   "month": "2020-02",
+   "official_movements": 2524,
+   "ratio": 1.0064
+  },
+  {
+   "baseline_movements": 2711,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "mid",
+   "month": "2020-03",
+   "official_movements": 1491,
+   "ratio": 0.55
+  },
+  {
+   "baseline_movements": 3052,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "low",
+   "month": "2020-04",
+   "official_movements": 346,
+   "ratio": 0.1134
+  },
+  {
+   "baseline_movements": 3349,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "low",
+   "month": "2020-05",
+   "official_movements": 446,
+   "ratio": 0.1332
+  },
+  {
+   "baseline_movements": 3536,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "low",
+   "month": "2020-06",
+   "official_movements": 958,
+   "ratio": 0.2709
+  },
+  {
+   "baseline_movements": 3657,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "low",
+   "month": "2020-07",
+   "official_movements": 1200,
+   "ratio": 0.3281
+  },
+  {
+   "baseline_movements": 3578,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "low",
+   "month": "2020-08",
+   "official_movements": 1205,
+   "ratio": 0.3368
+  },
+  {
+   "baseline_movements": 3325,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "low",
+   "month": "2020-09",
+   "official_movements": 1076,
+   "ratio": 0.3236
+  },
+  {
+   "baseline_movements": 3080,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "low",
+   "month": "2020-10",
+   "official_movements": 866,
+   "ratio": 0.2812
+  },
+  {
+   "baseline_movements": 2700,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "low",
+   "month": "2020-11",
+   "official_movements": 646,
+   "ratio": 0.2393
+  },
+  {
+   "baseline_movements": 2528,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "low",
+   "month": "2020-12",
+   "official_movements": 618,
+   "ratio": 0.2445
+  },
+  {
+   "baseline_movements": 2489,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "low",
+   "month": "2021-01",
+   "official_movements": 583,
+   "ratio": 0.2342
+  },
+  {
+   "baseline_movements": 2508,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "low",
+   "month": "2021-02",
+   "official_movements": 744,
+   "ratio": 0.2967
+  },
+  {
+   "baseline_movements": 2711,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "low",
+   "month": "2021-03",
+   "official_movements": 994,
+   "ratio": 0.3667
+  },
+  {
+   "baseline_movements": 3052,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "low",
+   "month": "2021-04",
+   "official_movements": 1401,
+   "ratio": 0.459
+  },
+  {
+   "baseline_movements": 3349,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "mid",
+   "month": "2021-05",
+   "official_movements": 1705,
+   "ratio": 0.5091
+  },
+  {
+   "baseline_movements": 3536,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "mid",
+   "month": "2021-06",
+   "official_movements": 2042,
+   "ratio": 0.5775
+  },
+  {
+   "baseline_movements": 3657,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "mid",
+   "month": "2021-07",
+   "official_movements": 2323,
+   "ratio": 0.6352
+  },
+  {
+   "baseline_movements": 3578,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "mid",
+   "month": "2021-08",
+   "official_movements": 2318,
+   "ratio": 0.6478
+  },
+  {
+   "baseline_movements": 3325,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "mid",
+   "month": "2021-09",
+   "official_movements": 2052,
+   "ratio": 0.6171
+  },
+  {
+   "baseline_movements": 3080,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "mid",
+   "month": "2021-10",
+   "official_movements": 1755,
+   "ratio": 0.5698
+  },
+  {
+   "baseline_movements": 2700,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "mid",
+   "month": "2021-11",
+   "official_movements": 1454,
+   "ratio": 0.5385
+  },
+  {
+   "baseline_movements": 2528,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "mid",
+   "month": "2021-12",
+   "official_movements": 1374,
+   "ratio": 0.5435
+  },
+  {
+   "baseline_movements": 2489,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "mid",
+   "month": "2022-01",
+   "official_movements": 1614,
+   "ratio": 0.6485
+  },
+  {
+   "baseline_movements": 2508,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "mid",
+   "month": "2022-02",
+   "official_movements": 1731,
+   "ratio": 0.6902
+  },
+  {
+   "baseline_movements": 2711,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "mid",
+   "month": "2022-03",
+   "official_movements": 1939,
+   "ratio": 0.7152
+  },
+  {
+   "baseline_movements": 3052,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "mid",
+   "month": "2022-04",
+   "official_movements": 2228,
+   "ratio": 0.73
+  },
+  {
+   "baseline_movements": 3349,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "mid",
+   "month": "2022-05",
+   "official_movements": 2456,
+   "ratio": 0.7334
+  },
+  {
+   "baseline_movements": 3536,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "mid",
+   "month": "2022-06",
+   "official_movements": 2702,
+   "ratio": 0.7641
+  },
+  {
+   "baseline_movements": 3657,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "high",
+   "month": "2022-07",
+   "official_movements": 2959,
+   "ratio": 0.8091
+  },
+  {
+   "baseline_movements": 3578,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "high",
+   "month": "2022-08",
+   "official_movements": 2944,
+   "ratio": 0.8228
+  },
+  {
+   "baseline_movements": 3325,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "high",
+   "month": "2022-09",
+   "official_movements": 2866,
+   "ratio": 0.862
+  },
+  {
+   "baseline_movements": 3080,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "high",
+   "month": "2022-10",
+   "official_movements": 2670,
+   "ratio": 0.8669
+  },
+  {
+   "baseline_movements": 2700,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "high",
+   "month": "2022-11",
+   "official_movements": 2456,
+   "ratio": 0.9096
+  },
+  {
+   "baseline_movements": 2528,
+   "baseline_year": 2019,
+   "icao": "ZZAG",
+   "load_band": "high",
+   "month": "2022-12",
+   "official_movements": 2272,
+   "ratio": 0.8987
+  },
+  {
+   "baseline_movements": 2466,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "high",
+   "month": "2019-01",
+   "official_movements": 2466,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2566,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "high",
+   "month": "2019-02",
+   "official_movements": 2566,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2788,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "high",
+   "month": "2019-03",
+   "official_movements": 2788,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3056,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "high",
+   "month": "2019-04",
+   "official_movements": 3056,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3363,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "high",
+   "month": "2019-05",
+   "official_movements": 3363,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3594,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "high",
+   "month": "2019-06",
+   "official_movements": 3594,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3688,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "high",
+   "month": "2019-07",
+   "official_movements": 3688,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3531,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "high",
+   "month": "2019-08",
+   "official_movements": 3531,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3328,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "high",
+   "month": "2019-09",
+   "official_movements": 3328,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3056,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "high",
+   "month": "2019-10",
+   "official_movements": 3056,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2767,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "high",
+   "month": "2019-11",
+   "official_movements": 2767,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2551,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "high",
+   "month": "2019-12",
+   "official_movements": 2551,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2466,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "high",
+   "month": "2020-01",
+   "official_movements": 2489,
+   "ratio": 1.0093
+  },
+  {
+   "baseline_movements": 2566,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "high",
+   "month": "2020-02",
+   "official_movements": 2566,
+   "ratio": 1.0
+  },
+  {
+   "baseline_movements": 2788,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "mid",
+   "month": "2020-03",
+   "official_movements": 1533,
+   "ratio": 0.5499
+  },
+  {
+   "baseline_movements": 3056,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "low",
+   "month": "2020-04",
+   "official_movements": 296,
+   "ratio": 0.0969
+  },
+  {
+   "baseline_movements": 3363,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "low",
+   "month": "2020-05",
+   "official_movements": 370,
+   "ratio": 0.11
+  },
+  {
+   "baseline_movements": 3594,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "low",
+   "month": "2020-06",
+   "official_movements": 867,
+   "ratio": 0.2412
+  },
+  {
+   "baseline_movements": 3688,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "low",
+   "month": "2020-07",
+   "official_movements": 1144,
+   "ratio": 0.3102
+  },
+  {
+   "baseline_movements": 3531,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "low",
+   "month": "2020-08",
+   "official_movements": 1004,
+   "ratio": 0.2843
+  },
+  {
+   "baseline_movements": 3328,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "low",
+   "month": "2020-09",
+   "official_movements": 986,
+   "ratio": 0.2963
+  },
+  {
+   "baseline_movements": 3056,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "low",
+   "month": "2020-10",
+   "official_movements": 789,
+   "ratio": 0.2582
+  },
+  {
+   "baseline_movements": 2767,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "low",
+   "month": "2020-11",
+   "official_movements": 629,
+   "ratio": 0.2273
+  },
+  {
+   "baseline_movements": 2551,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "low",
+   "month": "2020-12",
+   "official_movements": 447,
+   "ratio": 0.1752
+  },
+  {
+   "baseline_movements": 2466,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "low",
+   "month": "2021-01",
+   "official_movements": 462,
+   "ratio": 0.1873
+  },
+  {
+   "baseline_movements": 2566,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "low",
+   "month": "2021-02",
+   "official_movements": 597,
+   "ratio": 0.2327
+  },
+  {
+   "baseline_movements": 2788,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "low",
+   "month": "2021-03",
+   "official_movements": 801,
+   "ratio": 0.2873
+  },
+  {
+   "baseline_movements": 3056,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "low",
+   "month": "2021-04",
+   "official_movements": 1158,
+   "ratio": 0.3789
+  },
+  {
+   "baseline_movements": 3363,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "low",
+   "month": "2021-05",
+   "official_movements": 1642,
+   "ratio": 0.4883
+  },
+  {
+   "baseline_movements": 3594,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "mid",
+   "month": "2021-06",
+   "official_movements": 1987,
+   "ratio": 0.5529
+  },
+  {
+   "baseline_movements": 3688,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "mid",
+   "month": "2021-07",
+   "official_movements": 2081,
+   "ratio": 0.5643
+  },
+  {
+   "baseline_movements": 3531,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "mid",
+   "month": "2021-08",
+   "official_movements": 2078,
+   "ratio": 0.5885
+  },
+  {
+   "baseline_movements": 3328,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "mid",
+   "month": "2021-09",
+   "official_movements": 1792,
+   "ratio": 0.5385
+  },
+  {
+   "baseline_movements": 3056,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "mid",
+   "month": "2021-10",
+   "official_movements": 1589,
+   "ratio": 0.52
+  },
+  {
+   "baseline_movements": 2767,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "low",
+   "month": "2021-11",
+   "official_movements": 1281,
+   "ratio": 0.463
+  },
+  {
+   "baseline_movements": 2551,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "low",
+   "month": "2021-12",
+   "official_movements": 1155,
+   "ratio": 0.4528
+  },
+  {
+   "baseline_movements": 2466,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "mid",
+   "month": "2022-01",
+   "official_movements": 1434,
+   "ratio": 0.5815
+  },
+  {
+   "baseline_movements": 2566,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "mid",
+   "month": "2022-02",
+   "official_movements": 1532,
+   "ratio": 0.597
+  },
+  {
+   "baseline_movements": 2788,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "mid",
+   "month": "2022-03",
+   "official_movements": 1796,
+   "ratio": 0.6442
+  },
+  {
+   "baseline_movements": 3056,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "mid",
+   "month": "2022-04",
+   "official_movements": 1948,
+   "ratio": 0.6374
+  },
+  {
+   "baseline_movements": 3363,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "mid",
+   "month": "2022-05",
+   "official_movements": 2302,
+   "ratio": 0.6845
+  },
+  {
+   "baseline_movements": 3594,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "mid",
+   "month": "2022-06",
+   "official_movements": 2472,
+   "ratio": 0.6878
+  },
+  {
+   "baseline_movements": 3688,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "mid",
+   "month": "2022-07",
+   "official_movements": 2556,
+   "ratio": 0.6931
+  },
+  {
+   "baseline_movements": 3531,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "mid",
+   "month": "2022-08",
+   "official_movements": 2592,
+   "ratio": 0.7341
+  },
+  {
+   "baseline_movements": 3328,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "mid",
+   "month": "2022-09",
+   "official_movements": 2532,
+   "ratio": 0.7608
+  },
+  {
+   "baseline_movements": 3056,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "mid",
+   "month": "2022-10",
+   "official_movements": 2417,
+   "ratio": 0.7909
+  },
+  {
+   "baseline_movements": 2767,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "mid",
+   "month": "2022-11",
+   "official_movements": 2196,
+   "ratio": 0.7936
+  },
+  {
+   "baseline_movements": 2551,
+   "baseline_year": 2019,
+   "icao": "ZZAC",
+   "load_band": "high",
+   "month": "2022-12",
+   "official_movements": 2131,
+   "ratio": 0.8354
+  },
+  {
+   "baseline_movements": 2460,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2019-01",
+   "official_movements": 2460,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2547,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2019-02",
+   "official_movements": 2547,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2740,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2019-03",
+   "official_movements": 2740,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3013,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2019-04",
+   "official_movements": 3013,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3324,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2019-05",
+   "official_movements": 3324,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3573,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2019-06",
+   "official_movements": 3573,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3679,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2019-07",
+   "official_movements": 3679,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3523,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2019-08",
+   "official_movements": 3523,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3333,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2019-09",
+   "official_movements": 3333,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 3016,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2019-10",
+   "official_movements": 3016,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2789,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2019-11",
+   "official_movements": 2789,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2482,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2019-12",
+   "official_movements": 2482,
+   "ratio": null
+  },
+  {
+   "baseline_movements": 2460,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2020-01",
+   "official_movements": 2494,
+   "ratio": 1.0138
+  },
+  {
+   "baseline_movements": 2547,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2020-02",
+   "official_movements": 2568,
+   "ratio": 1.0082
+  },
+  {
+   "baseline_movements": 2740,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "mid",
+   "month": "2020-03",
+   "official_movements": 1507,
+   "ratio": 0.55
+  },
+  {
+   "baseline_movements": 3013,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "low",
+   "month": "2020-04",
+   "official_movements": 193,
+   "ratio": 0.0641
+  },
+  {
+   "baseline_movements": 3324,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "low",
+   "month": "2020-05",
+   "official_movements": 399,
+   "ratio": 0.12
+  },
+  {
+   "baseline_movements": 3573,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "low",
+   "month": "2020-06",
+   "official_movements": 893,
+   "ratio": 0.2499
+  },
+  {
+   "baseline_movements": 3679,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "low",
+   "month": "2020-07",
+   "official_movements": 1073,
+   "ratio": 0.2917
+  },
+  {
+   "baseline_movements": 3523,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "low",
+   "month": "2020-08",
+   "official_movements": 1101,
+   "ratio": 0.3125
+  },
+  {
+   "baseline_movements": 3333,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "low",
+   "month": "2020-09",
+   "official_movements": 1069,
+   "ratio": 0.3207
+  },
+  {
+   "baseline_movements": 3016,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "low",
+   "month": "2020-10",
+   "official_movements": 892,
+   "ratio": 0.2958
+  },
+  {
+   "baseline_movements": 2789,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "low",
+   "month": "2020-11",
+   "official_movements": 670,
+   "ratio": 0.2402
+  },
+  {
+   "baseline_movements": 2482,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "low",
+   "month": "2020-12",
+   "official_movements": 630,
+   "ratio": 0.2538
+  },
+  {
+   "baseline_movements": 2460,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "low",
+   "month": "2021-01",
+   "official_movements": 673,
+   "ratio": 0.2736
+  },
+  {
+   "baseline_movements": 2547,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "low",
+   "month": "2021-02",
+   "official_movements": 772,
+   "ratio": 0.3031
+  },
+  {
+   "baseline_movements": 2740,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "low",
+   "month": "2021-03",
+   "official_movements": 1040,
+   "ratio": 0.3796
+  },
+  {
+   "baseline_movements": 3013,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "low",
+   "month": "2021-04",
+   "official_movements": 1371,
+   "ratio": 0.455
+  },
+  {
+   "baseline_movements": 3324,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "mid",
+   "month": "2021-05",
+   "official_movements": 1857,
+   "ratio": 0.5587
+  },
+  {
+   "baseline_movements": 3573,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "mid",
+   "month": "2021-06",
+   "official_movements": 2255,
+   "ratio": 0.6311
+  },
+  {
+   "baseline_movements": 3679,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "mid",
+   "month": "2021-07",
+   "official_movements": 2506,
+   "ratio": 0.6812
+  },
+  {
+   "baseline_movements": 3523,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "mid",
+   "month": "2021-08",
+   "official_movements": 2366,
+   "ratio": 0.6716
+  },
+  {
+   "baseline_movements": 3333,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "mid",
+   "month": "2021-09",
+   "official_movements": 2315,
+   "ratio": 0.6946
+  },
+  {
+   "baseline_movements": 3016,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "mid",
+   "month": "2021-10",
+   "official_movements": 1947,
+   "ratio": 0.6456
+  },
+  {
+   "baseline_movements": 2789,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "mid",
+   "month": "2021-11",
+   "official_movements": 1701,
+   "ratio": 0.6099
+  },
+  {
+   "baseline_movements": 2482,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "mid",
+   "month": "2021-12",
+   "official_movements": 1516,
+   "ratio": 0.6108
+  },
+  {
+   "baseline_movements": 2460,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "mid",
+   "month": "2022-01",
+   "official_movements": 1806,
+   "ratio": 0.7341
+  },
+  {
+   "baseline_movements": 2547,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "mid",
+   "month": "2022-02",
+   "official_movements": 1935,
+   "ratio": 0.7597
+  },
+  {
+   "baseline_movements": 2740,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "mid",
+   "month": "2022-03",
+   "official_movements": 2182,
+   "ratio": 0.7964
+  },
+  {
+   "baseline_movements": 3013,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "mid",
+   "month": "2022-04",
+   "official_movements": 2409,
+   "ratio": 0.7995
+  },
+  {
+   "baseline_movements": 3324,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2022-05",
+   "official_movements": 2814,
+   "ratio": 0.8466
+  },
+  {
+   "baseline_movements": 3573,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2022-06",
+   "official_movements": 3107,
+   "ratio": 0.8696
+  },
+  {
+   "baseline_movements": 3679,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2022-07",
+   "official_movements": 3383,
+   "ratio": 0.9195
+  },
+  {
+   "baseline_movements": 3523,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2022-08",
+   "official_movements": 3333,
+   "ratio": 0.9461
+  },
+  {
+   "baseline_movements": 3333,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2022-09",
+   "official_movements": 3158,
+   "ratio": 0.9475
+  },
+  {
+   "baseline_movements": 3016,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2022-10",
+   "official_movements": 2966,
+   "ratio": 0.9834
+  },
+  {
+   "baseline_movements": 2789,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2022-11",
+   "official_movements": 2781,
+   "ratio": 0.9971
+  },
+  {
+   "baseline_movements": 2482,
+   "baseline_year": 2019,
+   "icao": "ZZAH",
+   "load_band": "high",
+   "month": "2022-12",
+   "official_movements": 2574,
+   "ratio": 1.0371
+  }
+ ],
+ "summary": [
+  {
+   "first_month_80": null,
+   "icao": "ZZAA",
+   "ratio_2022": 0.71,
+   "ratio_2022_vs_2018": 0.7242,
+   "ratio_2022_vs_mean": 0.7171,
+   "trough_month": "2020-04",
+   "trough_ratio": 0.0448
+  },
+  {
+   "first_month_80": "2022-08",
+   "icao": "ZZAB",
+   "ratio_2022": 0.88,
+   "ratio_2022_vs_2018": 0.8976,
+   "ratio_2022_vs_mean": 0.8888,
+   "trough_month": "2020-04",
+   "trough_ratio": 0.0482
+  },
+  {
+   "first_month_80": null,
+   "icao": "ZZAD",
+   "ratio_2022": 0.64,
+   "ratio_2022_vs_2018": 0.6528,
+   "ratio_2022_vs_mean": 0.6464,
+   "trough_month": "2020-04",
+   "trough_ratio": 0.1002
+  },
+  {
+   "first_month_80": "2022-06",
+   "icao": "ZZAE",
+   "ratio_2022": 0.93,
+   "ratio_2022_vs_2018": 0.9486,
+   "ratio_2022_vs_mean": 0.9393,
+   "trough_month": "2020-04",
+   "trough_ratio": 0.1128
+  },
+  {
+   "first_month_80": "2022-12",
+   "icao": "ZZAF",
+   "ratio_2022": 0.79,
+   "ratio_2022_vs_2018": 0.8058,
+   "ratio_2022_vs_mean": 0.7979,
+   "trough_month": "2020-04",
+   "trough_ratio": 0.0785
+  },
+  {
+   "first_month_80": "2022-09",
+   "icao": "ZZAG",
+   "ratio_2022": 0.85,
+   "ratio_2022_vs_2018": 0.867,
+   "ratio_2022_vs_mean": 0.8585,
+   "trough_month": "2020-04",
+   "trough_ratio": 0.1134
+  },
+  {
+   "first_month_80": "2022-12",
+   "icao": "ZZAC",
+   "ratio_2022": 0.76,
+   "ratio_2022_vs_2018": 0.7752,
+   "ratio_2022_vs_mean": 0.7676,
+   "trough_month": "2020-04",
+   "trough_ratio": 0.0968
+  },
+  {
+   "first_month_80": "2022-05",
+   "icao": "ZZAH",
+   "ratio_2022": 0.97,
+   "ratio_2022_vs_2018": 0.9894,
+   "ratio_2022_vs_mean": 0.9797,
+   "trough_month": "2020-04",
+   "trough_ratio": 0.0641
+  }
+ ]
+}

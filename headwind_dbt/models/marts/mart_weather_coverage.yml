@@ -1,0 +1,90 @@
+version: 2
+
+models:
+  - name: mart_weather_coverage
+    description: >
+      Share of the hours of each year in each weather class, per study or reserve airport, under the
+      primary scheme. An airport-year with more than 10% of its hours without a METAR report leaves
+      the weather analyses and is listed.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - exact_row_count:
+          name: mart_weather_coverage_spine_is_complete
+          arguments:
+            expected: "({{ var('n_study') }} + {{ var('n_reserve') }}) * 4"
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [icao, year]
+      - dbt_utils.expression_is_true:
+          name: mart_weather_coverage_shares_sum_to_one
+          arguments:
+            expression: >-
+              abs(share_thunderstorm + share_snow_ice + share_low_visibility + share_strong_wind
+              + share_marginal + share_benign + share_unknown - 1) < 1e-9
+      - dbt_utils.expression_is_true:
+          name: mart_weather_coverage_flag_follows_unknown_share
+          arguments:
+            expression: "in_weather_analysis = (share_unknown <= {{ var('max_unknown_share_airport_year') }})"
+    columns:
+      - name: icao
+        description: Airport ICAO code.
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: year
+        description: Calendar year.
+        data_type: integer
+        constraints:
+          - type: not_null
+      - name: hours
+        description: Hours of the year, 8,760 or 8,784.
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: hours_with_report
+        description: Hours with at least one METAR report.
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: share_thunderstorm
+        description: Share of hours classed thunderstorm.
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: share_snow_ice
+        description: Share of hours classed snow_ice.
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: share_low_visibility
+        description: Share of hours classed low_visibility.
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: share_strong_wind
+        description: Share of hours classed strong_wind.
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: share_marginal
+        description: Share of hours classed marginal.
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: share_benign
+        description: Share of hours classed benign.
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: share_unknown
+        description: Share of hours without a report.
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: in_weather_analysis
+        description: True when the share of hours without a report is 10% or less.
+        data_type: boolean
+        constraints:
+          - type: not_null

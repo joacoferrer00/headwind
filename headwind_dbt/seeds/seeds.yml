@@ -1,0 +1,123 @@
+version: 2
+
+seeds:
+  - name: scope_countries
+    description: >
+      States in scope of the airport selection: EU-27, EFTA and the United Kingdom, spelled as the
+      EUROCONTROL traffic file spells STATE_NAME.
+    columns:
+      - name: state_name
+        description: STATE_NAME of the EUROCONTROL airport traffic file.
+        data_tests:
+          - unique
+          - not_null
+      - name: scope_group
+        description: EU-27, EFTA or UK.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["EU-27", "EFTA", "UK"]
+
+  - name: study_airports
+    description: >
+      The 20 study airports and the 5 reserve airports named in the analysis plan, in rank order.
+      Frozen with the plan. The selection model must return exactly this list on the official file.
+    columns:
+      - name: icao
+        description: Airport ICAO code.
+        data_tests:
+          - unique
+          - not_null
+      - name: role
+        description: study or reserve.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["study", "reserve"]
+
+  - name: study_airports_demo
+    description: >
+      The selection planted in the synthetic world of the demo tier: 6 study and 2 reserve airports.
+      The demo build compares the selection model with this list.
+    columns:
+      - name: icao
+        description: Fictitious airport ICAO code.
+        data_tests:
+          - unique
+          - not_null
+      - name: role
+        description: study or reserve.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["study", "reserve"]
+
+  - name: baseline_overrides
+    description: >
+      Airport and calendar months whose baseline is a year other than 2019, each with its source.
+    config:
+      column_types:
+        month_num: integer
+        baseline_year: integer
+    columns:
+      - name: icao
+        description: Airport ICAO code.
+        data_tests:
+          - not_null
+      - name: month_num
+        description: Calendar month, 1 to 12.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+                quote: false
+      - name: baseline_year
+        description: Year whose same calendar month serves as the baseline.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [2018]
+                quote: false
+      - name: source
+        description: Evidence for the override.
+        data_tests:
+          - not_null
+
+  - name: known_source_gaps
+    description: >
+      Days that the publisher left out of a source, each with the evidence read from the file. A
+      missing day that is not listed here fails ingestion and the monthly profile test.
+    config:
+      column_types:
+        gap_date: date
+    columns:
+      - name: source
+        description: Source name, as in the source lock.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["opensky_flights"]
+      - name: gap_date
+        description: UTC day without a row.
+        data_tests:
+          - unique
+          - not_null
+      - name: evidence
+        description: File name and counts that show the gap.
+        data_tests:
+          - not_null
+
+  - name: airport_labels
+    description: >
+      City name used as the label of a study or reserve airport. The municipality field of
+      OurAirports names the suburb for several of them, so the label has its own list.
+    columns:
+      - name: icao
+        description: Airport ICAO code.
+        data_tests:
+          - unique
+          - not_null
+      - name: city_label
+        description: City name for labels.
+        data_tests:
+          - not_null

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "data_kind": "placeholder",
+  "finding_url": "../",
+  "interval_level": 95,
+  "headline": "Placeholder sentence: flights that landed in bad weather spent 3.0 more minutes in the air than the same route in clear weather that month.",
+  "question": "How many more minutes do flights spend in the air when they land in bad weather at one of Europe's 20 busiest airports, compared with the same route in clear weather that month? And is the gap smaller in quiet months?",
+  "scope": {
+    "airports": "Europe's 20 busiest",
+    "period": "2019 to 2022"
+  },
+  "bands": {
+    "busy": {
+      "label": "Busy months",
+      "definition": "when the airport handled at least 80% of its usual traffic"
+    },
+    "quiet": {
+      "label": "Quiet months",
+      "definition": "when the airport handled under half of its usual traffic",
+      "limit": "The quiet months hold one winter and two springs, and they also differ in fleet and carrier mix."
+    }
+  },
+  "classes": [
+    {
+      "key": "thunderstorm",
+      "label": "Thunderstorm",
+      "role": "pooled",
+      "note": null,
+      "busy": { "estimate": 4.0, "ci_lo": 3.0, "ci_hi": 5.0, "n_flights": 4000 },
+      "quiet": { "estimate": 2.0, "ci_lo": 1.0, "ci_hi": 3.0, "n_flights": 1000 }
+    },
+    {
+      "key": "snow_ice",
+      "label": "Snow and ice",
+      "role": "pooled",
+      "note": null,
+      "busy": { "estimate": 3.0, "ci_lo": 2.0, "ci_hi": 4.0, "n_flights": 3000 },
+      "quiet": { "estimate": 2.0, "ci_lo": 1.0, "ci_hi": 3.0, "n_flights": 1000 }
+    },
+    {
+      "key": "low_visibility",
+      "label": "Low visibility",
+      "role": "pooled",
+      "note": null,
+      "busy": { "estimate": 2.0, "ci_lo": 1.5, "ci_hi": 2.5, "n_flights": 5000 },
+      "quiet": { "estimate": 1.0, "ci_lo": 0.0, "ci_hi": 2.0, "n_flights": 2000 }
+    },
+    {
+      "key": "strong_wind",
+      "label": "Strong wind",
+      "role": "descriptive",
+      "note": "Descriptive only: strong wind at the airport moves with the upper winds that change flight time.",
+      "busy": { "estimate": 1.0, "ci_lo": 0.0, "ci_hi": 2.0, "n_flights": 6000 },
+      "quiet": { "estimate": 1.0, "ci_lo": 0.0, "ci_hi": 2.0, "n_flights": 2000 }
+    }
+  ],
+  "pooled": {
+    "label": "Thunderstorm, snow and fog together",
+    "note": null,
+    "busy": { "estimate": 3.0, "ci_lo": 2.5, "ci_hi": 3.5, "n_flights": 12000 },
+    "quiet": { "estimate": 1.5, "ci_lo": 0.5, "ci_hi": 2.5, "n_flights": 4000 },
+    "difference": { "estimate": 1.5, "ci_lo": 0.0, "ci_hi": 3.0 }
+  },
+  "limits": [
+    "Cancelled, diverted and ground-held flights are invisible in tracked time.",
+    "Upper winds and weather at the origin are only partly controlled."
+  ]
+}

@@ -1,0 +1,147 @@
+version: 2
+
+models:
+  - name: int_weather_hourly
+    description: >
+      Weather class of every study and reserve airport in every UTC hour of 2019 to 2022, under the
+      three registered schemes. The spine is complete: an hour without a METAR report is present
+      with the class unknown. An hour takes the worst report it holds, in the order thunderstorm,
+      snow_ice, low_visibility, strong_wind, marginal, benign.
+    data_tests:
+      - exact_row_count:
+          name: int_weather_hourly_spine_is_complete
+          arguments:
+            expected: "({{ var('n_study') }} + {{ var('n_reserve') }}) * (date_diff('day', date '{{ var('period_start') }}', date '{{ var('period_end') }}') + 1) * 24"
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [icao, hour_utc_at]
+      - dbt_utils.expression_is_true:
+          name: int_weather_hourly_unknown_exactly_when_no_report
+          arguments:
+            expression: >-
+              (n_reports = 0) = (class_primary = 'unknown')
+              and (n_reports = 0) = (class_lenient = 'unknown')
+              and (n_reports = 0) = (class_strict = 'unknown')
+    columns:
+      - name: icao
+        description: Airport ICAO code.
+        data_tests:
+          - not_null
+      - name: hour_utc_at
+        description: Start of the UTC hour.
+        data_tests:
+          - not_null
+      - name: weather_date
+        description: UTC date of the hour.
+        data_tests:
+          - not_null
+      - name: n_reports
+        description: METAR reports in the hour.
+        data_tests:
+          - not_null
+      - name: min_visibility_m
+        description: Lowest visibility reported in the hour, in metres. NULL without a report.
+      - name: class_primary
+        description: >
+          Class under the primary scheme: visibility under 1,500 m is low visibility, a vicinity
+          thunderstorm and light snow are marginal.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: &weather_classes
+                  - thunderstorm
+                  - snow_ice
+                  - low_visibility
+                  - strong_wind
+                  - marginal
+                  - benign
+                  - unknown
+      - name: class_lenient
+        description: >
+          Class under the lenient scheme: visibility under 3,000 m, and a vicinity thunderstorm and
+          light snow count as events.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: *weather_classes
+      - name: class_strict
+        description: Class under the strict scheme, with visibility under 800 m and the rest as primary.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: *weather_classes
+
+unit_tests:
+  - name: classify_weather_boundaries
+    description: >
+      The registered weather rule on one airport-day. Each hour holds one case: a thunderstorm at
+      the station against one in the vicinity, moderate against light snow, freezing rain, drifting
+      snow, the visibility thresholds of the three schemes at their rounded edges, strong and gusty
+      wind, the worst report of an hour, and an hour without a report.
+    model: int_weather_hourly
+    overrides:
+      vars:
+        period_start: "2019-01-01"
+        period_end: "2019-01-01"
+    given:
+      - input: ref('int_airports_ranked')
+        rows:
+          - {icao: ZZAA, role: study}
+          - {icao: ZZZZ, role: none}
+      - input: ref('stg_iem__metar')
+        format: csv
+        rows: |
+          icao,report_at,visibility_m,gust_kt,wind_kt,wx_codes,has_thunderstorm,has_vicinity_thunderstorm,has_snow,has_light_snow,has_freezing_precipitation
+          ZZAA,2019-01-01 00:20:00+00,10000,,8,,false,false,false,false,false
+          ZZAA,2019-01-01 01:20:00+00,8000,,8,+TSRA,true,false,false,false,false
+          ZZAA,2019-01-01 02:20:00+00,10000,,8,VCTS,false,true,false,false,false
+          ZZAA,2019-01-01 03:20:00+00,5000,,8,SHSN,false,false,true,false,false
+          ZZAA,2019-01-01 04:20:00+00,5000,,8,-SN,false,false,false,true,false
+          ZZAA,2019-01-01 05:20:00+00,5000,,8,-FZRA,false,false,false,false,true
+          ZZAA,2019-01-01 06:20:00+00,1500,,8,BR,false,false,false,false,false
+          ZZAA,2019-01-01 07:20:00+00,1450,,8,BR,false,false,false,false,false
+          ZZAA,2019-01-01 08:20:00+00,800,,8,FG,false,false,false,false,false
+          ZZAA,2019-01-01 09:20:00+00,750,,8,FG,false,false,false,false,false
+          ZZAA,2019-01-01 10:20:00+00,2950,,8,BR,false,false,false,false,false
+          ZZAA,2019-01-01 11:20:00+00,10000,35,20,,false,false,false,false,false
+          ZZAA,2019-01-01 12:20:00+00,10000,,25,,false,false,false,false,false
+          ZZAA,2019-01-01 13:20:00+00,10000,25,15,,false,false,false,false,false
+          ZZAA,2019-01-01 14:20:00+00,10000,24,15,,false,false,false,false,false
+          ZZAA,2019-01-01 15:20:00+00,7950,,8,,false,false,false,false,false
+          ZZAA,2019-01-01 16:20:00+00,,,8,,false,false,false,false,false
+          ZZAA,2019-01-01 17:20:00+00,10000,,8,DRSN,false,false,false,false,false
+          ZZAA,2019-01-01 18:20:00+00,10000,,8,,false,false,false,false,false
+          ZZAA,2019-01-01 18:50:00+00,400,,8,FG,false,false,false,false,false
+          ZZAA,2019-01-01 19:20:00+00,400,,8,FG,false,false,false,false,false
+          ZZAA,2019-01-01 19:50:00+00,3000,,8,TS,true,false,false,false,false
+          ZZAA,2019-01-01 20:20:00+00,10000,,8,-RA,false,false,false,false,false
+          ZZAA,2019-01-01 21:59:00+00,10000,,8,,false,false,false,false,false
+          ZZZZ,2019-01-01 23:20:00+00,10000,,8,,false,false,false,false,false
+    expect:
+      format: csv
+      rows: |
+        icao,hour_utc_at,n_reports,class_primary,class_lenient,class_strict
+        ZZAA,2019-01-01 00:00:00+00,1,benign,benign,benign
+        ZZAA,2019-01-01 01:00:00+00,1,thunderstorm,thunderstorm,thunderstorm
+        ZZAA,2019-01-01 02:00:00+00,1,marginal,thunderstorm,marginal
+        ZZAA,2019-01-01 03:00:00+00,1,snow_ice,snow_ice,snow_ice
+        ZZAA,2019-01-01 04:00:00+00,1,marginal,snow_ice,marginal
+        ZZAA,2019-01-01 05:00:00+00,1,snow_ice,snow_ice,snow_ice
+        ZZAA,2019-01-01 06:00:00+00,1,marginal,low_visibility,marginal
+        ZZAA,2019-01-01 07:00:00+00,1,low_visibility,low_visibility,marginal
+        ZZAA,2019-01-01 08:00:00+00,1,low_visibility,low_visibility,marginal
+        ZZAA,2019-01-01 09:00:00+00,1,low_visibility,low_visibility,low_visibility
+        ZZAA,2019-01-01 10:00:00+00,1,marginal,low_visibility,marginal
+        ZZAA,2019-01-01 11:00:00+00,1,strong_wind,strong_wind,strong_wind
+        ZZAA,2019-01-01 12:00:00+00,1,strong_wind,strong_wind,strong_wind
+        ZZAA,2019-01-01 13:00:00+00,1,marginal,marginal,marginal
+        ZZAA,2019-01-01 14:00:00+00,1,benign,benign,benign
+        ZZAA,2019-01-01 15:00:00+00,1,marginal,marginal,marginal
+        ZZAA,2019-01-01 16:00:00+00,1,marginal,marginal,marginal
+        ZZAA,2019-01-01 17:00:00+00,1,marginal,marginal,marginal
+        ZZAA,2019-01-01 18:00:00+00,2,low_visibility,low_visibility,low_visibility
+        ZZAA,2019-01-01 19:00:00+00,2,thunderstorm,thunderstorm,thunderstorm
+        ZZAA,2019-01-01 20:00:00+00,1,marginal,marginal,marginal
+        ZZAA,2019-01-01 21:00:00+00,1,benign,benign,benign
+        ZZAA,2019-01-01 22:00:00+00,0,unknown,unknown,unknown
+        ZZAA,2019-01-01 23:00:00+00,0,unknown,unknown,unknown

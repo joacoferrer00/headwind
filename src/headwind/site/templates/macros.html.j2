@@ -1,0 +1,24 @@
+{% macro data_table(t) %}
+<div class="scroll" tabindex="0" role="region" aria-label="{{ t.caption }}">
+<table>
+<caption><span>{{ t.caption }}</span></caption>
+<thead><tr>{% for h in t.head %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for row in t.rows %}
+<tr><th scope="row">{{ row[0] }}</th>{% for cell in row[1:] %}<td>{{ cell }}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endmacro %}
+
+{% macro details(tables, label="Data table") %}
+<details>
+<summary>{{ label }}</summary>
+{% for t in tables %}{{ data_table(t) }}{% endfor %}
+</details>
+{% endmacro %}
+
+{% macro limit() %}
+<p class="limit"><b>Limit:</b> {{ caller() }}</p>
+{% endmacro %}

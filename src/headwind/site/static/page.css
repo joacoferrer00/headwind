@@ -1,0 +1,186 @@
+/* Layout of the finding page. Mobile first. Colours live in tokens.css. */
+* { box-sizing: border-box; }
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 var(--sans);
+  -webkit-text-size-adjust: 100%;
+}
+body { margin: 0; }
+h1, h2, h3, p, figure, ul { margin: 0; }
+p, li, figcaption { text-wrap: pretty; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.skip { position: absolute; left: -999rem; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--paper); padding: 0.5rem; z-index: 2; }
+
+/* ---- top ---- */
+/* One measure for every block: 78rem wide, never closer than 20px to the edge. */
+body { --edge: max(20px, calc((100% - 78rem) / 2)); }
+.banner { background: var(--ink); color: var(--paper); padding: 0.5rem var(--edge); font-size: 0.9375rem; font-weight: 600; }
+.banner span { font-weight: 400; }
+.mast, .stage { background: var(--desk); }
+.mast { display: flex; justify-content: space-between; align-items: baseline; padding: 0.25rem var(--edge) 0; }
+.mast-name { font: 600 1.25rem/1.2 var(--serif); }
+.mast-name a { text-decoration: none; }
+.mast-name span { display: none; font: 400 0.9375rem/1.2 var(--sans); color: var(--ink-soft); }
+.mast nav { display: flex; gap: 1rem; }
+.mast nav a { padding: 0.75rem 0; font-size: 0.9375rem; }
+
+/* ---- stage ---- */
+.stage { padding: 0.75rem var(--edge) 2rem; border-bottom: 1px solid var(--ink); }
+.stage h1 { font: 400 1.5rem/1.2 var(--serif); letter-spacing: -0.01em; text-wrap: pretty; }
+.stage h1 strong { font-weight: 700; color: var(--blue); }
+.stage .ci { color: var(--ink-soft); }
+.stage h1 .ci { font-size: 0.68em; letter-spacing: 0; white-space: nowrap; }
+.rest { font: 400 1.0625rem/1.4 var(--serif); }
+.caution, .terms, .subhead { font-size: 0.9375rem; line-height: 1.5; }
+.subhead { color: var(--ink-soft); }
+/* In one column the picture follows the headline, so a phone shows it on the first
+   screen. The way into the full page and the terms come after it. */
+.stage-in { display: flex; flex-direction: column; gap: 0.75rem; }
+.stage-text { display: contents; }
+.stage-figure { order: 1; }
+.fly { order: 2; }
+.caution, .terms, .subhead { order: 3; }
+.fly { margin-top: 0.5rem; font-size: 0.9375rem; color: var(--ink-soft); }
+.fly a { display: block; width: fit-content; margin-bottom: 0.625rem; padding: 0.5rem 0.875rem; background: var(--ink); color: var(--paper); font-weight: 600; text-decoration: none; }
+.fly a:hover { background: var(--blue); }
+.stage-figure { width: 100%; max-width: 42rem; margin-top: 0.25rem; }
+.slot { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; }
+.slot .chart { position: absolute; inset: 0; width: 100%; height: 100%; --paper: var(--desk); }
+[hidden] { display: none; }
+.stage figcaption { margin-top: 0.75rem; font-size: 0.9375rem; line-height: 1.45; }
+
+/* ---- receipt ---- */
+.receipt a { display: inline-block; padding: 0.5rem 0; }
+.receipt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.5rem; padding: 0.375rem var(--edge); line-height: 1.45; border-bottom: 1px solid var(--rule); font-size: 0.875rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+/* ---- bands ---- */
+/* The picker inside runs past the text column to both edges, scroll bar included. */
+.band { padding: 3.5rem var(--edge) 0; overflow-x: clip; }
+#method { padding-bottom: 5rem; }
+h2 { font: 600 2.25rem/1.1 var(--serif); letter-spacing: -0.015em; }
+.intro { max-width: 40rem; margin-top: 1rem; }
+.finding { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--ink); }
+h3 { margin-bottom: 0.625rem; font: 600 1.0625rem/1.3 var(--sans); }
+.body > * + * { margin-top: 1rem; }
+.body > p, .body > ul { max-width: 40rem; }
+.body > p + ul { margin-top: 0.5rem; }
+.claim { font: 400 1.4375rem/1.34 var(--serif); text-wrap: pretty; }
+.plain { padding-left: 1.125rem; }
+.plain li + li { margin-top: 0.5rem; }
+.limit { max-width: 40rem; font-size: 0.9375rem; line-height: 1.45; color: var(--ink-soft); }
+.limit b { color: var(--ink); }
+
+/* ---- figures ---- */
+.finding figure { margin-top: 1.75rem; }
+.finding .body > figure:first-child { margin-top: 0; }
+.finding figure > p { max-width: 40rem; margin-top: 1rem; }
+.finding figcaption { max-width: 40rem; margin-bottom: 1rem; font-weight: 600; line-height: 1.4; }
+.how { display: block; margin-top: 0.375rem; font-weight: 400; font-size: 0.9375rem; color: var(--ink-soft); }
+figure .limit { margin-top: 0.875rem; }
+.stage .limit { margin-top: 0.5rem; }
+.chart { display: block; width: 100%; height: auto; }
+.wide { display: none; }
+.key { display: inline-block; width: 1.75rem; vertical-align: 0.25em; border-top: 2px solid var(--ink); }
+.key.ghost { margin-left: 0.5rem; border-top: 1px solid var(--grey); }
+.panels { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 1.25rem 20px; }
+
+/* ---- tables ---- */
+details { margin-top: 0.875rem; font-size: 0.9375rem; }
+summary { cursor: pointer; padding: 0.625rem 0; text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+.scroll { position: relative; overflow-x: auto; max-width: 100%; }
+details .scroll { margin-top: 0.5rem; }
+details .scroll + .scroll { margin-top: 1.5rem; }
+table { border-collapse: collapse; font-size: 0.875rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+caption { padding-bottom: 0.5rem; text-align: left; color: var(--ink-soft); }
+/* The caption stays in view when the table under it scrolls sideways. */
+caption span { position: sticky; left: 0; display: inline-block; max-width: min(40rem, 100vw - 60px); }
+td, tbody th, #events thead th { white-space: nowrap; }
+#sample td:last-child, #run td, #run tbody th, #sensitivity td:nth-child(2) { white-space: normal; }
+#sample details:first-of-type td:last-child { min-width: 16rem; }
+#run .scroll { max-width: 46rem; }
+th, td { padding: 0.3125rem 0 0.3125rem 1rem; border-bottom: 1px solid var(--rule); text-align: right; vertical-align: top; }
+th:first-child { padding-left: 0; text-align: left; font-weight: 400; }
+thead th, thead th:first-child { font-weight: 600; vertical-align: bottom; border-bottom-color: var(--ink); }
+#sample td, #run td, #sample thead th, #run thead th, #sensitivity td:nth-child(2), #sensitivity thead th:nth-child(2) { text-align: left; }
+
+/* On a phone the first column stays while the rest scrolls, and a line says so. */
+.js .scroll[tabindex] caption span::after { content: " Scroll sideways for more columns."; color: var(--ink); font-weight: 600; }
+.scroll[tabindex] tbody th, .scroll[tabindex] thead th:first-child { position: sticky; left: 0; z-index: 1; background: var(--paper); }
+.stage .scroll[tabindex] tbody th, .stage .scroll[tabindex] thead th:first-child { background: var(--desk); }
+.scroll[tabindex] tbody th, .scroll[tabindex] thead th:first-child { box-shadow: 1px 0 0 var(--rule); padding-right: 0.5rem; }
+
+/* ---- picker ---- */
+.picker { margin: 3rem calc(50% - 50vw) 0; padding: 1.5rem calc(50vw - 50%); background: var(--desk); }
+.bridge { max-width: 40rem; }
+.picker-control { margin-top: 1rem; }
+.picker label { display: block; font-weight: 600; }
+.picker select { width: 100%; margin-top: 0.375rem; padding: 0.625rem; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); font: inherit; }
+.picker-text { max-width: 44rem; margin-top: 0.875rem; font: 400 1.1875rem/1.42 var(--serif); }
+.js [data-hub] { cursor: pointer; }
+.chart .on .hit { fill: var(--focus); }
+.chart .on text { font-weight: 700; fill: var(--ink); }
+.chart .on .f { stroke: var(--ink); stroke-width: 2.5; }
+.picked .fade [data-hub]:not(.on) :is(path, circle) { opacity: 0.35; }
+.panels .on { background: var(--focus); box-shadow: 0 0 0 5px var(--focus); }
+
+/* ---- contents of a band ---- */
+.jump { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: 0.75rem; font-size: 0.9375rem; }
+.jump a { padding: 0.5rem 0; }
+
+.foot p + p { margin-top: 0.5rem; }
+.foot { padding: 1.25rem var(--edge) 2rem; border-top: 1px solid var(--ink); font-size: 0.9375rem; }
+
+.moved { max-width: 40rem; padding: 3rem 20px; }
+
+@media (max-width: 779px) {
+  .scroll tbody th { white-space: normal; min-width: 7rem; max-width: 9rem; }
+}
+
+@media (min-width: 780px) {
+  .wide { display: block; }
+  .mast-name span { display: inline; }
+  .narrow { display: none; }
+  .chart.wide, .panels { max-width: 860px; }
+  .panels { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .fly a { display: inline-block; margin: 0 0.5rem 0 0; }
+  .slot { aspect-ratio: 4 / 3; }
+  .slot .chart.wide { max-width: none; }
+  .stage h1 { font-size: 2.25rem; line-height: 1.14; }
+  .rest { font-size: 1.3125rem; }
+  .picker select { width: auto; min-width: 18rem; }
+}
+
+/* Between a phone and two full columns, the caption stands beside the chart. */
+@media (min-width: 940px) and (max-width: 1199px) {
+  .stage-figure { display: grid; grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 0 2rem; max-width: none; }
+  .stage-figure .slot { grid-row: 1 / span 3; }
+  .stage-figure figcaption { margin-top: 0; }
+  .stage-data { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1120px) {
+  .finding { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2rem; }
+  h3 { margin-bottom: 0; }
+  .body > .claim:first-child, .body > p:first-child { margin-top: -0.25rem; }
+  .picker-in { padding-left: 17rem; }
+  .picker h3 { margin-bottom: 0.375rem; }
+  h2 { font-size: 2.75rem; }
+}
+
+@media (min-width: 1200px) {
+  .stage { padding-block: 1.75rem 2.5rem; }
+  .stage-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.75rem; }
+  .stage-text { display: block; }
+  .stage-text > * + * { margin-top: 1rem; }
+  .fly { padding-top: 0.5rem; }
+  .stage-figure { max-width: none; margin-top: 0; }
+  .stage h1 { font-size: 2.75rem; line-height: 1.12; }
+}
+
+@media print {
+  .picker-control, .fly { display: none; }
+}

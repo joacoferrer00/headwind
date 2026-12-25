@@ -1,0 +1,51 @@
+[
+ {
+  "break": "Session time zone set to Europe/Paris",
+  "caught": true,
+  "expected_failing_test": "date test on int_flights_touching_hubs",
+  "id": "M0",
+  "tier": "demo"
+ },
+ {
+  "break": "Empty strings read as values",
+  "caught": true,
+  "expected_failing_test": "not_empty_string",
+  "id": "M1",
+  "tier": "demo"
+ },
+ {
+  "break": "Duplicate flights kept",
+  "caught": true,
+  "expected_failing_test": "unique flight_id",
+  "id": "M2",
+  "tier": "demo"
+ },
+ {
+  "break": "Weather joined one hour off",
+  "caught": true,
+  "expected_failing_test": "matched-hour test",
+  "id": "M3",
+  "tier": "demo"
+ },
+ {
+  "break": "Visibility read in the wrong unit",
+  "caught": true,
+  "expected_failing_test": "low-visibility share test",
+  "id": "M4",
+  "tier": "demo"
+ },
+ {
+  "break": "Baseline taken from raw counts",
+  "caught": true,
+  "expected_failing_test": "January and February ratio band",
+  "id": "M5",
+  "tier": "demo"
+ },
+ {
+  "break": "Pooled difference without cells",
+  "caught": true,
+  "expected_failing_test": "composition trap test",
+  "id": "M6",
+  "tier": "demo"
+ }
+]

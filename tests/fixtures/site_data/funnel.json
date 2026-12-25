@@ -1,0 +1,4610 @@
+[
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 924,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 919,
+  "share_of_first": 0.9946,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 748,
+  "share_of_first": 0.8095,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 684,
+  "share_of_first": 0.7403,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 670,
+  "share_of_first": 0.7251,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 670,
+  "share_of_first": 0.7251,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 19144,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 19029,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 15890,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 14741,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 14454,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 14454,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 5912,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 5877,
+  "share_of_first": 0.9941,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 4848,
+  "share_of_first": 0.82,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 4493,
+  "share_of_first": 0.76,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 4404,
+  "share_of_first": 0.7449,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 4375,
+  "share_of_first": 0.74,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 508,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 505,
+  "share_of_first": 0.9941,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 411,
+  "share_of_first": 0.8091,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 376,
+  "share_of_first": 0.7402,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 368,
+  "share_of_first": 0.7244,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 368,
+  "share_of_first": 0.7244,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 6832,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 6791,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 5671,
+  "share_of_first": 0.8301,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 5261,
+  "share_of_first": 0.7701,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 5158,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 5158,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 2772,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 2755,
+  "share_of_first": 0.9939,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 2273,
+  "share_of_first": 0.82,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 2107,
+  "share_of_first": 0.7601,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 2065,
+  "share_of_first": 0.7449,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 2051,
+  "share_of_first": 0.7399,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 524,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 521,
+  "share_of_first": 0.9943,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 424,
+  "share_of_first": 0.8092,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 388,
+  "share_of_first": 0.7405,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 380,
+  "share_of_first": 0.7252,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 380,
+  "share_of_first": 0.7252,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 8853,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 8800,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 7348,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 6817,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 6684,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 6684,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 3234,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 3215,
+  "share_of_first": 0.9941,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 2652,
+  "share_of_first": 0.82,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 2458,
+  "share_of_first": 0.76,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 2409,
+  "share_of_first": 0.7449,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 2393,
+  "share_of_first": 0.74,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 718,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 714,
+  "share_of_first": 0.9944,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 582,
+  "share_of_first": 0.8106,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 531,
+  "share_of_first": 0.7396,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 521,
+  "share_of_first": 0.7256,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAA",
+  "n": 521,
+  "share_of_first": 0.7256,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 15037,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 14947,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 12481,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 11578,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 11353,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAA",
+  "n": 11353,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 4470,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 4443,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 3665,
+  "share_of_first": 0.8199,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 3397,
+  "share_of_first": 0.76,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 3330,
+  "share_of_first": 0.745,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAA",
+  "n": 3308,
+  "share_of_first": 0.74,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 1037,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 1032,
+  "share_of_first": 0.9952,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 840,
+  "share_of_first": 0.81,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 767,
+  "share_of_first": 0.7396,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 752,
+  "share_of_first": 0.7252,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 752,
+  "share_of_first": 0.7252,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 15088,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 14997,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 12523,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 11618,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 11391,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 11391,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 6377,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 6339,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 5229,
+  "share_of_first": 0.82,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 4847,
+  "share_of_first": 0.7601,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 4751,
+  "share_of_first": 0.745,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 4719,
+  "share_of_first": 0.74,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 419,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 417,
+  "share_of_first": 0.9952,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 339,
+  "share_of_first": 0.8091,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 310,
+  "share_of_first": 0.7399,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 304,
+  "share_of_first": 0.7255,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 304,
+  "share_of_first": 0.7255,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 9881,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 9822,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 8201,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 7608,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 7460,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 7460,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 2787,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 2770,
+  "share_of_first": 0.9939,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 2285,
+  "share_of_first": 0.8199,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 2118,
+  "share_of_first": 0.76,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 2076,
+  "share_of_first": 0.7449,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 2062,
+  "share_of_first": 0.7399,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 439,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 437,
+  "share_of_first": 0.9954,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 356,
+  "share_of_first": 0.8109,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 325,
+  "share_of_first": 0.7403,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 318,
+  "share_of_first": 0.7244,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 318,
+  "share_of_first": 0.7244,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 8822,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 8769,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 7322,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 6793,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 6661,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 6661,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 3483,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 3462,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 2856,
+  "share_of_first": 0.82,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 2647,
+  "share_of_first": 0.76,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 2595,
+  "share_of_first": 0.745,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 2577,
+  "share_of_first": 0.7399,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 774,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 770,
+  "share_of_first": 0.9948,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 627,
+  "share_of_first": 0.8101,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 573,
+  "share_of_first": 0.7403,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 561,
+  "share_of_first": 0.7248,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAB",
+  "n": 561,
+  "share_of_first": 0.7248,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 12399,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 12325,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 10291,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 9547,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 9361,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAB",
+  "n": 9361,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 4858,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 4829,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 3984,
+  "share_of_first": 0.8201,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 3692,
+  "share_of_first": 0.76,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 3619,
+  "share_of_first": 0.745,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAB",
+  "n": 3595,
+  "share_of_first": 0.74,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 1077,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 1072,
+  "share_of_first": 0.9954,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 872,
+  "share_of_first": 0.8097,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 797,
+  "share_of_first": 0.74,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 781,
+  "share_of_first": 0.7252,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 781,
+  "share_of_first": 0.7252,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 16716,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 16616,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 13874,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 12871,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 12621,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 12621,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 5331,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 5299,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 4371,
+  "share_of_first": 0.8199,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 4052,
+  "share_of_first": 0.7601,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 3972,
+  "share_of_first": 0.7451,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 3945,
+  "share_of_first": 0.74,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 534,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 531,
+  "share_of_first": 0.9944,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 433,
+  "share_of_first": 0.8109,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 395,
+  "share_of_first": 0.7397,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 387,
+  "share_of_first": 0.7247,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 387,
+  "share_of_first": 0.7247,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 9281,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 9225,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 7703,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 7146,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 7007,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 7007,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 3019,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 3001,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 2476,
+  "share_of_first": 0.8201,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 2294,
+  "share_of_first": 0.7599,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 2249,
+  "share_of_first": 0.7449,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 2234,
+  "share_of_first": 0.74,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 375,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 373,
+  "share_of_first": 0.9947,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 304,
+  "share_of_first": 0.8107,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 278,
+  "share_of_first": 0.7413,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 272,
+  "share_of_first": 0.7253,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 272,
+  "share_of_first": 0.7253,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 9617,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 9559,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 7982,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 7405,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 7261,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 7261,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 2429,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 2414,
+  "share_of_first": 0.9938,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 1992,
+  "share_of_first": 0.8201,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 1846,
+  "share_of_first": 0.76,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 1810,
+  "share_of_first": 0.7452,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 1797,
+  "share_of_first": 0.7398,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 771,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 767,
+  "share_of_first": 0.9948,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 625,
+  "share_of_first": 0.8106,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 571,
+  "share_of_first": 0.7406,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 559,
+  "share_of_first": 0.725,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAD",
+  "n": 559,
+  "share_of_first": 0.725,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 14061,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 13977,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 11671,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 10827,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 10616,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAD",
+  "n": 10616,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 5369,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 5337,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 4403,
+  "share_of_first": 0.8201,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 4080,
+  "share_of_first": 0.7599,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 4000,
+  "share_of_first": 0.745,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAD",
+  "n": 3973,
+  "share_of_first": 0.74,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 986,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 981,
+  "share_of_first": 0.9949,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 799,
+  "share_of_first": 0.8103,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 730,
+  "share_of_first": 0.7404,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 715,
+  "share_of_first": 0.7252,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 715,
+  "share_of_first": 0.7252,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 16104,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 16007,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 13366,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 12400,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 12159,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 12159,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 5737,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 5703,
+  "share_of_first": 0.9941,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 4704,
+  "share_of_first": 0.8199,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 4360,
+  "share_of_first": 0.76,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 4274,
+  "share_of_first": 0.745,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 4245,
+  "share_of_first": 0.7399,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 388,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 386,
+  "share_of_first": 0.9948,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 314,
+  "share_of_first": 0.8093,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 287,
+  "share_of_first": 0.7397,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 281,
+  "share_of_first": 0.7242,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 281,
+  "share_of_first": 0.7242,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 8810,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 8757,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 7312,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 6784,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 6652,
+  "share_of_first": 0.7551,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 6652,
+  "share_of_first": 0.7551,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 2613,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 2597,
+  "share_of_first": 0.9939,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 2143,
+  "share_of_first": 0.8201,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 1986,
+  "share_of_first": 0.76,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 1947,
+  "share_of_first": 0.7451,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 1934,
+  "share_of_first": 0.7401,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 376,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 374,
+  "share_of_first": 0.9947,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 305,
+  "share_of_first": 0.8112,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 278,
+  "share_of_first": 0.7394,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 273,
+  "share_of_first": 0.7261,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 273,
+  "share_of_first": 0.7261,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 8345,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 8295,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 6926,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 6426,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 6300,
+  "share_of_first": 0.7549,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 6300,
+  "share_of_first": 0.7549,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 3426,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 3405,
+  "share_of_first": 0.9939,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 2809,
+  "share_of_first": 0.8199,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 2604,
+  "share_of_first": 0.7601,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 2552,
+  "share_of_first": 0.7449,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 2535,
+  "share_of_first": 0.7399,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 810,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 806,
+  "share_of_first": 0.9951,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 656,
+  "share_of_first": 0.8099,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 599,
+  "share_of_first": 0.7395,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 587,
+  "share_of_first": 0.7247,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAE",
+  "n": 587,
+  "share_of_first": 0.7247,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 12084,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 12011,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 10030,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 9305,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 9123,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAE",
+  "n": 9123,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 3951,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 3927,
+  "share_of_first": 0.9939,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 3240,
+  "share_of_first": 0.82,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 3003,
+  "share_of_first": 0.7601,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 2943,
+  "share_of_first": 0.7449,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAE",
+  "n": 2924,
+  "share_of_first": 0.7401,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 777,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 773,
+  "share_of_first": 0.9949,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 629,
+  "share_of_first": 0.8095,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 575,
+  "share_of_first": 0.74,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 563,
+  "share_of_first": 0.7246,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 563,
+  "share_of_first": 0.7246,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 15612,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 15518,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 12958,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 12021,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 11787,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 11787,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 4854,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 4825,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 3980,
+  "share_of_first": 0.8199,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 3689,
+  "share_of_first": 0.76,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 3616,
+  "share_of_first": 0.745,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 3592,
+  "share_of_first": 0.74,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 512,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 509,
+  "share_of_first": 0.9941,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 415,
+  "share_of_first": 0.8105,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 379,
+  "share_of_first": 0.7402,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 371,
+  "share_of_first": 0.7246,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 371,
+  "share_of_first": 0.7246,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 8237,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 8188,
+  "share_of_first": 0.9941,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 6837,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 6342,
+  "share_of_first": 0.7699,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 6219,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 6219,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 3098,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 3079,
+  "share_of_first": 0.9939,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 2540,
+  "share_of_first": 0.8199,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 2354,
+  "share_of_first": 0.7598,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 2308,
+  "share_of_first": 0.745,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 2293,
+  "share_of_first": 0.7402,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 415,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 413,
+  "share_of_first": 0.9952,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 336,
+  "share_of_first": 0.8096,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 307,
+  "share_of_first": 0.7398,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 301,
+  "share_of_first": 0.7253,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 301,
+  "share_of_first": 0.7253,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 8655,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 8603,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 7184,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 6664,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 6535,
+  "share_of_first": 0.7551,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 6535,
+  "share_of_first": 0.7551,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 2801,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 2784,
+  "share_of_first": 0.9939,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 2297,
+  "share_of_first": 0.8201,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 2129,
+  "share_of_first": 0.7601,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 2087,
+  "share_of_first": 0.7451,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 2073,
+  "share_of_first": 0.7401,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 655,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 652,
+  "share_of_first": 0.9954,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 531,
+  "share_of_first": 0.8107,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 485,
+  "share_of_first": 0.7405,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 475,
+  "share_of_first": 0.7252,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAF",
+  "n": 475,
+  "share_of_first": 0.7252,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 11453,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 11384,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 9506,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 8819,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 8647,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAF",
+  "n": 8647,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 4443,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 4416,
+  "share_of_first": 0.9939,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 3643,
+  "share_of_first": 0.8199,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 3377,
+  "share_of_first": 0.7601,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 3310,
+  "share_of_first": 0.745,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAF",
+  "n": 3288,
+  "share_of_first": 0.74,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 729,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 725,
+  "share_of_first": 0.9945,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 590,
+  "share_of_first": 0.8093,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 539,
+  "share_of_first": 0.7394,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 529,
+  "share_of_first": 0.7257,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 529,
+  "share_of_first": 0.7257,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 18044,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 17936,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 14977,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 13894,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 13623,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 13623,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 5034,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 5004,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 4128,
+  "share_of_first": 0.82,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 3826,
+  "share_of_first": 0.76,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 3750,
+  "share_of_first": 0.7449,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 3725,
+  "share_of_first": 0.74,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 507,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 504,
+  "share_of_first": 0.9941,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 411,
+  "share_of_first": 0.8107,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 375,
+  "share_of_first": 0.7396,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 368,
+  "share_of_first": 0.7258,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 368,
+  "share_of_first": 0.7258,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 8235,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 8186,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 6835,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 6341,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 6217,
+  "share_of_first": 0.7549,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 6217,
+  "share_of_first": 0.7549,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 3255,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 3235,
+  "share_of_first": 0.9939,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 2669,
+  "share_of_first": 0.82,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 2474,
+  "share_of_first": 0.7601,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 2425,
+  "share_of_first": 0.745,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 2409,
+  "share_of_first": 0.7401,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 448,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 446,
+  "share_of_first": 0.9955,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 363,
+  "share_of_first": 0.8103,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 332,
+  "share_of_first": 0.7411,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 325,
+  "share_of_first": 0.7254,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 325,
+  "share_of_first": 0.7254,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 9886,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 9827,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 8205,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 7612,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 7464,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 7464,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 2806,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 2789,
+  "share_of_first": 0.9939,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 2301,
+  "share_of_first": 0.82,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 2133,
+  "share_of_first": 0.7602,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 2090,
+  "share_of_first": 0.7448,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 2076,
+  "share_of_first": 0.7398,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 708,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 704,
+  "share_of_first": 0.9944,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 573,
+  "share_of_first": 0.8093,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 524,
+  "share_of_first": 0.7401,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 513,
+  "share_of_first": 0.7246,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAG",
+  "n": 513,
+  "share_of_first": 0.7246,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 12786,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 12709,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 10612,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 9845,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 9653,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAG",
+  "n": 9653,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 5390,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 5358,
+  "share_of_first": 0.9941,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 4420,
+  "share_of_first": 0.82,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 4096,
+  "share_of_first": 0.7599,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 4016,
+  "share_of_first": 0.7451,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAG",
+  "n": 3989,
+  "share_of_first": 0.7401,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 840,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 836,
+  "share_of_first": 0.9952,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 680,
+  "share_of_first": 0.8095,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 622,
+  "share_of_first": 0.7405,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 609,
+  "share_of_first": 0.725,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 609,
+  "share_of_first": 0.725,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 14530,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 14443,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 12060,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 11188,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 10970,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 10970,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 5971,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 5935,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 4896,
+  "share_of_first": 0.82,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 4538,
+  "share_of_first": 0.76,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 4448,
+  "share_of_first": 0.7449,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 4419,
+  "share_of_first": 0.7401,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 505,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 502,
+  "share_of_first": 0.9941,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 409,
+  "share_of_first": 0.8099,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 374,
+  "share_of_first": 0.7406,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 366,
+  "share_of_first": 0.7248,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 366,
+  "share_of_first": 0.7248,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 7046,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 7004,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 5848,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 5425,
+  "share_of_first": 0.7699,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 5320,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 5320,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 3142,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 3123,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 2576,
+  "share_of_first": 0.8199,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 2388,
+  "share_of_first": 0.76,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 2341,
+  "share_of_first": 0.7451,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 2325,
+  "share_of_first": 0.74,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 368,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 366,
+  "share_of_first": 0.9946,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 298,
+  "share_of_first": 0.8098,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 272,
+  "share_of_first": 0.7391,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 267,
+  "share_of_first": 0.7255,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 267,
+  "share_of_first": 0.7255,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 9374,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 9318,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 7780,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 7218,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 7077,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 7077,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 3583,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 3562,
+  "share_of_first": 0.9941,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 2938,
+  "share_of_first": 0.82,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 2723,
+  "share_of_first": 0.76,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 2669,
+  "share_of_first": 0.7449,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 2651,
+  "share_of_first": 0.7399,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 677,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 674,
+  "share_of_first": 0.9956,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 548,
+  "share_of_first": 0.8095,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 501,
+  "share_of_first": 0.74,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 491,
+  "share_of_first": 0.7253,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAC",
+  "n": 491,
+  "share_of_first": 0.7253,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 10901,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 10836,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 9048,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 8394,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 8230,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAC",
+  "n": 8230,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 4566,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 4539,
+  "share_of_first": 0.9941,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 3744,
+  "share_of_first": 0.82,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 3470,
+  "share_of_first": 0.76,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 3402,
+  "share_of_first": 0.7451,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAC",
+  "n": 3379,
+  "share_of_first": 0.74,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 752,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 748,
+  "share_of_first": 0.9947,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 609,
+  "share_of_first": 0.8098,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 556,
+  "share_of_first": 0.7394,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 545,
+  "share_of_first": 0.7247,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 545,
+  "share_of_first": 0.7247,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 16760,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 16659,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 13911,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 12905,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 12654,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 12654,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 6099,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 6062,
+  "share_of_first": 0.9939,
+  "step": "not_self_loop",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 5001,
+  "share_of_first": 0.82,
+  "step": "origin_resolved",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 4635,
+  "share_of_first": 0.76,
+  "step": "complete_track",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 4544,
+  "share_of_first": 0.745,
+  "step": "duration_in_bounds",
+  "year": 2019
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 4513,
+  "share_of_first": 0.74,
+  "step": "weather_known",
+  "year": 2019
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 364,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 362,
+  "share_of_first": 0.9945,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 295,
+  "share_of_first": 0.8104,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 269,
+  "share_of_first": 0.739,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 264,
+  "share_of_first": 0.7253,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 264,
+  "share_of_first": 0.7253,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 8031,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 7983,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 6666,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 6184,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 6063,
+  "share_of_first": 0.7549,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 6063,
+  "share_of_first": 0.7549,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 2412,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 2398,
+  "share_of_first": 0.9942,
+  "step": "not_self_loop",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 1978,
+  "share_of_first": 0.8201,
+  "step": "origin_resolved",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 1833,
+  "share_of_first": 0.76,
+  "step": "complete_track",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 1797,
+  "share_of_first": 0.745,
+  "step": "duration_in_bounds",
+  "year": 2020
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 1785,
+  "share_of_first": 0.74,
+  "step": "weather_known",
+  "year": 2020
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 380,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 378,
+  "share_of_first": 0.9947,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 308,
+  "share_of_first": 0.8105,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 281,
+  "share_of_first": 0.7395,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 276,
+  "share_of_first": 0.7263,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 276,
+  "share_of_first": 0.7263,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 9940,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 9880,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 8250,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 7654,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 7505,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 7505,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 3499,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 3478,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 2869,
+  "share_of_first": 0.8199,
+  "step": "origin_resolved",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 2659,
+  "share_of_first": 0.7599,
+  "step": "complete_track",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 2607,
+  "share_of_first": 0.7451,
+  "step": "duration_in_bounds",
+  "year": 2021
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 2589,
+  "share_of_first": 0.7399,
+  "step": "weather_known",
+  "year": 2021
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 647,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 644,
+  "share_of_first": 0.9954,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 524,
+  "share_of_first": 0.8099,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 479,
+  "share_of_first": 0.7403,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 469,
+  "share_of_first": 0.7249,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "adverse",
+  "icao": "ZZAH",
+  "n": 469,
+  "share_of_first": 0.7249,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 11763,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 11692,
+  "share_of_first": 0.994,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 9763,
+  "share_of_first": 0.83,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 9058,
+  "share_of_first": 0.77,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 8881,
+  "share_of_first": 0.755,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "benign",
+  "icao": "ZZAH",
+  "n": 8881,
+  "share_of_first": 0.755,
+  "step": "weather_known",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 5060,
+  "share_of_first": 1.0,
+  "step": "scoped_arrivals",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 5030,
+  "share_of_first": 0.9941,
+  "step": "not_self_loop",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 4149,
+  "share_of_first": 0.82,
+  "step": "origin_resolved",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 3846,
+  "share_of_first": 0.7601,
+  "step": "complete_track",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 3770,
+  "share_of_first": 0.7451,
+  "step": "duration_in_bounds",
+  "year": 2022
+ },
+ {
+  "group": "other",
+  "icao": "ZZAH",
+  "n": 3744,
+  "share_of_first": 0.7399,
+  "step": "weather_known",
+  "year": 2022
+ }
+]

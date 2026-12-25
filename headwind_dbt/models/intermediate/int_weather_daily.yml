@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: int_weather_daily
+    description: >
+      Day class of every study and reserve airport on every UTC date of 2019 to 2022, under the
+      primary scheme. Hours are counted inside the day window, 05:00 to 21:59 UTC (17 hours). The
+      class follows the registered precedence: adverse with at least 2 window hours of one class
+      (the worst class when several qualify), unknown when over 10% of the window hours have no
+      report, marginal with at least 2 window hours that are adverse or marginal, else benign. A day
+      with 2 fog hours and 5 hours without a report is adverse_low_visibility.
+    data_tests:
+      - exact_row_count:
+          name: int_weather_daily_spine_is_complete
+          arguments:
+            expected: "({{ var('n_study') }} + {{ var('n_reserve') }}) * (date_diff('day', date '{{ var('period_start') }}', date '{{ var('period_end') }}') + 1)"
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [icao, weather_date]
+      - dbt_utils.expression_is_true:
+          name: int_weather_daily_window_hours_sum_to_17
+          arguments:
+            expression: >-
+              window_hours_thunderstorm + window_hours_snow_ice + window_hours_low_visibility
+              + window_hours_strong_wind + window_hours_marginal + window_hours_benign
+              + window_hours_unknown = 17
+    columns:
+      - name: icao
+        description: Airport ICAO code.
+        data_tests:
+          - not_null
+      - name: weather_date
+        description: UTC date.
+        data_tests:
+          - not_null
+      - name: window_hours_thunderstorm
+        description: Window hours classed thunderstorm.
+      - name: window_hours_snow_ice
+        description: Window hours classed snow_ice.
+      - name: window_hours_low_visibility
+        description: Window hours classed low_visibility.
+      - name: window_hours_strong_wind
+        description: Window hours classed strong_wind.
+      - name: window_hours_marginal
+        description: Window hours classed marginal.
+      - name: window_hours_benign
+        description: Window hours classed benign.
+      - name: window_hours_unknown
+        description: Window hours without a report.
+      - name: adverse_hours_any
+        description: Hours of the whole UTC day in any of the four adverse classes.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 24
+      - name: day_class
+        description: Day class under the primary scheme.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - adverse_thunderstorm
+                  - adverse_snow_ice
+                  - adverse_low_visibility
+                  - adverse_strong_wind
+                  - unknown
+                  - marginal
+                  - benign

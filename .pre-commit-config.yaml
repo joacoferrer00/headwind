@@ -1,27 +1,45 @@
+# Every hook runs from the project environment (`uv sync` installs the tools),
+# so a commit fetches nothing from the network.
+#
+# SQL lint is left to `uv run headwind check`: the dbt templater opens the
+# DuckDB file of the profile, which a running build holds locked.
 repos:
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
-    hooks:
-      - id: trailing-whitespace
-      - id: end-of-file-fixer
-      - id: check-yaml
-
-  # Local hook running sqlfluff from the project venv (must be on PATH, i.e. commit
-  # from the activated venv). The dbt templater (set in .sqlfluff) needs dbt-bigquery
-  # + the project's dbt_packages; the upstream hook's isolated env cannot resolve dbt's
-  # namespace packages, so we reuse the working project environment instead.
   - repo: local
     hooks:
-      - id: sqlfluff-lint
-        name: sqlfluff lint (dbt templater)
-        entry: sqlfluff lint
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --frozen --no-sync ruff check --fix --force-exclude
         language: system
-        types: [sql]
-        pass_filenames: true
-
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.17
-    hooks:
-      - id: ruff
-        args: [--fix]
+        types_or: [python, pyi]
+        require_serial: true
       - id: ruff-format
+        name: ruff format
+        entry: uv run --frozen --no-sync ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+      - id: trailing-whitespace
+        name: trim trailing whitespace
+        entry: uv run --frozen --no-sync trailing-whitespace-fixer
+        language: system
+        types: [text]
+      - id: end-of-file-fixer
+        name: fix end of files
+        entry: uv run --frozen --no-sync end-of-file-fixer
+        language: system
+        types: [text]
+      - id: check-yaml
+        name: check yaml
+        entry: uv run --frozen --no-sync check-yaml
+        language: system
+        types: [yaml]
+      - id: check-toml
+        name: check toml
+        entry: uv run --frozen --no-sync check-toml
+        language: system
+        types: [toml]
+      - id: check-merge-conflict
+        name: check for merge conflicts
+        entry: uv run --frozen --no-sync check-merge-conflict
+        language: system
+        types: [text]

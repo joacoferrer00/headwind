@@ -1,0 +1,422 @@
+# Headwind pre-registration: every threshold, band, specification, decision rule
+# and headline sentence of docs/analysis-plan.md, in the form the code reads.
+#
+# This file is frozen by the tag analysis-plan-v1, together with the plan.
+# analysis/prereg.lock holds the sha256 of both files. A change after the tag
+# is a deviation: it is logged in docs/deviations.md with its date and reason,
+# and the lock is rewritten in the same commit.
+#
+# Where this file and docs/analysis-plan.md disagree, the plan wins and this
+# file is corrected through a logged deviation.
+
+version = 1
+plan = "docs/analysis-plan.md"
+tag = "analysis-plan-v1"
+registered_on = "2026-12-24"
+
+[period]
+first_month = "2019-01"
+last_month = "2022-12"
+months = 48
+time_zone = "UTC"                # every day, hour, 6-hour block, month and ISO week
+
+[outcome]
+name = "tracked_minutes"         # first to last message received from the aircraft
+site_label = "time in the air"
+unit = "minutes"
+
+# --- airports ---------------------------------------------------------------
+
+[selection]
+metric = "official_ifr_movements_2019"
+source = "eurocontrol_airport_traffic"
+scope = ["EU-27", "EFTA", "UK"]
+year = 2019                      # the rule uses 2019 data only
+n_study = 20
+n_reserve = 5                    # ranks 21 to 25, for the top-25 check
+min_days_reported = 360
+min_month_ratio = 0.2            # every 2019 month against the median 2019 month
+max_month_ratio = 5.0
+order = ["movements_desc", "icao"]
+never_used_to_select = ["opensky_capture", "metar_coverage"]
+study = [
+    "EDDF", "EHAM", "LFPG", "EGLL", "LEMD", "EDDM", "LEBL", "LIRF", "EGKK", "LOWW",
+    "LSZH", "EKCH", "ENGM", "EIDW", "LIMC", "ESSA", "EBBR", "EDDL", "LFPO", "LPPT",
+]
+reserve = ["LGAV", "LEPA", "EGCC", "EGSS", "EFHK"]
+
+[baseline]
+year = 2019
+match = "same_calendar_month"
+
+[[baseline.overrides]]
+icao = "LIMC"
+months = [8, 9, 10]
+year = 2018
+reason = "The 2019 closure of Milan Linate moved traffic to Malpensa in these months."
+
+# --- weather events ---------------------------------------------------------
+
+[weather]
+source = "iem_metar"
+# Worst first. An airport-hour takes the worst report in that UTC hour.
+class_order = [
+    "thunderstorm", "snow_ice", "low_visibility", "strong_wind",
+    "marginal", "benign", "unknown",
+]
+adverse_classes = ["thunderstorm", "snow_ice", "low_visibility", "strong_wind"]
+candidate_classes = ["thunderstorm", "snow_ice", "low_visibility"]  # may enter the pooled estimates
+descriptive_classes = ["strong_wind"]    # it moves with the upper wind that changes flight time
+excluded_and_counted = ["marginal"]      # left out of both sides of every contrast
+unknown = "no_report_in_the_hour"        # never folded into benign
+visibility_metres_per_mile = 1609.344
+visibility_round_to_m = 50
+# A flight's exposure is the worst class in the hour of last contact and the hour before.
+exposure_hours_before = 1
+# Airport-years above this share of unknown hours leave the weather analyses and are listed.
+max_unknown_share_airport_year = 0.10
+# Benign needs a visibility value at or above the threshold, so a report without one is marginal at best.
+report_without_visibility = "not_benign"
+
+[weather.tokens]
+# How the rule reads the present-weather field of the station files. The archive
+# writes space-separated tokens, each an optional intensity or vicinity prefix
+# followed by two-letter codes with no separator ("+TSRA", "-SHSN", "VCTS").
+# Fixed on the token format alone, before any outcome was read.
+thunderstorm_code = "TS"         # at the station: a token that holds TS and does not start with the vicinity prefix
+vicinity_prefix = "VC"           # "VCTS" is a thunderstorm in the vicinity
+snow_code = "SN"                 # a token that holds SN and does not start with the vicinity prefix
+snow_excluded_codes = ["DRSN", "BLSN"]   # drifting and blowing snow are no precipitation: marginal
+light_prefix = "-"               # a snow token starting with "-" is light snow; none or "+" is moderate or heavy
+freezing_codes = ["FZRA", "FZDZ"]        # a token that holds either one, at any intensity
+any_other_token = "marginal"     # any other token keeps the report out of benign
+
+# The three schemes share one rule and differ in the values below.
+# thunderstorm: TS at the station; a vicinity report (VCTS) counts only where stated.
+# snow_ice: moderate or heavy SN, any FZRA or FZDZ; light snow counts only where stated.
+# low_visibility: visibility under the threshold.
+# strong_wind: gust or mean wind at or above the thresholds.
+# benign: visibility at or above benign_min_visibility_m, no weather code, gust under marginal_gust_kt.
+# marginal: anything else short of benign (rain, mist, light snow, reduced visibility, gust from marginal_gust_kt).
+
+[weather.primary]
+low_visibility_below_m = 1500
+vicinity_thunderstorm_counts = false
+light_snow_counts = false
+strong_wind_gust_kt = 35
+strong_wind_mean_kt = 25
+marginal_gust_kt = 25
+benign_min_visibility_m = 8000
+
+[weather.lenient]
+low_visibility_below_m = 3000
+vicinity_thunderstorm_counts = true
+light_snow_counts = true
+strong_wind_gust_kt = 35
+strong_wind_mean_kt = 25
+marginal_gust_kt = 25
+benign_min_visibility_m = 8000
+
+[weather.strict]
+low_visibility_below_m = 800
+vicinity_thunderstorm_counts = false
+light_snow_counts = false
+strong_wind_gust_kt = 35
+strong_wind_mean_kt = 25
+marginal_gust_kt = 25
+benign_min_visibility_m = 8000
+
+[day]
+scheme = "primary"
+window_first_hour_utc = 5        # 05:00
+window_last_hour_utc = 21        # to 21:59
+min_hours = 2
+# Evaluated in this order. adverse: at least min_hours window hours of one class,
+# the worst class when several qualify. unknown: over max_unknown_share of the
+# window hours without a report. marginal: at least min_hours window hours
+# adverse or marginal. Otherwise benign.
+precedence = ["adverse", "unknown", "marginal", "benign"]
+max_unknown_share = 0.10
+
+# --- class eligibility ------------------------------------------------------
+
+[eligibility]
+# A candidate class enters the pooled estimates only if all three rules hold.
+# Computed once, then frozen and reused in every band and every variant.
+lift = 3.0                       # rule 1: share of weather-coded delay minutes over share of arrivals
+lift_months = "all"              # rule 1 runs over all 48 months
+weather_coded_causes = ["W", "D"]
+monotone_delay = ["benign", "marginal", "adverse"]  # rule 1: delay per arrival rises in this order
+treated_weeks = 20               # rule 2: distinct ISO weeks with a treated arrival in a contributing cell
+wind_check = 0.5                 # rule 3: abs(departure estimate) under this many minutes
+band = "high"                    # rules 2 and 3 run in the high-load band
+scheme = "primary"
+airports = "study"
+frozen = true
+control_scheme = "primary"       # control days are always defined on the primary thresholds
+control_adverse_classes = ["thunderstorm", "snow_ice", "low_visibility", "strong_wind"]
+not_estimable = "not_holding"    # an alternative that cannot be estimated counts as not holding
+failing_classes = "published_as_descriptive"
+
+# --- design shared by the flight estimates ----------------------------------
+
+[design]
+unit = "arrival"
+both_endpoints_resolved = true
+track_tolerance_m = 1000         # first and last altitude against airport elevation
+duration_min_minutes = 15
+duration_max_hours = 16
+route_median_lower_factor = 0.6
+route_median_upper_factor = 1.8  # upper bound = max(factor x median, median + add)
+route_median_upper_add_minutes = 60
+winsor_lower_percentile = 1      # per route
+winsor_upper_percentile = 99
+cell = ["directed_route", "year_month", "block"]
+block_hours = 6                  # UTC arrival block
+treated = "exposure_in_a_pooled_class"
+control = "benign_exposure_on_a_day_with_no_adverse_hour"
+control_max_adverse_hours = 0
+benign_on_adverse_day = "excluded_and_counted"
+estimator = "within_cell_mean_difference"
+cell_weight = "n1*n0/(n1+n0)"    # equal to OLS with cell fixed effects
+min_effect = 0.5                 # smallest effect of interest, minutes per arrival in bad weather
+
+[operations]
+# 0.5 min per arrival in bad weather is 5 aircraft-hours for every 600 arrivals that land in it.
+min_effect = 0.5
+ac_hours = 5
+arr_ref = 600
+
+[load]
+metric = "official_movements_over_same_month_of_baseline_year"
+high = 0.80                      # high: ratio of 0.80 or more
+low = 0.50                       # low: ratio under 0.50; mid: between
+baseline_year_band = "high"      # every month of 2019 is high
+
+[inference]
+cluster = "iso_week"             # across all airports
+interval = "t"
+level = 0.95
+degrees_of_freedom = "treated_weeks_minus_1"
+combination_variance = "per_week_scores_of_all_terms"  # one week can feed several terms
+bootstrap = "week_block"
+bootstrap_draws = 500
+bootstrap_on = ["P", "L"]        # primary specification only
+bootstrap_interval = "percentile"
+interval_that_decides = "wider"
+seed = 20261224
+min_flights_published = 30
+
+# --- analyses and decision rules --------------------------------------------
+
+[tests]
+confirmatory = ["P", "L"]        # fixed order; L is read only if P is "yes"
+descriptive = ["G", "H", "Q", "R", "C"]
+
+[p]
+estimand = "pooled_gap_high_load"
+band = "high"
+airports = "study"
+classes = "eligible"
+verdicts = ["yes", "negligible", "inconclusive"]
+min_estimate = 0.5               # yes: estimate of 0.5 min or more,
+interval_above = 0.0             #      interval above 0, placebo passes,
+alternatives_required = 3        #      and it holds in at least 3
+alternatives_total = 4           #      of 4 alternatives
+negligible_band = 0.5            # negligible: interval inside -0.5 to 0.5
+holds = "same_sign_with_interval_above_0"
+
+[l]
+estimand = "class_standardised_difference_high_minus_low"
+read_only_if_p = "yes"
+verdicts = ["yes", "no", "inconclusive", "not_assessable", "not_read"]
+routes = "contributing_cell_in_both_bands"
+min_classes = 2                  # not assessable with fewer participating classes
+treated_weeks_high = 20          # a class takes part with at least this many treated weeks at high load
+treated_weeks_low = 10           # and this many at low load, on those routes
+weights = "treated_high_share_primary"   # class share of treated high-load arrivals, primary specification
+min_estimate = 0.5
+interval_above = 0.0
+alternatives_required = 3
+alternatives_total = 4
+no_band = 0.5                    # no: interval inside -0.5 to 0.5
+mid_load_value = "published_no_role_in_the_rule"
+class_differences = "published"
+
+[placebo]
+sample = "control"
+treatment = "weather_at_the_same_airport_and_hour_lag_days_later"
+lag_days = 7
+bound = 0.5                      # passes when its 95% interval lies inside -0.5 to 0.5
+min_margin = 0.5                 # and the P estimate minus the placebo estimate is 0.5 or more
+
+[g]
+estimand = "all_cause_atfm_arrival_delay_per_arrival_adverse_vs_benign_days"
+cell = ["airport", "year_month"]
+blank_delay = "zero_when_arrivals_exist"
+role = "descriptive"
+
+[h]
+estimand = "per_airport_gap_high_load_shrunk_toward_the_mean"
+reliability = 0.5                # ranking published only at this reliability or more
+below = "airports_reported_as_indistinguishable"
+role = "descriptive"
+
+[r]
+estimand = "official_monthly_ratio_to_same_month_of_baseline_year"
+annual_year = 2022
+trailing_months = 3
+recovered_ratio = 0.8            # first month with the trailing ratio at this level
+role = "descriptive"
+
+[c]
+estimand = "opensky_resolved_movements_over_official_movements"
+grain = ["airport", "month"]
+role = "descriptive"
+
+[funnel]
+grain = ["airport", "year", "weather_class"]
+survival_gap_points = 5          # a larger gap between adverse and benign arrivals at any step is stated
+
+[crossq]
+verdicts = ["yes", "no", "inconclusive", "not_assessable"]
+statistic = "pearson_r"
+window = ["2019-01", "2020-02"]  # the per-airport gap is measured on these months only
+x = "unshrunk"                   # sign flipped; the shrunk version is reported beside it
+x_sign = "flipped"
+y = "official_2022_movements_over_baseline_year"
+min_treated = 30                 # airports with fewer treated flights in the window drop out
+min_airports = 18                # not assessable under this count
+reliability = 0.5                # not assessable when reliability of the same estimates is under this
+yes_level = 0.95                 # yes: Fisher interval at this level excludes 0
+loo_min_abs_r = 0.3              # and every leave-one-out r keeps the sign with at least this size
+no_level = 0.90                  # no: interval at this level
+no_band = 0.3                    # inside -0.3 to 0.3
+reported = ["shrunk", "top25", "base_2018", "base_mean"]
+
+# --- specifications ---------------------------------------------------------
+
+[primary]
+id = "primary"
+role = "decision"
+tests = ["P", "L"]
+scheme = "primary"               # weather scheme of the treated side
+exposure = "event_hour_and_hour_before"
+bands = "official_ratio"
+control = "benign_exposure_on_a_day_with_no_adverse_hour"
+airports = "study"
+
+# The four alternatives of the "3 of 4" rule. Each changes one thing against the
+# primary specification. The class set, the L class list and the weights w_k come
+# from the primary specification in all four.
+
+[[decision_specs]]
+name = "lenient"
+p_id = "lenient"
+l_id = "lenient"
+label = "Lenient thresholds (visibility 3,000 m, vicinity thunderstorms and light snow count)"
+scheme = "lenient"               # treated side only; control stays primary
+
+[[decision_specs]]
+name = "strict"
+p_id = "strict"
+l_id = "strict"
+label = "Strict thresholds (visibility 800 m)"
+scheme = "strict"
+
+[[decision_specs]]
+name = "hour_only"
+p_id = "hour_only"
+l_id = "hour_only"
+label = "Exposure from the arrival hour only"
+exposure = "event_hour_only"
+
+[[decision_specs]]
+name = "calendar_window"
+p_id = "pre_shock_high"
+l_id = "calendar_low"
+label = "Calendar windows in place of the traffic ratio"
+bands = "calendar"
+high_window = ["2019-01", "2020-02"]
+low_window = ["2020-04", "2021-03"]      # used by L only
+
+# Reported sensitivity, outside the decision rules. Never cut: a variant that
+# cannot run is logged in docs/deviations.md.
+
+[[reported_specs]]
+id = "day_exposure"
+needs = "flights"
+label = "Exposure by adverse day, the unit of the ground-delay estimate"
+exposure = "day_class"
+
+[[reported_specs]]
+id = "control_any_benign"
+needs = "flights"
+label = "Any benign arrival as control"
+control = "any_benign_exposure"
+
+[[reported_specs]]
+id = "drop_top1pct_dates"
+needs = "flights"
+label = "Top 1% of dates by adverse arrivals removed"
+drop_top_date_share = 0.01
+
+[[reported_specs]]
+id = "top25"
+needs = "flights"
+label = "Top 25 airports (study plus reserve)"
+airports = "study_and_reserve"
+
+[[reported_specs]]
+id = "leave_one_out"
+needs = "flights"
+label = "Leave one airport out (range over the 20 airports)"
+leave_one_out = true
+
+[[reported_specs]]
+id = "base_year_recovery"
+needs = "official"
+analyses = ["R", "Q"]
+label = "Recovery against 2018 and against the 2018 to 2019 mean"
+base_years = ["2018", "mean_2018_2019"]
+
+# --- verdict reasons and headline sentences ---------------------------------
+
+[inconclusive_reasons]
+# The one recorded reason when P is inconclusive. The five keys are the enum,
+# and they are checked in the order written here.
+no_eligible_class = "No class passed the three eligibility rules, so no pooled estimate exists."
+placebo = "The estimate is 0.5 min or more with its interval above 0, and the placebo did not pass."
+alternatives = "The estimate is 0.5 min or more with its interval above 0 and the placebo passed, and it held in fewer than 3 of 4 alternatives."
+negative = "The interval lies entirely below 0."
+straddles_threshold = "Any other interval: it neither clears 0 with an estimate of 0.5 min or more nor lies inside -0.5 to 0.5."
+
+[headlines]
+# Every number is a placeholder. Sentences are chosen by verdict, and by reason
+# when P is inconclusive. p_high, p_lo, p_hi come from P (all routes). l_high,
+# l_low, d, d_lo, d_hi come from the L sample (routes flown in both bands).
+# pl, pl_lo, pl_hi: placebo. g, g_lo, g_hi: ground-delay estimate G.
+# n_hold: alternatives that held.
+# Shared first sentence S (P yes) and neutral first sentence N (P inconclusive).
+s = "Flights landing in bad weather at a busy European hub spent {p_high} more minutes in the air than the same route in clear weather that month (95% CI {p_lo} to {p_hi})."
+n = "At busy European hubs, the gap in time in the air between flights landing in bad weather and the same route in clear weather that month was {p_high} minutes (95% CI {p_lo} to {p_hi})."
+# Fixed lines under every headline.
+second_line = "In 2022 the {n_study} airports stood at {r_lo}% to {r_hi}% of their pre-shock baseline by official counts. Raw crowdsourced counts would have put {k_raw} of them above their 2019 level."
+subhead = "{n_arrivals} arrivals at {n_study} airports, 2019 to 2022, compared within the same route, month and time of day."
+operations_line = "{min_effect} minutes per arrival in bad weather is {ac_hours} aircraft-hours for every {arr_ref} arrivals that land in it."
+p_negligible = "Flights landing in bad weather at a busy European hub stayed within half a minute of the same route in clear weather that month (gap {p_high} minutes, 95% CI {p_lo} to {p_hi}). On adverse days, flow-management delay attributed to these airports differed by {g} minutes per arrival from clear days of the same month ({g_lo} to {g_hi}, EUROCONTROL)."
+
+[headlines.p_yes]
+# Keyed by the L verdict. Each is S followed by one sentence.
+l_yes = "Flights landing in bad weather at a busy European hub spent {p_high} more minutes in the air than the same route in clear weather that month (95% CI {p_lo} to {p_hi}). On routes flown in both periods the gap was {l_high} minutes in busy months and {l_low} in months below half of baseline traffic (difference {d}, 95% CI {d_lo} to {d_hi})."
+l_no = "Flights landing in bad weather at a busy European hub spent {p_high} more minutes in the air than the same route in clear weather that month (95% CI {p_lo} to {p_hi}). On routes flown in both periods the gap was about the same in months below half of baseline traffic ({l_high} against {l_low} minutes, difference within half a minute)."
+l_inconclusive = "Flights landing in bad weather at a busy European hub spent {p_high} more minutes in the air than the same route in clear weather that month (95% CI {p_lo} to {p_hi}). This data does not settle whether the gap changed in months below half of baseline traffic (difference {d}, 95% CI {d_lo} to {d_hi})."
+l_not_assessable = "Flights landing in bad weather at a busy European hub spent {p_high} more minutes in the air than the same route in clear weather that month (95% CI {p_lo} to {p_hi}). Too few kinds of bad weather occurred often enough in the quiet months to compare the gap across traffic levels."
+
+[headlines.p_inconclusive]
+# Keyed by the recorded reason. All but the first are N followed by one sentence.
+no_eligible_class = "No kind of bad weather passed the checks this analysis requires before pooling, so no pooled gap in time in the air is reported. Figures per kind of weather are shown as descriptive."
+placebo = "At busy European hubs, the gap in time in the air between flights landing in bad weather and the same route in clear weather that month was {p_high} minutes (95% CI {p_lo} to {p_hi}). The check that reruns the comparison with weather from a week later did not pass ({pl} minutes, 95% CI {pl_lo} to {pl_hi}), so the figure is left unread as a weather gap."
+alternatives = "At busy European hubs, the gap in time in the air between flights landing in bad weather and the same route in clear weather that month was {p_high} minutes (95% CI {p_lo} to {p_hi}). It held in {n_hold} of 4 alternative definitions, short of the 3 required."
+negative = "At busy European hubs, the gap in time in the air between flights landing in bad weather and the same route in clear weather that month was {p_high} minutes (95% CI {p_lo} to {p_hi}). A negative gap points to something this design leaves uncontrolled, most likely upper winds, so no weather cost is claimed."
+straddles_threshold = "At busy European hubs, the gap in time in the air between flights landing in bad weather and the same route in clear weather that month was {p_high} minutes (95% CI {p_lo} to {p_hi}). That interval does not settle whether the gap reaches half a minute."

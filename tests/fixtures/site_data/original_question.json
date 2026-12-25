@@ -1,0 +1,140 @@
+{
+ "points": [
+  {
+   "icao": "ZZAA",
+   "n_treated": 505,
+   "x": -3.0,
+   "x_se": 0.6509,
+   "x_shrunk": -3.28,
+   "y": 0.71
+  },
+  {
+   "icao": "ZZAB",
+   "n_treated": 480,
+   "x": -4.4,
+   "x_se": 0.4976,
+   "x_shrunk": -3.7,
+   "y": 0.88
+  },
+  {
+   "icao": "ZZAD",
+   "n_treated": 622,
+   "x": -2.3,
+   "x_se": 0.6277,
+   "x_shrunk": -3.07,
+   "y": 0.64
+  },
+  {
+   "icao": "ZZAE",
+   "n_treated": 418,
+   "x": -3.5,
+   "x_se": 0.6762,
+   "x_shrunk": -3.43,
+   "y": 0.93
+  },
+  {
+   "icao": "ZZAF",
+   "n_treated": 497,
+   "x": -3.1,
+   "x_se": 0.5961,
+   "x_shrunk": -3.31,
+   "y": 0.79
+  },
+  {
+   "icao": "ZZAG",
+   "n_treated": 648,
+   "x": -4.0,
+   "x_se": 0.4291,
+   "x_shrunk": -3.58,
+   "y": 0.85
+  },
+  {
+   "icao": "ZZAC",
+   "n_treated": 478,
+   "x": -3.3,
+   "x_se": 0.4972,
+   "x_shrunk": null,
+   "y": 0.76
+  },
+  {
+   "icao": "ZZAH",
+   "n_treated": 488,
+   "x": -2.9,
+   "x_se": 0.4249,
+   "x_shrunk": null,
+   "y": 0.97
+  }
+ ],
+ "stats": [
+  {
+   "ci90_hi": 0.6207,
+   "ci90_lo": -0.8254,
+   "ci95_hi": 0.7201,
+   "ci95_lo": -0.8753,
+   "loo_max": 0.08,
+   "loo_min": -0.62,
+   "n_airports": 6,
+   "r": -0.22,
+   "reliability": 0.28,
+   "spearman": -0.17,
+   "variant": "unshrunk",
+   "verdict": "not_assessable"
+  },
+  {
+   "ci90_hi": 0.6334,
+   "ci90_lo": -0.8186,
+   "ci95_hi": 0.7301,
+   "ci95_lo": -0.8703,
+   "loo_max": 0.1,
+   "loo_min": -0.6,
+   "n_airports": 6,
+   "r": -0.2,
+   "reliability": 0.28,
+   "spearman": -0.15,
+   "variant": "shrunk",
+   "verdict": "not_assessable"
+  },
+  {
+   "ci90_hi": 0.5477,
+   "ci90_lo": -0.6943,
+   "ci95_hi": 0.6387,
+   "ci95_lo": -0.7604,
+   "loo_max": 0.18,
+   "loo_min": -0.52,
+   "n_airports": 8,
+   "r": -0.12,
+   "reliability": 0.3,
+   "spearman": -0.07,
+   "variant": "top25",
+   "verdict": "not_assessable"
+  },
+  {
+   "ci90_hi": 0.6008,
+   "ci90_lo": -0.8352,
+   "ci95_hi": 0.7045,
+   "ci95_lo": -0.8825,
+   "loo_max": 0.05,
+   "loo_min": -0.65,
+   "n_airports": 6,
+   "r": -0.25,
+   "reliability": 0.28,
+   "spearman": -0.2,
+   "variant": "base_2018",
+   "verdict": "not_assessable"
+  },
+  {
+   "ci90_hi": 0.6075,
+   "ci90_lo": -0.832,
+   "ci95_hi": 0.7098,
+   "ci95_lo": -0.8801,
+   "loo_max": 0.06,
+   "loo_min": -0.64,
+   "n_airports": 6,
+   "r": -0.24,
+   "reliability": 0.28,
+   "spearman": -0.19,
+   "variant": "base_mean",
+   "verdict": "not_assessable"
+  }
+ ]
+}

@@ -1,0 +1,111 @@
+version: 2
+
+models:
+  - name: stg_iem__metar
+    description: >
+      METAR reports of the study and reserve airports, one row per station and report time, with
+      the present-weather field parsed into flags. Report times are UTC. Visibility is converted
+      from statute miles to metres and rounded to the nearest 50 m, so that 0.93 miles reads as
+      1,500 m and 6.21 miles as 10,000 m.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [icao, report_at]
+      - dbt_utils.expression_is_true:
+          name: stg_metar_gust_at_least_mean_wind
+          arguments:
+            expression: "gust_kt >= wind_kt"
+          config:
+            where: "gust_kt is not null and wind_kt is not null"
+    columns:
+      - name: icao
+        description: Station, the airport ICAO code.
+        data_tests:
+          - not_null
+      - name: report_at
+        description: Report time in UTC.
+        data_tests:
+          - not_null
+      - name: visibility_m
+        description: Horizontal visibility in metres. The archive caps it near 10,000 m.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 20000
+      - name: gust_kt
+        description: Wind gust in knots. NULL when the report has none.
+      - name: wind_kt
+        description: Mean wind speed in knots.
+      - name: wx_codes
+        description: Present-weather tokens as reported. NULL when the report has none.
+      - name: has_thunderstorm
+        description: A token holds `TS` and does not start with the vicinity prefix `VC`.
+      - name: has_vicinity_thunderstorm
+        description: A vicinity token holds `TS` (`VCTS`).
+      - name: has_snow
+        description: >
+          A token without a light or vicinity prefix holds `SN`: moderate or heavy snow. Drifting and
+          blowing snow (`DRSN`, `BLSN`) do not count.
+      - name: has_light_snow
+        description: A token with the light prefix `-` holds `SN`.
+      - name: has_freezing_precipitation
+        description: A token holds `FZRA` or `FZDZ`, at any intensity.
+
+unit_tests:
+  - name: metar_flags_from_present_weather_strings
+    description: >
+      The flags read from present-weather strings as the archive writes them, one station per
+      case: a thunderstorm beside a vicinity shower, a shower beside a vicinity thunderstorm, snow
+      beside drifting snow, light snow beside blowing snow, drifting snow alone, light freezing
+      drizzle with snow, freezing fog, a thunderstorm with snow, heavy showers of hail and snow,
+      and a report without a code. Two more stations pin the visibility conversion at its rounded
+      edges, and one holds the same report time twice, where the lower visibility is kept.
+    model: stg_iem__metar
+    given:
+      # A source read from a file has no relation to take column types from,
+      # so the rows are given as a query with the types of the bronze file.
+      - input: source('bronze', 'metar')
+        format: sql
+        rows: |
+          select
+              station,
+              timestamp '2019-01-01 00:20:00' as valid,
+              cast(vsby as double) as vsby,
+              wxcodes,
+              cast(null as double) as gust,
+              cast(8 as double) as sknt
+          from (
+              values
+              ('ZZ01', 6.21, 'TS VCSH'),
+              ('ZZ02', 6.21, '-SHRA VCTS'),
+              ('ZZ03', 6.21, 'SN DRSN'),
+              ('ZZ04', 6.21, '-SN BLSN'),
+              ('ZZ05', 6.21, 'DRSN'),
+              ('ZZ06', 6.21, '-FZDZSN'),
+              ('ZZ07', 6.21, 'FZFG'),
+              ('ZZ08', 6.21, 'TSSN'),
+              ('ZZ09', 6.21, '+SHGSSN'),
+              ('ZZ10', 6.21, null),
+              ('ZZ11', 0.93, 'BR'),
+              ('ZZ12', 0.9, 'BR'),
+              ('ZZ13', 5, '-RA'),
+              ('ZZ13', 1, '+RA')
+          ) as reports (station, vsby, wxcodes)
+    expect:
+      format: csv
+      rows: |
+        icao,visibility_m,wx_codes,has_thunderstorm,has_vicinity_thunderstorm,has_snow,has_light_snow,has_freezing_precipitation
+        ZZ01,10000,TS VCSH,true,false,false,false,false
+        ZZ02,10000,-SHRA VCTS,false,true,false,false,false
+        ZZ03,10000,SN DRSN,false,false,true,false,false
+        ZZ04,10000,-SN BLSN,false,false,false,true,false
+        ZZ05,10000,DRSN,false,false,false,false,false
+        ZZ06,10000,-FZDZSN,false,false,false,true,true
+        ZZ07,10000,FZFG,false,false,false,false,false
+        ZZ08,10000,TSSN,true,false,true,false,false
+        ZZ09,10000,+SHGSSN,false,false,true,false,false
+        ZZ10,10000,,false,false,false,false,false
+        ZZ11,1500,BR,false,false,false,false,false
+        ZZ12,1450,BR,false,false,false,false,false
+        ZZ13,1600,+RA,false,false,false,false,false

@@ -1,0 +1,109 @@
+version: 2
+
+models:
+  - name: mart_capture_month
+    description: >
+      How much of the official traffic the flight list holds, per study or reserve airport and
+      month: deduplicated flights with the airport as resolved origin or destination, over official
+      movements on the days the flight source covers. The raw ratio to the same month of 2019 is
+      kept to show what a baseline built from flight rows would claim. Annual capture is
+      `sum(opensky_movements) / sum(official_movements_covered)`.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - exact_row_count:
+          name: mart_capture_month_spine_is_complete
+          arguments:
+            expected: "({{ var('n_study') }} + {{ var('n_reserve') }}) * (date_diff('month', date '{{ var('period_start') }}', date '{{ var('period_end') }}') + 1)"
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [icao, month_start]
+      - dbt_utils.expression_is_true:
+          name: mart_capture_month_raw_ratio_is_null_in_2019
+          arguments:
+            expression: "ratio_opensky_raw is null"
+          config:
+            where: "year = 2019"
+    columns:
+      - name: icao
+        description: Airport ICAO code.
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: month_start
+        description: First day of the month.
+        data_type: date
+        constraints:
+          - type: not_null
+      - name: year_month
+        description: Month as YYYY-MM.
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: year
+        description: Calendar year.
+        data_type: integer
+        constraints:
+          - type: not_null
+      - name: month_num
+        description: Calendar month, 1 to 12.
+        data_type: integer
+        constraints:
+          - type: not_null
+      - name: opensky_arrivals
+        description: Deduplicated flights with the airport as destination, by UTC date of last contact.
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: opensky_departures
+        description: >
+          Deduplicated flights with the airport as origin, by UTC date of last contact (the day of
+          the flight file).
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: opensky_movements
+        description: Arrivals plus departures. A self-loop counts once on each side.
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: gap_days
+        description: Days of the month listed in the seed `known_source_gaps` for the flight source.
+        data_type: integer
+        constraints:
+          - type: not_null
+      - name: official_movements
+        description: Official IFR movements of the whole month.
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: official_movements_covered
+        description: Official movements of the month without the gap days, the capture denominator.
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: capture_ratio
+        description: >
+          `opensky_movements / official_movements_covered`. NULL on a zero denominator. Documented
+          warning outside 0.2 to 1.3, with the failing rows stored.
+        data_type: double
+        data_tests:
+          - dbt_utils.accepted_range:
+              name: mart_capture_month_capture_ratio_within_band
+              arguments:
+                min_value: 0.2
+                max_value: 1.3
+              config:
+                severity: warn
+                store_failures: true
+      - name: opensky_movements_2019
+        description: Flight-list movements of the same calendar month of 2019.
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: ratio_opensky_raw
+        description: >
+          `opensky_movements / opensky_movements_2019`. NULL on every 2019 row and on a zero
+          denominator. Shown beside the official ratio and never used as a measure of traffic.
+        data_type: double
