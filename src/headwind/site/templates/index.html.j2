@@ -270,7 +270,7 @@ The airports cannot be told apart. Their gaps by hour of weather run from {{ vie
 <div class="body">
 <p>The project runs in three tiers. The demo builds everything from synthetic data. The official tier rebuilds traffic, weather and ground delay from published files. The full tier adds the flight tracks, which each user downloads from the source.</p>
 {% if receipt.duration or receipt.machine %}
-<p>{% if receipt.duration %}The last run took {{ receipt.duration }}{% if receipt.machine %} on a machine with {{ receipt.machine.cpu_count }} processor threads and {{ receipt.machine.ram_gb }} GB of memory{% endif %}. {% endif %}It read {{ "{:,}".format(meta.counts.source_rows) }} flight rows and analysed {{ "{:,}".format(meta.counts.arrivals_analysed) }} arrivals.</p>
+<p>{% if receipt.duration %}The last run took {{ receipt.duration }}{% if receipt.machine %} on a machine with {{ receipt.machine.cpu_count }} processor threads and {{ receipt.machine.ram_gb }} GB of memory{% endif %}. A run reuses the converted monthly files that are still current, so a first run takes longer. {% endif %}The data hold {{ "{:,}".format(meta.counts.source_rows) }} flight rows, and {{ "{:,}".format(meta.counts.arrivals_analysed) }} arrivals were analysed.</p>
 {% endif %}
 {% if receipt.mutations %}
 <p>The checks are tested too. {{ receipt.defects }} planted defects, each paired beforehand with the test that must fail: {{ receipt.caught }} caught, as the <a href="{{ repo }}/blob/main/site/receipts/mutations.json">receipt</a> records. The pairing shows that those tests work, and it does not measure what the suite would miss.</p>
